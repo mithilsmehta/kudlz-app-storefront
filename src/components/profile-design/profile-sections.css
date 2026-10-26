@@ -1,0 +1,46 @@
+.zip-profile .pf-section-head { margin-bottom: 32px; }
+.zip-profile .pf-reminder-pets { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; margin-bottom: 24px; padding: 24px; border: 1px solid #ffd8b0; border-radius: 32px; background: #fff3e6; }
+.zip-profile .pf-reminder-pets h2 { font-size: 24px; line-height: 1.2; font-weight: 800; letter-spacing: -.025em; }
+.zip-profile .pf-reminder-pets p { color: #4b4d70; font-size: 13px; margin-top: 7px; }
+.zip-profile .pf-reminders-book .pf-card { padding: clamp(20px, 3vw, 32px); }
+.zip-profile .pf-reminders-book .pf-book { margin-block: 20px; }
+.zip-profile .pf-reminders-empty { display: grid; justify-items: center; text-align: center; gap: 16px; padding: 40px 24px; }
+.zip-profile .pf-reminders-empty h2 { font-size: 28px; font-weight: 800; letter-spacing: -.03em; }
+.zip-profile .pf-reminders-empty p { color: #4b4d70; font-size: 14px; }
+.zip-profile .pf-me h2 { font-size: 20px; letter-spacing: -.02em; font-weight: 800; }
+.zip-profile .pf-list .pf-li > button { width: 100%; }
+.zip-profile .pf-list .pf-li > button > span:nth-child(2) { flex: 1; min-width: 0; }
+.zip-profile .pf-list .pf-li > button .chev { flex: none; }
+.zip-profile .account-content .kudlz-container { width: 100%; max-width: none; padding-inline: 0; }
+.zip-profile .pf-section-head .h-lg { margin-top: 16px; overflow-wrap: anywhere; }
+.zip-profile .pf-section-head .o { color: #ff7b00; }
+.zip-profile .pf-section-head > p { max-width: 56ch; margin-top: 17px; color: #4b4d70; font-size: 15px; line-height: 1.7; }
+.zip-profile .pf-list button[aria-current="page"] { background: #fff3e6; box-shadow: inset 0 0 0 1px #ffd8b0; }
+.zip-profile .pf-list button[aria-current="page"] .chev { color: #e56a00; }
+.zip-profile .pf-section-loading { display: grid; place-items: center; min-height: 280px; border: 1px solid #00025a17; border-radius: 32px; }
+.zip-profile .pf-subscriptions-empty { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(160px, .75fr); align-items: center; gap: 30px; padding: clamp(24px, 3vw, 44px); background: #fff3e6; border: 1.5px solid #ffd8b0; border-radius: 44px; overflow: hidden; }
+.zip-profile .pf-subscriptions-copy h3 { font-size: clamp(30px, 3.4vw, 48px); line-height: 1.08; font-weight: 800; letter-spacing: -.04em; margin-top: 17px; }
+.zip-profile .pf-subscriptions-copy h3 > span { color: #ff7b00; }
+.zip-profile .pf-subscriptions-copy > p { max-width: 42ch; font-size: 14px; line-height: 1.8; color: #4b4d70; margin-top: 18px; }
+.zip-profile .pf-subscriptions-copy .btn { margin-top: 24px; }
+.zip-profile .pf-subscriptions-note { display: block; font-size: 11px; color: #a34d00; margin-top: 16px; font-weight: 600; }
+.zip-profile .pf-subscriptions-portrait { position: relative; padding-bottom: 14px; }
+.zip-profile .pf-subscriptions-portrait > img { display: block; width: 100%; height: 280px; border: 5px solid white; border-radius: 32px; object-fit: cover; object-position: center 40%; }
+.zip-profile .pf-subscriptions-portrait > span { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%) rotate(-4deg); display: inline-flex; align-items: center; gap: 7px; padding: 11px 17px; border-radius: 999px; background: #00025a; color: white; font-size: 12px; font-weight: 600; white-space: nowrap; max-width: 110%; }
+.zip-profile .pf-subscriptions-portrait > span svg { width: 14px; height: 14px; color: #ffb870; flex: none; }
+.zip-profile .pf-section-content article[data-account-card] { border-radius: 32px; padding: 24px; }
+.zip-profile .pf-section-content :is(button, a)[class*="bg-kudlz-primary"] { border-radius: 999px; }
+@media (max-width: 1100px) {
+  .zip-profile .pf-subscriptions-empty { grid-template-columns: minmax(0, 1fr); }
+  .zip-profile .pf-subscriptions-portrait { max-width: 260px; width: 100%; justify-self: center; }
+  .zip-profile .pf-subscriptions-portrait > img { height: 240px; }
+}
+@media (max-width: 700px) {
+  .zip-profile .pf-section-head { margin-bottom: 24px; }
+  .zip-profile .pf-section-head > p { font-size: 14px; }
+  .zip-profile .pf-subscriptions-empty { border-radius: 32px; gap: 25px; padding: 26px 22px; }
+  .zip-profile .pf-subscriptions-copy h3 { font-size: 34px; }
+  .zip-profile .pf-subscriptions-copy .btn { white-space: normal; }
+  .zip-profile .pf-subscriptions-portrait { max-width: 220px; }
+  .zip-profile .pf-subscriptions-portrait > img { height: 220px; }
+}

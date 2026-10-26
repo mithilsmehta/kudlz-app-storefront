@@ -1,0 +1,59 @@
+.hero { position: relative; color: #00025a; --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+/* First-load entrance. The h1 stays put: it is the LCP element and must paint at once. */
+.copy > p, .nameChip, .actions, .mascot { animation: rise .6s var(--ease-out) both; animation-delay: calc(var(--i) * 70ms + 80ms); }
+.copy > p { --i: 0; } .nameChip { --i: 1; } .actions { --i: 2; } .mascot { --i: 1; animation-duration: .8s; }
+.name { display: inline-block; animation: name-in .5s var(--ease-out) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes name-in { from { opacity: 0; transform: translateY(.18em) scale(.96); } }
+@media (prefers-reduced-motion: reduce) {
+  .copy > p, .nameChip, .actions, .mascot, .name { animation-name: fade; animation-duration: .3s; }
+}
+@keyframes fade { from { opacity: 0; } }
+.inner { position: relative; isolation: isolate; min-height: clamp(600px, 53vw, 750px); display: flex; align-items: center; }
+/* Full bleed to both window edges, even when the content column is capped (the homepage clips the scrollbar overhang). */
+.scene { position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); overflow: hidden; }
+.scene img { object-fit: cover; object-position: bottom; }
+.copy { position: relative; z-index: 2; width: 68%; padding-block: 64px; }
+.copy h1 { font-family: var(--font-display), sans-serif; font-size: clamp(44px, 5.5vw, 80px); line-height: 1.07; font-weight: 800; letter-spacing: -.045em; margin: 0; }
+.copy h1 span { color: #ff7b00; overflow-wrap: anywhere; }
+.copy > p { font-size: 19px; color: #4b4d70; margin: 22px 0 28px; }
+.nameChip { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; width: fit-content; padding: 6px; border: 1px solid #d9dae8; border-radius: 30px; background: #fff; font-size: 14px; }
+.nameChip label { font-weight: 700; padding-left: 10px; }
+.nameChip input { min-width: 0; width: 148px; border: 0; border-radius: 24px; background: #f2f3f8; padding: 10px 14px; }
+.species { display: flex; padding: 4px; background: #ecedf7; border-radius: 30px; }
+.species button { display: flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 24px; font-size: 13px; }
+.species button[aria-pressed="true"] { background: #00025a; color: #fff; }
+.save { background: #ff7b00; padding: 9px 16px; font-weight: 700; border-radius: 24px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.actions a { display: inline-flex; align-items: center; gap: 12px; border-radius: 30px; padding: 16px 26px; background: #ff7b00; font-size: 16px; font-weight: 700; }
+.actions a + a { background: #fff; border: 1px solid #d9dae8; box-shadow: 0 2px 3px #00025a20; }
+.mascot { position: absolute; left: 60%; translate: -50% 0; bottom: 0; height: 88%; width: 35%; }
+/* The cat art reads taller than the dog at the same box size; keep it a step smaller. */
+.mascot[data-pet="cat"] { height: 58%; width: 24%; }
+/* The rig's canvas has headroom (for the hop) and floor below the pet; scale the frame so the drawn pet
+   (--fill: drawn height / canvas height, --floor: canvas below the pet / drawn height) matches the still image. */
+.mascot iframe { position: absolute; left: 0; bottom: calc(var(--floor) * -100%); width: 100%; height: calc(100% / var(--fill)); border: 0; pointer-events: none; }
+.hint { position: absolute; right: 0; bottom: 18%; padding: 12px 18px; border-radius: 24px; background: #fff; box-shadow: 0 2px 12px #00025a10; font-size: 14px; font-weight: 700; }
+.trust { padding-top: 18px; }
+.trust ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.trust li { border: 1px solid #d9dae8; border-radius: 34px; background: #fff; padding: 18px; gap: 14px; min-height: 80px; color: #00025a; font-weight: 700; }
+.trust li svg { width: 46px; height: 46px; padding: 12px; border-radius: 50%; background: #ff7b00; color: #00025a; }
+.hero :is(button, input, a):focus-visible { outline: 3px solid #ff7b00; outline-offset: 4px; }
+@media (max-width: 1000px) { .copy { width: 72%; } .nameChip { max-width: 540px; } .trust ul { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 700px) {
+  .inner { display: flex; flex-direction: column; min-height: 0; align-items: stretch; }
+  .copy { width: 100%; padding: 44px 0 20px; }
+  .copy h1 { font-size: clamp(38px, 8vw, 56px); }
+  .copy > p { font-size: 16px; margin-block: 18px; }
+  .scene { top: auto; height: 360px; }
+  .mascot { position: relative; left: auto; translate: none; align-self: center; width: 70%; height: 360px; }
+  .mascot[data-pet="cat"] { width: 58%; height: 290px; }
+  .hint { display: none; }
+  .nameChip { border-radius: 22px; padding: 10px; gap: 6px; }
+  .nameChip label { width: 100%; padding: 0 0 5px; }
+  .nameChip input { width: 120px; flex: 1; }
+  .species button { padding: 5px 8px; }
+  .actions a { padding: 12px 18px; font-size: 14px; }
+  .trust li { padding: 12px; gap: 8px; font-size: 12px; border-radius: 22px; }
+  .trust li svg { width: 32px; height: 32px; padding: 8px; }
+}

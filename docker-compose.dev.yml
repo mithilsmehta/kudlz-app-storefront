@@ -1,0 +1,25 @@
+# Development override for the Traefik-backed dev server.
+
+services:
+  storefront:
+    networks: !override
+      - web
+      - default
+    labels: !override
+      - traefik.enable=true
+      - traefik.docker.network=web
+      - traefik.http.routers.kudlz-dev-storefront.rule=Host(`${STOREFRONT_DOMAIN:?STOREFRONT_DOMAIN is required}`)
+      - traefik.http.routers.kudlz-dev-storefront.entrypoints=websecure
+      - traefik.http.routers.kudlz-dev-storefront.tls.certresolver=letsencrypt
+      - traefik.http.services.kudlz-dev-storefront.loadbalancer.server.port=3000
+      - traefik.http.services.kudlz-dev-storefront.loadbalancer.healthcheck.path=/favicon.ico
+      - traefik.http.services.kudlz-dev-storefront.loadbalancer.healthcheck.interval=10s
+      - traefik.http.services.kudlz-dev-storefront.loadbalancer.healthcheck.timeout=3s
+
+networks:
+  web:
+    name: web
+    external: true
+  default:
+    name: kudlz-backend_default
+    external: true

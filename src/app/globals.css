@@ -1,0 +1,1229 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * ============================================================
+ * KUDLZ GLOBAL THEME
+ * ============================================================
+ *
+ * This file defines the colors and reusable styles for
+ * the new KUDLZ storefront design.
+ */
+
+:root {
+  /*
+   * Page frame, shared by the nav, every page shell, menus and the footer so
+   * they all line up. Change the gutter or the cap here, nowhere else.
+   * --kudlz-max is the widest the content column gets on very large monitors.
+   */
+  --kudlz-gutter: clamp(20px, 5vw, 88px);
+  --kudlz-max: 2200px;
+  /* Content width for wrappers that size themselves rather than padding a full-width box. */
+  --kudlz-content: min(calc(100% - 2 * var(--kudlz-gutter)), var(--kudlz-max));
+
+  /*
+   * Main KUDLZ brand colour. Rebranded from the original dark green to a
+   * warm dark maroon-brown — the token is still named --kudlz-green because
+   * ~80 files across the app reference it by that name; renaming the
+   * variable itself would mean touching every one of them for no visual
+   * benefit, so only the value changes here.
+   */
+  --kudlz-green: rgb(var(--k-primary));
+
+  /*
+   * Slightly lighter tone for hover states.
+   */
+  --kudlz-green-hover: rgb(var(--k-dark));
+
+  /*
+   * Dark heading tone — near-black warm brown instead of dark green.
+   */
+  --kudlz-heading: rgb(var(--k-primary));
+
+  /*
+   * Normal body text.
+   */
+  --kudlz-text: rgb(var(--k-body));
+
+  /*
+   * Softer paragraph text.
+   */
+  --kudlz-muted: rgb(var(--k-muted));
+
+  /*
+   * Main warm website background.
+   */
+  --kudlz-bg: rgb(var(--k-bg));
+
+  /*
+   * Cream section background.
+   */
+  --kudlz-cream: rgb(var(--k-bg));
+
+  /*
+   * Slightly darker cream used for announcement bars.
+   */
+  --kudlz-cream-dark: rgb(var(--k-cream-dark));
+
+  /*
+   * Card background.
+   */
+  --kudlz-card: #ffffff;
+
+  /*
+   * Soft beige borders.
+   */
+  --kudlz-border: rgb(var(--k-border));
+
+  /*
+   * Lighter separator border.
+   */
+  --kudlz-border-light: rgb(var(--k-divider));
+
+  /*
+   * Brown accent.
+   */
+  --kudlz-brown: rgb(var(--k-primary));
+
+  /*
+   * Orange accent used for offers and discounts.
+   */
+  --kudlz-orange: rgb(var(--k-coral-ink));
+
+  /*
+   * Cuddle Coral — the official primary accent, for FILLS (CTA buttons, badges,
+   * indicators) with KUDL Brown text on top. Coral is only 2.3:1 against white
+   * and 2.4:1 against cream, so --kudlz-orange (a deeper coral, 4.8:1 on cream)
+   * is what coloured TEXT and small icons use.
+   */
+  --kudlz-coral: rgb(var(--k-coral));
+
+  /*
+   * Teal disc behind the icon artwork from the KUDLZ Figma sheet — the category
+   * rail and the footer's social links. The one cool colour in an otherwise
+   * warm palette: it is the sheet's own colour, kept literal on purpose rather
+   * than themed to --kudlz-orange.
+   */
+  --kudlz-teal: #adaeca;
+
+  /*
+   * Pale tinted background for badges/chips — warm tan instead of pale green.
+   */
+  --kudlz-green-soft: rgb(var(--k-surface));
+
+  /*
+   * Charwaha's own dark green — the parent brand's colour wherever its name
+   * appears (the header announcement bar). --kudlz-green is maroon-brown now,
+   * so this cannot borrow that token.
+   */
+  --charwaha-green: #173d34;
+
+  /*
+   * Browser should render light controls.
+   */
+  color-scheme: light;
+}
+
+/*
+ * ============================================================
+ * PET THEME
+ * ============================================================
+ *
+ * The brand palette as r g b channels, so Tailwind's kudlz-* colours
+ * (tailwind.config.js) keep their /opacity modifiers. The Dog / Cat switch
+ * (components/PetThemeSwitch) sets <html data-pet> and the site is shown as
+ * that pet sees it.
+ *
+ * No data-pet = the brand's own brown and coral. Dogs and cats are both
+ * dichromats: blue and yellow survive, red and green collapse into a muddy
+ * yellow-grey. So dogs get navy + golden yellow; cats, whose colour is also
+ * far less saturated, get dusty slate-teal + soft aqua. Photos go through the
+ * matching filter (PetVisionFilters).
+ */
+:root {
+  /* Navy #00025A — the 60%: text, nav, headings, dark sections. */
+  --k-primary: 0 2 90;
+  --k-dark: 22 26 122;
+  --k-darker: 0 1 64;
+  --k-deepest: 0 1 46;
+  /* White page ground; Soft mist #F2F3F8 for cards, bars and quiet spaces. */
+  --k-bg: 255 255 255;
+  --k-cream-dark: 242 243 248;
+  --k-surface: 242 243 248;
+  --k-border: 226 228 238;
+  --k-divider: 236 237 244;
+  /* Orange #FF7B00 — the 10% spark: fills with navy on top (white on orange fails AA).
+     The kit allows orange text only for big headlines and eyebrows, so small
+     accent text (coral-ink) is navy; tints (coral-light) are Soft mist. */
+  --k-coral: 255 123 0;
+  --k-coral-ink: 0 2 90;
+  --k-coral-light: 242 243 248;
+  --k-coral-soft: 255 123 0;
+  /* Navy-grey text ramp (kit: grey text on cream, 7.8:1). */
+  --k-body: 42 44 88;
+  --k-subtle: 66 68 106;
+  --k-muted: 82 84 118;
+  --k-faint: 108 110 140;
+}
+
+/* Dog vision: navy and golden yellow on a pale straw ground. */
+html[data-pet="dogs"] {
+  --k-primary: 30 58 95;
+  --k-dark: 42 74 115;
+  --k-darker: 21 43 71;
+  --k-deepest: 15 31 51;
+  --k-bg: 251 248 236;
+  --k-cream-dark: 245 239 214;
+  --k-surface: 239 232 204;
+  --k-border: 227 219 184;
+  --k-divider: 240 234 210;
+  --k-coral: 242 194 48;
+  --k-coral-ink: 37 99 168;
+  --k-coral-light: 253 243 201;
+  --k-coral-soft: 247 220 122;
+  --k-body: 46 58 74;
+  --k-subtle: 74 85 102;
+  --k-muted: 92 102 117;
+  --k-faint: 125 133 146;
+}
+
+/* Cat vision: the same blue/yellow axis, washed out — slate-teal, aqua, sage-grey. */
+html[data-pet="cats"] {
+  --k-primary: 47 69 80;
+  --k-dark: 61 86 99;
+  --k-darker: 34 52 61;
+  --k-deepest: 24 38 45;
+  --k-bg: 244 246 242;
+  --k-cream-dark: 234 238 230;
+  --k-surface: 227 233 226;
+  --k-border: 213 221 212;
+  --k-divider: 232 236 229;
+  --k-coral: 156 195 201;
+  --k-coral-ink: 62 111 125;
+  --k-coral-light: 227 239 240;
+  --k-coral-soft: 188 214 217;
+  --k-body: 52 66 74;
+  --k-subtle: 79 93 101;
+  --k-muted: 95 108 115;
+  --k-faint: 128 139 145;
+}
+
+/*
+ * The department palettes (pet-department/theme.ts: peach, lavender) are set
+ * inline on the stores and the homepage; !important lets the pet's vision win.
+ */
+html[data-pet] [style*="--dept-"] {
+  --dept-ground: rgb(var(--k-coral-light)) !important;
+  --dept-ground-strong: rgb(var(--k-coral-soft)) !important;
+  --dept-soft: rgb(var(--k-bg)) !important;
+  --dept-ink: rgb(var(--k-primary)) !important;
+  --dept-highlight: rgb(var(--k-coral-ink)) !important;
+  --dept-accent: rgb(var(--k-coral-ink)) !important;
+  --dept-deep: rgb(var(--k-primary)) !important;
+  --dept-deep-ink: rgb(var(--k-coral-light)) !important;
+  --dept-line: rgb(var(--k-border)) !important;
+}
+
+/*
+ * Photos as the pet sees them. The SVG filters live in PetVisionFilters.
+ * [data-true-colour] opts out (the product page gallery), so nobody buys a
+ * colour they only saw through a dog's eyes.
+ */
+html[data-pet="dogs"] :is(img, video):not([data-true-colour] *) {
+  filter: url(#dog-vision);
+}
+html[data-pet="cats"] :is(img, video):not([data-true-colour] *) {
+  filter: url(#cat-vision);
+}
+
+/* Set for ~600ms by the switch, so the whole page cross-fades instead of snapping. */
+@media (prefers-reduced-motion: no-preference) {
+  html.pet-theme-fading,
+  html.pet-theme-fading *,
+  html.pet-theme-fading *::before,
+  html.pet-theme-fading *::after {
+    /* transform/opacity kept so carousels and menus moving mid-fade still slide. */
+    transition: background-color 0.5s ease, border-color 0.5s ease, color 0.5s ease, fill 0.5s ease, stroke 0.5s ease,
+      transform 0.3s ease, opacity 0.3s ease !important;
+  }
+}
+
+/*
+ * ============================================================
+ * HTML
+ * ============================================================
+ */
+
+html {
+  /*
+   * Prevent automatic text resizing.
+   */
+  -webkit-text-size-adjust: 100%;
+
+  /*
+   * Smooth scrolling for anchor links.
+   */
+  scroll-behavior: smooth;
+
+  /*
+   * Prevent gray background appearing while page loads.
+   */
+  background-color: var(--kudlz-bg);
+}
+
+/*
+ * ============================================================
+ * BODY
+ * ============================================================
+ */
+
+body {
+  margin: 0;
+
+  /*
+   * New KUDLZ warm background.
+   */
+  background-color: var(--kudlz-bg);
+
+  /*
+   * Main text color.
+   */
+  color: var(--kudlz-text);
+
+  /*
+   * Default website font.
+   */
+  font-family:
+    var(--font-body), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  line-height: 1.5;
+
+  /*
+   * Smoother font rendering.
+   */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/*
+ * ============================================================
+ * UNIVERSAL BOX SIZING
+ * ============================================================
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/*
+ * ============================================================
+ * LINKS
+ * ============================================================
+ */
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/*
+ * ============================================================
+ * IMAGES
+ * ============================================================
+ */
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/*
+ * ============================================================
+ * FORM ELEMENTS
+ * ============================================================
+ */
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+/*
+ * Headings use the KUDLZ display face (Outfit Bold) everywhere; utility
+ * classes such as text-2xl / font-semibold still override size and weight.
+ */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display, Georgia, serif);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+button {
+  cursor: pointer;
+}
+
+/*
+ * ============================================================
+ * KUDLZ HEADINGS
+ * ============================================================
+ *
+ * We will use this class for headings like:
+ *
+ * Better care for your companions
+ * What does your pet need today?
+ * Recommended for Bruno
+ */
+
+.kudlz-heading {
+  color: var(--kudlz-heading);
+
+  font-family: var(--font-display, Georgia, serif);
+
+  font-weight: 600;
+
+  letter-spacing: -0.025em;
+}
+
+/*
+ * ============================================================
+ * DOG CATEGORY PAGE — DISPLAY HEADING
+ * ============================================================
+ *
+ * Scoped to /dog: a warm rounded display face (Poppins Bold via --font-display; loaded via
+ * next/font in app/dog/page.tsx) instead of the site-wide Georgia serif.
+ */
+
+.dog-heading {
+  color: var(--kudlz-heading);
+
+  font-family: var(--font-display, Georgia, serif);
+
+  font-weight: 700;
+
+  letter-spacing: -0.01em;
+}
+
+/*
+ * ============================================================
+ * CAT CATEGORY PAGE — DISPLAY HEADING
+ * ============================================================
+ *
+ * Scoped to /cat: same warm rounded display face as /dog (Poppins Bold via --font-display; loaded
+ * via next/font in app/cat/page.tsx) so both category pages read as one
+ * brand.
+ */
+
+.cat-heading {
+  color: var(--kudlz-heading);
+
+  font-family: var(--font-display, Georgia, serif);
+
+  font-weight: 700;
+
+  letter-spacing: -0.01em;
+}
+
+/*
+ * ============================================================
+ * PAGE CONTAINER
+ * ============================================================
+ *
+ * Keeps all homepage content aligned.
+ */
+
+.kudlz-container {
+  width: 100%;
+
+  /*
+   * ONE CONTAINER FOR THE WHOLE STOREFRONT.
+   *
+   * Before this there were five different page widths in use — the navbar at
+   * 1500px, most pages at 1400px, the cart at 1240px, orders at 1050px. On a
+   * wide screen that showed: the navbar's logo and the page content beneath it
+   * started at visibly different distances from the edge, and moving between
+   * Cart and Checkout shifted the whole column sideways. Every top-level page
+   * shell now uses this class, so they all line up at every width.
+   */
+  /* Content caps at --kudlz-max; the padding sits outside that. */
+  max-width: calc(var(--kudlz-max) + 2 * var(--kudlz-gutter));
+
+  margin-left: auto;
+  margin-right: auto;
+
+  /*
+   * FLUID GUTTERS, so the layout keeps its proportions at any window size
+   * rather than stepping between three fixed paddings at two breakpoints.
+   * 20px on a phone, growing with the viewport, capped at 88px (--kudlz-gutter).
+   * Fluid up to --kudlz-max so very wide monitors do not stretch content edge to edge.
+   *
+   * `padding-inline` rather than the `padding-left`/`right` pair this replaced:
+   * one declaration, and it does the right thing in a right-to-left layout.
+   */
+  padding-inline: var(--kudlz-gutter);
+}
+
+/*
+ * ============================================================
+ * PAPER BACKGROUND
+ * ============================================================
+ *
+ * Warm off-white with the homepage's paper grain, for the information pages
+ * the footer links to (About, Founders, Blog, Contact, FAQ, policies). Set on
+ * the page's outer wrapper; inner bands that paint the plain page white go
+ * clear so the grain runs unbroken. White cards (`bg-white`) are unaffected.
+ */
+.kudlz-paper {
+  position: relative;
+  isolation: isolate;
+  background-color: #fcfaf7;
+}
+
+.kudlz-paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("/images/textures/warm-paper.svg") 0 0 / 300px;
+  opacity: 0.22;
+}
+
+.kudlz-paper .bg-kudlz-bg {
+  background-color: transparent;
+}
+
+/*
+ * ============================================================
+ * PAGE CONTAINER — FLUSH VARIANT
+ * ============================================================
+ *
+ * Same width and the same gutters from the `md` breakpoint up, but edge to edge
+ * below it.
+ *
+ * For the product detail page, whose image gallery is deliberately full-bleed
+ * on a phone. It needs to share the storefront's width and alignment on a
+ * desktop without gaining a 16px gutter that would inset the gallery on mobile.
+ */
+.kudlz-container-flush {
+  width: 100%;
+  max-width: calc(var(--kudlz-max) + 2 * var(--kudlz-gutter));
+
+  margin-left: auto;
+  margin-right: auto;
+
+  padding-inline: 0;
+}
+
+@media (min-width: 768px) {
+  .kudlz-container-flush {
+    padding-inline: var(--kudlz-gutter);
+  }
+}
+
+/*
+ * ============================================================
+ * COMMON SECTION SPACING
+ * ============================================================
+ */
+
+/*
+ * Each side carries half the gap, so two stacked sections sit 24px apart on a
+ * phone and 40px apart on a wide screen, instead of the 76px that a fixed 38px
+ * on both sides used to add up to.
+ *
+ * Inside `@layer components` so a utility on the same element wins: the
+ * `pt-0` several sections pass to drop their top padding was being overridden
+ * by this rule, which sat after `@tailwind utilities` in the cascade.
+ */
+@layer components {
+  .kudlz-section {
+    padding-top: clamp(12px, 1.6vw, 20px);
+    padding-bottom: clamp(12px, 1.6vw, 20px);
+  }
+}
+
+/*
+ * ============================================================
+ * COMMON CARD
+ * ============================================================
+ */
+
+.kudlz-card {
+  background-color: var(--kudlz-card);
+
+  border: 1px solid var(--kudlz-border);
+
+  border-radius: 16px;
+
+  box-shadow: 0 8px 30px rgba(26, 28, 107, 0.05);
+}
+
+/*
+ * ============================================================
+ * PRIMARY BUTTON
+ * ============================================================
+ *
+ * Example:
+ * Shop for Dogs
+ * Add My Pet
+ */
+
+.kudlz-button-primary {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 42px;
+
+  padding: 10px 20px;
+
+  border: 1px solid var(--kudlz-green);
+
+  border-radius: 10px;
+
+  background-color: var(--kudlz-green);
+
+  color: #ffffff;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.kudlz-button-primary:hover {
+  background-color: var(--kudlz-green-hover);
+
+  border-color: var(--kudlz-green-hover);
+}
+
+.kudlz-button-primary:active {
+  transform: translateY(1px);
+}
+
+/*
+ * ============================================================
+ * SECONDARY BUTTON
+ * ============================================================
+ *
+ * Example:
+ * Shop for Cats
+ */
+
+.kudlz-button-secondary {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 42px;
+
+  padding: 10px 20px;
+
+  border: 1px solid #4a4b8a;
+
+  border-radius: 10px;
+
+  background-color: #ffffff;
+
+  color: var(--kudlz-green);
+
+  font-size: 14px;
+  font-weight: 600;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.kudlz-button-secondary:hover {
+  background-color: #f2f3f8;
+
+  border-color: var(--kudlz-green);
+}
+
+/*
+ * ============================================================
+ * MUTED TEXT
+ * ============================================================
+ */
+
+.kudlz-muted {
+  color: var(--kudlz-muted);
+}
+
+/*
+ * ============================================================
+ * WARM BACKGROUND SECTION
+ * ============================================================
+ */
+
+.kudlz-warm-section {
+  background: linear-gradient(90deg, #f2f3f8 0%, #f2f3f8 45%, #f2f3f8 100%);
+}
+
+/*
+ * ============================================================
+ * HORIZONTAL SCROLLING
+ * ============================================================
+ *
+ * This class already existed in your project.
+ *
+ * Keep it because product/category rails use it.
+ */
+
+.no-scrollbar {
+  scrollbar-width: none;
+
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+ * ============================================================
+ * TEXT SELECTION
+ * ============================================================
+ */
+
+::selection {
+  background-color: #d7d7e5;
+
+  color: var(--kudlz-green);
+}
+
+/*
+ * ============================================================
+ * KEYBOARD FOCUS
+ * ============================================================
+ *
+ * Accessibility feature.
+ */
+
+:focus-visible {
+  outline: 2px solid #5c5d95;
+
+  outline-offset: 3px;
+}
+
+/*
+ * ============================================================
+ * REDUCED MOTION
+ * ============================================================
+ *
+ * Keeps the accessibility feature from your original CSS.
+ */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-fade-up,
+  .animate-blob,
+  .animate-float,
+  .animate-spin-slow,
+  .animate-menu-in,
+  .animate-panel-in,
+  .animate-marquee {
+    animation: none !important;
+
+    opacity: 1 !important;
+
+    transform: none !important;
+  }
+
+  .marquee-viewport {
+    overflow-x: auto !important;
+  }
+}
+
+/*
+ * ============================================================
+ * ACCENT BUTTON
+ * ============================================================
+ *
+ * The orange call to action from the homepage design — the hero's "Shop for
+ * Dogs", the order confirmation's "Track Order".
+ *
+ * Deliberately a NEW class rather than a change to --kudlz-green or to
+ * .kudlz-button-primary. The primary button is brown and is used on six other
+ * screens (cart, checkout, product, account); repainting it here would have
+ * restyled all of them as a side effect of a homepage change. This sits
+ * alongside it instead, so the two can be chosen per screen.
+ */
+
+.kudlz-button-accent {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 44px;
+
+  padding: 11px 22px;
+
+  border: 1px solid var(--kudlz-coral);
+
+  border-radius: 10px;
+
+  background-color: var(--kudlz-coral);
+
+  color: var(--kudlz-green);
+
+  font-size: 14px;
+  font-weight: 700;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.kudlz-button-accent:hover {
+  background-color: #ff7b00;
+
+  border-color: #ff7b00;
+}
+
+.kudlz-button-accent:active {
+  transform: translateY(1px);
+}
+
+/*
+ * ============================================================
+ * SHOP BY BREED — SCOPED ACCENT PALETTE
+ * ============================================================
+ *
+ * An accent palette (now repainted to the KUDLZ maroon) used ONLY by the Shop by Breed experience
+ * (/shop-by-breed and its breed pages, plus the breed entry card on
+ * /shop-by-need). Everything inside an element carrying `.kudlz-breed`
+ * picks these up.
+ *
+ * Deliberately scoped rather than global. The site-wide brand colour is the
+ * warm maroon in --kudlz-green at the top of this file — KUDLZ was rebranded
+ * off dark green on purpose, and ~80 files reference that token. Repainting it
+ * would restyle the entire live storefront as a side effect of adding one
+ * section, so the palette lives here, where it is additive and reversible.
+ */
+
+.kudlz-breed {
+  /* KUDLZ maroon — headings, primary CTAs, active states. */
+  --breed-green: #00025a;
+  --breed-green-hover: #1d1f6d;
+
+  /* Near-black brown for display headings. */
+  --breed-ink: #00025a;
+
+  /* Soft tints for cards, chips and section grounds. */
+  --breed-tint: #f2f3f8;
+  --breed-tint-strong: #e4e4ed;
+  --breed-border: #dddde9;
+
+  /* Warm complements, used sparingly: sand for alternating bands, clay for
+     the single "breed match" accent so it reads apart from the maroon. */
+  --breed-sand: #f2f3f8;
+  --breed-clay: #7374a4;
+  --breed-clay-tint: #f2f3f8;
+}
+
+/*
+ * ============================================================
+ * DOGS / CATS STORE — SCOPED DEPARTMENT PALETTE
+ * ============================================================
+ *
+ * components/pet-department sets the --dept-* variables on its page wrapper
+ * (warm peach for dogs, the homepage's lavender for cats), so every section
+ * reads its colours from there and the two pages share one set of components.
+ */
+
+.dept-display {
+  color: var(--dept-ink, var(--kudlz-heading));
+
+  font-family: var(--font-display, Georgia, serif);
+
+  font-weight: 700;
+
+  letter-spacing: -0.035em;
+}
+
+/* The hero CTA, in the store's own accent rather than the brand's fixed orange. */
+.dept-button-accent {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 44px;
+
+  padding: 11px 22px;
+
+  border: 1px solid var(--dept-highlight);
+
+  border-radius: 10px;
+
+  background-color: var(--dept-highlight);
+
+  color: #ffffff;
+
+  font-size: 14px;
+  font-weight: 700;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.dept-button-accent:hover {
+  background-color: var(--dept-accent);
+
+  border-color: var(--dept-accent);
+}
+
+.dept-button-accent:active {
+  transform: translateY(1px);
+}
+
+/*
+ * The jharokha arch: a full semicircle over straight sides, the window shape
+ * of Rajasthani and Mughal facades. Used for photography in place of a
+ * rounded rectangle, so the pages do not read as a grid of cards.
+ */
+.dept-arch {
+  border-radius: 999px 999px 28px 28px;
+}
+
+/*
+ * Kolam dots — the grid a kolam or rangoli is drawn over — as a quiet texture
+ * behind the hero and section grounds.
+ */
+.dept-kolam {
+  background-image: radial-gradient(var(--dept-line, #e3e4ed) 1.4px, transparent 1.6px);
+  background-size: 18px 18px;
+}
+
+/* Outlined display type for the brand ribbon's alternate names. */
+.dept-outline {
+  color: transparent;
+
+  -webkit-text-stroke: 1.5px var(--dept-ink, var(--kudlz-heading));
+}
+
+/* Edge draws its own show-password eye inside password inputs; the form fields provide their own. */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
+/* Ask Teddy launcher (components/chat/ChatLauncher.tsx): a wiggle, then rest. */
+@keyframes chatNudge {
+  0%, 82%, 100% { transform: rotate(0) scale(1); }
+  86% { transform: rotate(-14deg) scale(1.12); }
+  90% { transform: rotate(10deg) scale(1.12); }
+  94% { transform: rotate(-6deg) scale(1.05); }
+}
+
+/* The three "typing" dots inside its bubble. */
+@keyframes chatDot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-1.5px); opacity: 1; }
+}
+
+/* Pet passport (components/onboarding/PetPassport.tsx) */
+@keyframes stampIn {
+  0% { transform: rotate(var(--r, -14deg)) scale(2.2); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: rotate(var(--r, -14deg)) scale(1); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(.92); }
+}
+
+/*
+ * Home hero (components/home/Hero.tsx): card deck, blur-and-rise copy,
+ * floating shapes and the mascot. Every slide sits in one grid cell, so the
+ * copy column is as tall as its longest slide and never jumps.
+ */
+.hero-slide {
+  grid-area: 1 / 1;
+  pointer-events: none;
+}
+.hero-slide[data-active="true"] {
+  pointer-events: auto;
+}
+/* Stacked in one grid cell, every slide sized the cell to the tallest — the
+   first, with its trust strip — leaving a blank band above the arrows on the
+   shorter slides on a phone. Below the two-column breakpoint only the active
+   slide is in flow; the others still cross-fade over it. */
+@media (max-width: 899px) {
+  .hero-slide[data-active="false"] {
+    position: absolute;
+    inset: 0 0 auto 0;
+  }
+}
+.hero-slide > * {
+  opacity: 0;
+  transform: translateY(14px);
+  filter: blur(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease, filter 0.25s ease;
+}
+.hero-slide[data-active="true"] > * {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition: opacity 0.5s var(--hero-ease), transform 0.7s var(--hero-ease), filter 0.6s var(--hero-ease);
+  transition-delay: calc(var(--d, 0) * 1ms + 120ms);
+}
+.hero-band {
+  --hero-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --hero-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hero-deck {
+  transform: perspective(1100px) rotateX(var(--trx, 0deg)) rotateY(var(--try, 0deg));
+  transition: transform 0.6s var(--hero-ease);
+  touch-action: pan-y;
+  cursor: grab;
+}
+.hero-deck:active {
+  cursor: grabbing;
+}
+.hero-card {
+  transform-origin: 50% 100%;
+  transition: transform 0.7s var(--hero-ease), opacity 0.5s, filter 0.5s, background-color 0.5s;
+  will-change: transform;
+}
+.hero-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 60% at 30% 15%, rgba(255, 255, 255, 0.55), transparent 70%);
+}
+.hero-float {
+  transform: translate(var(--fx, 0px), calc(var(--fy, 0px) + var(--sy, 0px)));
+  transition: transform 0.5s var(--hero-ease);
+}
+.hero-float > span {
+  display: block;
+  filter: drop-shadow(0 10px 12px rgba(0, 2, 90, 0.18));
+}
+.hero-bubble {
+  opacity: 0;
+  transform: translateY(6px) scale(0.9);
+  transition: opacity 0.25s, transform 0.35s var(--hero-spring);
+}
+.hero-mascot:hover .hero-bubble,
+.hero-mascot[data-talk="true"] .hero-bubble {
+  opacity: 1;
+  transform: none;
+}
+.hero-pet .leg,
+.hero-pet .tail,
+.hero-pet .head {
+  transform-box: view-box;
+}
+.hero-pet .lid {
+  transform-box: fill-box;
+  transform-origin: top;
+  transform: scaleY(0);
+}
+.hero-pet .pupil {
+  transition: transform 0.15s ease-out;
+}
+@keyframes hero-fill { to { transform: scaleX(1); } }
+@keyframes hero-floaty {
+  0%, 100% { transform: translateY(0) rotate(var(--r0, -6deg)); }
+  50% { transform: translateY(-12px) rotate(var(--r1, 6deg)); }
+}
+@keyframes hero-wag {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(16deg); }
+}
+@keyframes hero-blink { to { transform: scaleY(1); } }
+@keyframes hero-hop { 40% { transform: translateY(-14%); } }
+@keyframes hero-wave { 50% { transform: rotate(-80deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-bar-fill { animation: hero-fill 10s linear forwards; }
+  .hero-float > span { animation: hero-floaty var(--t, 5s) ease-in-out infinite; animation-delay: var(--dl, 0s); }
+  .hero-pet .tail { animation: hero-wag 1.6s ease-in-out infinite; }
+  .hero-pet.blink .lid { animation: hero-blink 0.16s ease-in-out 2 alternate; }
+  .hero-pet.happy { animation: hero-hop 0.55s var(--hero-spring) 2; }
+  .hero-pet.happy .tail { animation-duration: 0.32s; }
+  .hero-pet.wave .paw { animation: hero-wave 0.7s ease-in-out 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide > * { filter: none !important; transform: none !important; }
+}
+
+/* Charwaha ecosystem diagram (CharwahaEcosystem.tsx) */
+.eco-stage { container-type: inline-size; perspective: 1100px; }
+.eco-tilt {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--eco-rx, 0deg)) rotateY(var(--eco-ry, 0deg));
+  transition: transform 0.4s ease-out;
+}
+.eco-hub {
+  transform: translate(-50%, -50%) translateZ(20px);
+  box-shadow: inset 0 -1.2cqw 2cqw rgba(0, 0, 0, 0.25), inset 0 1cqw 2cqw rgba(255, 255, 255, 0.12), 0 2cqw 4cqw rgba(0, 2, 90, 0.28);
+}
+.eco-ring { opacity: 0; }
+.eco-node { transform: translate(-50%, -50%) translateZ(45px); }
+.eco-pill {
+  box-shadow: inset 0 -0.7cqw 0 rgba(0, 0, 0, 0.12), inset 0 0.5cqw 0 rgba(255, 255, 255, 0.25), 0 1.4cqw 2.4cqw rgba(0, 2, 90, 0.2);
+}
+.eco-node:hover .eco-pill,
+.eco-node[data-active] .eco-pill {
+  translate: 0 -0.8cqw;
+  box-shadow: inset 0 -0.7cqw 0 rgba(0, 0, 0, 0.12), inset 0 0.5cqw 0 rgba(255, 255, 255, 0.25), 0 2.6cqw 3.6cqw rgba(0, 2, 90, 0.26);
+}
+.eco-node[data-active] .eco-pill { scale: 1.06; }
+.eco-pill { transition: translate 0.25s ease, scale 0.3s ease, box-shadow 0.25s ease; }
+.eco-draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.eco-orbit { transform-origin: 380px 352px; }
+/* Below this the hub's detail text would be ~7px; the cards carry it on phones. */
+@container (max-width: 420px) { .eco-hub-detail { display: none !important; } }
+@keyframes eco-dash { to { stroke-dashoffset: -24; } }
+@keyframes eco-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes eco-pop { from { opacity: 0; transform: scale(0.5); } }
+@keyframes eco-bob { 50% { transform: translateY(-1.2cqw); } }
+@keyframes eco-pulse { from { opacity: 0.35; transform: scale(1); } to { opacity: 0; transform: scale(1.45); } }
+@keyframes eco-spin { to { transform: rotate(360deg); } }
+@keyframes eco-fade { from { opacity: 0; transform: translateY(0.8cqw); } }
+@media (prefers-reduced-motion: no-preference) {
+  .eco-link { animation: eco-dash 1.4s linear infinite; }
+  .eco-ring { animation: eco-pulse 2.8s ease-out infinite; }
+  .eco-orbit { animation: eco-spin 90s linear infinite; }
+  .eco-orbit--rev { animation-direction: reverse; animation-duration: 60s; }
+  .eco-hub-text { animation: eco-fade 0.4s ease-out; }
+  .eco-pill { animation: eco-bob 4s ease-in-out infinite; animation-delay: calc(var(--i) * -0.65s); }
+  /* Entrance waits for .is-in (section scrolled into view): connectors draw, then nodes pop. */
+  .eco-stage:not(.is-in) .eco-draw { stroke-dashoffset: 1; }
+  .eco-stage:not(.is-in) .eco-pop { opacity: 0; }
+  .eco-stage.is-in .eco-draw { animation: eco-draw 0.7s ease-out both; animation-delay: calc(var(--i) * 0.1s); }
+  .eco-stage.is-in .eco-pop { animation: eco-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both; animation-delay: calc(0.45s + var(--i) * 0.1s); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eco-tilt { transform: none; }
+}
+
+/*
+ * ============================================================
+ * FIRST-PAINT LOADER (components/Loader.tsx, lib/loader.ts)
+ * ============================================================
+ * Navy curtain with the water film in a round pool; loader.ts adds the
+ * droplets, bubbles and balls into #ld-fx and lens-reveals the page.
+ */
+html.is-loading,
+html.is-loading body {
+  overflow: hidden;
+}
+
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: rgb(var(--k-primary));
+  color: #fff;
+}
+
+#loader .ld-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+#loader .ld-pool {
+  width: min(56vw, 260px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.08);
+}
+
+#loader .ld-pool video,
+#loader .ld-pool img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#loader .ld-copy {
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: rgb(255 255 255 / 0.8);
+}
+
+#loader .ld-pct {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: #fff;
+}
+
+#ld-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 101;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#ld-fx .ld-drop2,
+#ld-fx .ld-bubble,
+#ld-fx .ld-ball {
+  position: absolute;
+  border-radius: 999px;
+}
+
+#ld-fx .ld-drop2 {
+  background: rgb(255 255 255 / 0.85);
+}
+
+#ld-fx .ld-bubble {
+  border: 1.5px solid rgb(255 255 255 / 0.55);
+  background: radial-gradient(circle at 30% 30%, rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.04) 60%);
+}
+
+#ld-fx .ld-ball {
+  background: rgb(var(--k-coral));
+}
+
+
+/* KUDLZ REFERENCE POINTER */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 24 24'%3E%3Cg transform='rotate(-32 12 12)'%3E%3Cpath fill='%2300025A' stroke='white' stroke-width='1.2' d='M12 13.2c-2.7 0-5.6 3-5.6 5.3 0 1.6 1.3 2.2 2.7 2.2 1.1 0 1.9-.6 2.9-.6s1.8.6 2.9.6c1.4 0 2.7-.6 2.7-2.2 0-2.3-2.9-5.3-5.6-5.3zM6.3 12.2c1.3-.4 1.9-2 1.4-3.6-.5-1.6-2-2.6-3.3-2.2-1.3.4-1.9 2-1.4 3.6.5 1.6 2 2.6 3.3 2.2zm3.4-3c1.5 0 2.6-1.6 2.6-3.6S11.2 2 9.7 2 7.1 3.6 7.1 5.6s1.1 3.6 2.6 3.6zm4.6 0c1.5 0 2.6-1.6 2.6-3.6S15.8 2 14.3 2s-2.6 1.6-2.6 3.6 1.1 3.6 2.6 3.6zm5.3-2.8c-1.3-.4-2.8.6-3.3 2.2-.5 1.6.1 3.2 1.4 3.6 1.3.4 2.8-.6 3.3-2.2.5-1.6-.1-3.2-1.4-3.6z'/%3E%3C/g%3E%3C/svg%3E") 10 4, auto; }
+  a, button, [role="button"], label, select, summary, [data-pointer-card] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 24 24'%3E%3Cg transform='rotate(-32 12 12)'%3E%3Cpath fill='%23FF7B00' stroke='white' stroke-width='1.2' d='M12 13.2c-2.7 0-5.6 3-5.6 5.3 0 1.6 1.3 2.2 2.7 2.2 1.1 0 1.9-.6 2.9-.6s1.8.6 2.9.6c1.4 0 2.7-.6 2.7-2.2 0-2.3-2.9-5.3-5.6-5.3zM6.3 12.2c1.3-.4 1.9-2 1.4-3.6-.5-1.6-2-2.6-3.3-2.2-1.3.4-1.9 2-1.4 3.6.5 1.6 2 2.6 3.3 2.2zm3.4-3c1.5 0 2.6-1.6 2.6-3.6S11.2 2 9.7 2 7.1 3.6 7.1 5.6s1.1 3.6 2.6 3.6zm4.6 0c1.5 0 2.6-1.6 2.6-3.6S15.8 2 14.3 2s-2.6 1.6-2.6 3.6 1.1 3.6 2.6 3.6zm5.3-2.8c-1.3-.4-2.8.6-3.3 2.2-.5 1.6.1 3.2 1.4 3.6 1.3.4 2.8-.6 3.3-2.2.5-1.6-.1-3.2-1.4-3.6z'/%3E%3C/g%3E%3C/svg%3E") 10 4, pointer; }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]), textarea, [contenteditable="true"] { cursor: text; }
+  .kudlz-pointer-paw { position: fixed; z-index: 90; width: 16px; height: 16px; pointer-events: none; margin: -8px 0 0 -8px; background: var(--kudlz-heading); opacity: .22; transform: rotate(var(--paw-angle)) translateX(var(--paw-offset));
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 13.2c-2.7 0-5.6 3-5.6 5.3 0 1.6 1.3 2.2 2.7 2.2 1.1 0 1.9-.6 2.9-.6s1.8.6 2.9.6c1.4 0 2.7-.6 2.7-2.2 0-2.3-2.9-5.3-5.6-5.3zM6.3 12.2c1.3-.4 1.9-2 1.4-3.6-.5-1.6-2-2.6-3.3-2.2-1.3.4-1.9 2-1.4 3.6.5 1.6 2 2.6 3.3 2.2zm3.4-3c1.5 0 2.6-1.6 2.6-3.6S11.2 2 9.7 2 7.1 3.6 7.1 5.6s1.1 3.6 2.6 3.6zm4.6 0c1.5 0 2.6-1.6 2.6-3.6S15.8 2 14.3 2s-2.6 1.6-2.6 3.6 1.1 3.6 2.6 3.6zm5.3-2.8c-1.3-.4-2.8.6-3.3 2.2-.5 1.6.1 3.2 1.4 3.6 1.3.4 2.8-.6 3.3-2.2.5-1.6-.1-3.2-1.4-3.6z'/%3E%3C/svg%3E") center/contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 13.2c-2.7 0-5.6 3-5.6 5.3 0 1.6 1.3 2.2 2.7 2.2 1.1 0 1.9-.6 2.9-.6s1.8.6 2.9.6c1.4 0 2.7-.6 2.7-2.2 0-2.3-2.9-5.3-5.6-5.3zM6.3 12.2c1.3-.4 1.9-2 1.4-3.6-.5-1.6-2-2.6-3.3-2.2-1.3.4-1.9 2-1.4 3.6.5 1.6 2 2.6 3.3 2.2zm3.4-3c1.5 0 2.6-1.6 2.6-3.6S11.2 2 9.7 2 7.1 3.6 7.1 5.6s1.1 3.6 2.6 3.6zm4.6 0c1.5 0 2.6-1.6 2.6-3.6S15.8 2 14.3 2s-2.6 1.6-2.6 3.6 1.1 3.6 2.6 3.6zm5.3-2.8c-1.3-.4-2.8.6-3.3 2.2-.5 1.6.1 3.2 1.4 3.6 1.3.4 2.8-.6 3.3-2.2.5-1.6-.1-3.2-1.4-3.6z'/%3E%3C/svg%3E") center/contain no-repeat;
+    animation: kudlz-paw-fade .9s ease-out forwards; }
+  @keyframes kudlz-paw-fade { to { opacity: 0; } }
+  .kudlz-pointer-paw.on-dark { background: #fff; opacity: .2; }
+}

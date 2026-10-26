@@ -1,0 +1,99 @@
+# KUDLZ storefront — the Next.js website.
+#
+# CHANGED from the original: also joins the shared Traefik's "web" network.
+# Still requires the backend stack's network (kudl-demo_default) to resolve
+# `backend` by name for server-side API calls - that part is unchanged.
+#
+#   cd ../backend && docker compose up -d    (start backend first, as before)
+#   docker compose up -d --build             start this
+#
+# Configuration comes from apps/storefront/.env. Copy .env.template to .env first.
+
+name: kudlz-storefront
+
+services:
+  storefront:
+    image: ${STOREFRONT_IMAGE_REF:-kudlz-storefront}
+    build:
+      context: ../..
+      dockerfile: apps/storefront/Dockerfile
+      args:
+        NEXT_PUBLIC_MEDUSA_BACKEND_URL: ${MEDUSA_BACKEND_URL:-http://localhost:9000}
+        NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: ${MEDUSA_PUBLISHABLE_KEY:-}
+        NEXT_PUBLIC_RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+        MEDUSA_IMAGE_HOSTNAME: ${MEDUSA_IMAGE_HOSTNAME:-}
+        MEDUSA_BACKEND_INTERNAL_URL: http://backend:9000
+        # Required, not defaulted: a silent fallback to localhost here is exactly
+        # what shipped a build where every CMS image (founder photos included)
+        # rendered as a broken placeholder in production, because next/image
+        # never allow-listed the real CMS host. Fails the build instead of
+        # fixing it wrong.
+        NEXT_PUBLIC_STRAPI_URL: ${NEXT_PUBLIC_STRAPI_URL:?NEXT_PUBLIC_STRAPI_URL is required -- set it to this deployment's public Strapi URL, e.g. https://cms.kudlz.pet}
+        NEXT_PUBLIC_STRAPI_STORE_SLUG: ${NEXT_PUBLIC_STRAPI_STORE_SLUG:-kudlz}
+        # Derived from STOREFRONT_DOMAIN, which is already required below, so
+        # this needs no new entry in .env. Feeds layout.tsx's metadataBase.
+        NEXT_PUBLIC_BASE_URL: ${NEXT_PUBLIC_BASE_URL:-https://${STOREFRONT_DOMAIN}}
+        # Optional on purpose. Left unset, lib/partnerportal.ts keeps its
+        # existing http://localhost:8002 fallback, so this changes nothing until
+        # the portal has a real domain — it does not become a required variable
+        # that could block a deploy.
+        NEXT_PUBLIC_PARTNER_PORTAL_URL: ${NEXT_PUBLIC_PARTNER_PORTAL_URL:-}
+    restart: unless-stopped
+    environment:
+      # Only MEDUSA_BACKEND_INTERNAL_URL belongs here. Every NEXT_PUBLIC_* value
+      # above is inlined into the client bundle at build time (see the Dockerfile)
+      # and is never re-read once the container starts, so repeating them in this
+      # block would do nothing but suggest they're live-configurable when they
+      # are not.
+      MEDUSA_BACKEND_INTERNAL_URL: http://backend:9000
+      # Read server-side at request time by src/app/api/newsletter/route.ts —
+      # unlike the NEXT_PUBLIC_* build args above, these are live-configurable
+      # without a rebuild. Leave blank and the signup form logs a warning
+      # instead of erroring; see .env.template for where to get each value.
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      BREVO_LIST_ID: ${BREVO_LIST_ID:-}
+      # Strapi live preview, read at request time (src/app/api/preview and
+      # src/lib/strapi.ts). Blank leaves preview off; the site is unaffected.
+      PREVIEW_SECRET: ${PREVIEW_SECRET:-}
+      STRAPI_PREVIEW_TOKEN: ${STRAPI_PREVIEW_TOKEN:-}
+    # Allow local access alongside routing through the shared Traefik network.
+    ports:
+      - "127.0.0.1:${STOREFRONT_PORT:-8000}:3000"
+    networks:
+      - web
+      - default
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=web
+      # Primary domain - kudlz.pet (and www.kudlz.pet)
+      - traefik.http.routers.kudlz-storefront.rule=Host(`${STOREFRONT_DOMAIN:?STOREFRONT_DOMAIN is required}`) || Host(`www.${STOREFRONT_DOMAIN:?STOREFRONT_DOMAIN is required}`)
+      - traefik.http.routers.kudlz-storefront.entrypoints=websecure
+      - traefik.http.routers.kudlz-storefront.tls.certresolver=letsencrypt
+      - traefik.http.services.kudlz-storefront.loadbalancer.server.port=3000
+      # A Docker healthcheck does NOT gate Traefik. Traefik's docker provider
+      # builds its routing table from these labels and will happily forward to a
+      # container that is up but still booting. THIS is the label that makes the
+      # proxy withhold traffic until the app actually answers.
+      - traefik.http.services.kudlz-storefront.loadbalancer.healthcheck.path=/favicon.ico
+      - traefik.http.services.kudlz-storefront.loadbalancer.healthcheck.interval=10s
+      - traefik.http.services.kudlz-storefront.loadbalancer.healthcheck.timeout=3s
+      # Secondary domain - kudlz.in (and www.kudlz.in) 301-redirects to kudlz.pet,
+      # preserving the path. Still needs its own cert (issued for kudlz.in) since
+      # TLS terminates before the redirect happens.
+      - traefik.http.routers.kudlz-redirect.rule=Host(`kudlz.in`) || Host(`www.kudlz.in`)
+      - traefik.http.routers.kudlz-redirect.entrypoints=websecure
+      - traefik.http.routers.kudlz-redirect.tls.certresolver=letsencrypt
+      - traefik.http.routers.kudlz-redirect.service=kudlz-storefront
+      - traefik.http.routers.kudlz-redirect.middlewares=kudlz-redirect-to-primary
+      - traefik.http.middlewares.kudlz-redirect-to-primary.redirectregex.regex=^https://(?:www\.)?kudlz\.in/(.*)
+      - traefik.http.middlewares.kudlz-redirect-to-primary.redirectregex.replacement=https://kudlz.pet/$${1}
+      - traefik.http.middlewares.kudlz-redirect-to-primary.redirectregex.permanent=true
+
+networks:
+  web:
+    external: true
+  # Unchanged - still needed to resolve `backend` by name and reach Postgres/Redis
+  # indirectly through it. Joining "web" is IN ADDITION to this, not instead of it.
+  default:
+    name: kudlz-backend_default
+    external: true

@@ -1,0 +1,22 @@
+name: kudlz-staging-storefront
+
+services:
+  storefront:
+    labels: !override
+      - traefik.enable=true
+      - traefik.docker.network=web
+      - traefik.http.routers.kudlz-staging-storefront.rule=Host(`${STOREFRONT_DOMAIN:?STOREFRONT_DOMAIN is required}`)
+      - traefik.http.routers.kudlz-staging-storefront.entrypoints=websecure
+      - traefik.http.routers.kudlz-staging-storefront.tls.certresolver=letsencrypt
+      - traefik.http.services.kudlz-staging-storefront.loadbalancer.server.port=3000
+      - traefik.http.services.kudlz-staging-storefront.loadbalancer.healthcheck.path=/favicon.ico
+      - traefik.http.services.kudlz-staging-storefront.loadbalancer.healthcheck.interval=10s
+      - traefik.http.services.kudlz-staging-storefront.loadbalancer.healthcheck.timeout=3s
+
+networks:
+  web:
+    name: web
+    external: true
+  default:
+    name: kudlz-staging-backend_default
+    external: true
