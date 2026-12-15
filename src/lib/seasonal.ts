@@ -50,7 +50,8 @@ export interface Campaign {
   end: string
   features: FestiveFeatures
   intensity: Intensity
-  santa: { firstDelayMs: number; intervalMs: number; maxPerView: number }
+  /** Santa flies once per page load (each refresh), this long after the page opens. */
+  santa: { firstDelayMs: number }
   /** Per-device density. Mobile is < 768px, matching the site's md breakpoint. */
   device: {
     mobile: { snowflakes: number; showHeroTree: boolean; santaScale: number }
@@ -68,7 +69,7 @@ export const CHRISTMAS_2026: Campaign = {
   end: "2027-01-03T00:00:00+05:30",
   features: ALL_ON,
   intensity: "full",
-  santa: { firstDelayMs: 4_000, intervalMs: 45_000, maxPerView: 4 },
+  santa: { firstDelayMs: 4_000 },
   device: {
     mobile: { snowflakes: 14, showHeroTree: true, santaScale: 0.42 },
     desktop: { snowflakes: 26, showHeroTree: true, santaScale: 1 },

@@ -64,11 +64,10 @@ export function Burst({ x, y, onDone, count = 12 }: { x: number; y: number; onDo
 }
 
 /**
- * Santa's sleigh crosses under the header now and then: first after a pause,
- * then on an interval, capped per page view (each refresh starts again), never while the tab is
- * hidden, never with reduced motion. Portalled to <body> (fixed, no layout).
+ * Santa's sleigh flies across once per page load, shortly after the page opens; a refresh brings it back.
+ * Waits while the tab is hidden; never with reduced motion. Portalled to <body> (fixed, no layout).
  */
-export function SantaFlight({ firstDelayMs, intervalMs, maxPerView, scale }: { firstDelayMs: number; intervalMs: number; maxPerView: number; scale: number }) {
+export function SantaFlight({ firstDelayMs, scale }: { firstDelayMs: number; scale: number }) {
   const [flight, setFlight] = useState(0)
   const [flying, setFlying] = useState(false)
   // Where the sky starts: under the sticky nav as it is right now (desktop), or the very top on phones, where
@@ -76,23 +75,20 @@ export function SantaFlight({ firstDelayMs, intervalMs, maxPerView, scale }: { f
   const [top, setTop] = useState(0)
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    // Counted per page view (in memory), so every load or refresh of the homepage gets its own flights.
-    let timer: ReturnType<typeof setTimeout>, flown = 0
+    // One flight per page load: each refresh of the homepage brings Santa back once.
+    let timer: ReturnType<typeof setTimeout>
     const schedule = (ms: number) => { timer = setTimeout(go, ms) }
     const go = () => {
-      if (flown >= maxPerView) return
-      if (document.hidden) { schedule(4000); return }
-      flown++
+      if (document.hidden) { schedule(4000); return } // wait until the tab is in view
       const nav = document.querySelector('nav[aria-label="Main navigation"]')
       const navBottom = nav && nav.getBoundingClientRect().height ? nav.getBoundingClientRect().bottom : 0
       setTop(window.matchMedia("(max-width: 767px)").matches ? 0 : Math.max(0, Math.round(navBottom)))
       setFlight((f) => f + 1)
       setFlying(true)
-      schedule(intervalMs)
     }
     schedule(firstDelayMs)
     return () => clearTimeout(timer)
-  }, [firstDelayMs, intervalMs, maxPerView])
+  }, [firstDelayMs])
   if (!flying) return null
   return createPortal(
     <div data-kz-festive="" aria-hidden="true" className={s.sky} style={{ "--w": `${Math.round(380 * scale)}px`, top } as CSSProperties}>
