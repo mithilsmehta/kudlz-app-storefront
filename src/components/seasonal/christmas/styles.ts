@@ -86,18 +86,50 @@ export const CSS = `
 @keyframes kzx-pop { 0% { transform: translate(0, 0) scale(.3) rotate(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--r)); opacity: 0; } }
 
 /* ------------------------------------------------------------ santa */
-.kzx-sky { position: fixed; left: 0; right: 0; top: calc(var(--hh, 0px) + 2vh); height: 190px; overflow: hidden; pointer-events: none; z-index: 35; }
-.kzx-sleighTrack { position: absolute; left: 0; top: 18px; width: var(--w); will-change: transform; animation: kzx-fly 13s linear forwards; }
-.kzx-sleighBob { animation: kzx-bob 1.3s cubic-bezier(.42, 0, .58, 1) infinite alternate; }
-.kzx-sleigh { width: 100%; height: auto; overflow: visible; filter: ${DROP_SHADOW}(0 8px 10px rgba(0, 2, 90, .16)); }
-@keyframes kzx-fly { from { transform: translate3d(-105%, 60px, 0) rotate(-3deg); } to { transform: translate3d(calc(100vw + 5%), -6px, 0) rotate(-7deg); } }
-@keyframes kzx-bob { from { transform: translateY(-5px); } to { transform: translateY(6px); } }
-.kzx-legF, .kzx-legB { transform-box: fill-box; transform-origin: 50% 0; animation: kzx-gallop .45s cubic-bezier(.42, 0, .58, 1) infinite alternate; }
-.kzx-legB { animation-delay: -.22s; }
-@keyframes kzx-gallop { from { transform: rotate(-16deg); } to { transform: rotate(18deg); } }
-.kzx-nose { animation: kzx-glow 1.6s cubic-bezier(.42, 0, .58, 1) infinite; }
-.kzx-trail { animation: kzx-trail 1.2s cubic-bezier(.42, 0, .58, 1) infinite alternate; }
-@keyframes kzx-trail { from { opacity: .3; } to { opacity: 1; } }
+/* One flight: in from the left through the clear band above the headline, then a steep climb out through the
+   top before it reaches the pet (the layer starts under the sticky header, so it vanishes into the sky). The team
+   galloping and bobbing out of step, the sleigh swaying a beat behind them, stardust twinkling in its wake. */
+.kzx-sky { position: fixed; left: 0; right: 0; top: 0; height: 260px; overflow: hidden; pointer-events: none; z-index: 35; }
+.kzx-sleighTrack { position: absolute; left: 0; top: 0; width: var(--w); will-change: transform; animation: kzx-fly 12s linear forwards; }
+.kzx-sleighBob { animation: kzx-bob 1.6s cubic-bezier(.42, 0, .58, 1) infinite alternate; }
+.kzx-sleigh { width: 100%; height: auto; overflow: visible; filter: ${DROP_SHADOW}(0 10px 12px rgba(0, 2, 90, .18)); }
+@keyframes kzx-fly {
+  0% { transform: translate3d(-102%, 44px, 0) rotate(-3deg); }
+  28% { transform: translate3d(calc(22vw - 50%), 24px, 0) rotate(-1deg); }
+  50% { transform: translate3d(calc(40vw - 50%), 34px, 0) rotate(1.5deg); }
+  65% { transform: translate3d(calc(52vw - 50%), 18px, 0) rotate(-6deg); }
+  100% { transform: translate3d(calc(72vw - 50%), -240px, 0) rotate(-18deg); }
+}
+@keyframes kzx-bob { from { transform: translateY(-6px); } to { transform: translateY(7px); } }
+@media (max-width: 767px) {
+  .kzx-sky { height: 64px; }
+  .kzx-sleighTrack { animation: kzx-fly-phone 9s linear forwards; }
+  .kzx-sleighBob { animation-name: kzx-bob-phone; }
+}
+@keyframes kzx-fly-phone {
+  0% { transform: translate3d(-102%, 10px, 0) rotate(-2deg); }
+  50% { transform: translate3d(calc(50vw - 50%), 2px, 0) rotate(1deg); }
+  80% { transform: translate3d(calc(80vw - 50%), 0, 0) rotate(-5deg); }
+  100% { transform: translate3d(calc(100vw + 4%), -40px, 0) rotate(-14deg); }
+}
+@keyframes kzx-bob-phone { from { transform: translateY(-2px); } to { transform: translateY(3px); } }
+.kzx-deer { animation: kzx-deer .9s cubic-bezier(.42, 0, .58, 1) infinite alternate; }
+@keyframes kzx-deer { from { transform: translateY(-5px) rotate(-2deg); } to { transform: translateY(4px) rotate(2deg); } }
+.kzx-deerHead { transform-box: fill-box; transform-origin: 25% 100%; animation: kzx-nod .45s cubic-bezier(.42, 0, .58, 1) infinite alternate; }
+@keyframes kzx-nod { from { transform: rotate(-4deg); } to { transform: rotate(3deg); } }
+.kzx-legF, .kzx-legB { transform-box: fill-box; transform-origin: 0 0; animation: kzx-gallop .45s cubic-bezier(.42, 0, .58, 1) infinite alternate; }
+.kzx-legB { transform-origin: 100% 0; animation-name: kzx-kick; }
+@keyframes kzx-gallop { from { transform: rotate(-22deg); } to { transform: rotate(16deg); } }
+@keyframes kzx-kick { from { transform: rotate(18deg); } to { transform: rotate(-16deg); } }
+.kzx-sleighBody { transform-box: fill-box; transform-origin: 100% 50%; animation: kzx-sway 1.6s cubic-bezier(.42, 0, .58, 1) infinite alternate; animation-delay: -.5s; }
+@keyframes kzx-sway { from { transform: rotate(-2deg) translateY(3px); } to { transform: rotate(1.5deg) translateY(-3px); } }
+.kzx-santaHatTip { transform-box: fill-box; transform-origin: 88% 30%; animation: kzx-flap .5s cubic-bezier(.42, 0, .58, 1) infinite alternate; }
+@keyframes kzx-flap { from { transform: rotate(-6deg); } to { transform: rotate(8deg); } }
+.kzx-nose { animation: kzx-glow 1.2s cubic-bezier(.42, 0, .58, 1) infinite; }
+.kzx-spark { transform-box: fill-box; transform-origin: 50% 50%; animation: kzx-spark 1.4s cubic-bezier(.42, 0, .58, 1) infinite; }
+@keyframes kzx-spark { 0% { opacity: 0; transform: translateX(0) scale(.4) rotate(0); } 30% { opacity: 1; transform: translateX(-8px) scale(1.1) rotate(25deg); } 100% { opacity: 0; transform: translateX(-34px) scale(.5) rotate(70deg); } }
+.kzx-dust { animation: kzx-dust 1.6s cubic-bezier(.42, 0, .58, 1) infinite alternate; }
+@keyframes kzx-dust { from { opacity: .45; } to { opacity: 1; } }
 
 /* ------------------------------------------------------------ tree */
 .kzx-tl { animation: kzx-twinkle 2.5s cubic-bezier(.42, 0, .58, 1) infinite; }
@@ -263,7 +295,7 @@ export const CSS = `
 /* ------------------------------------------------------------ reduced motion: still poses */
 @media (prefers-reduced-motion: reduce) {
   .kzx-bulb::after { animation: none; opacity: .7; }
-  .kzx-swing, .kzx-tl, .kzx-tstar, .kzx-nose, .kzx-trail, .kzx-legF, .kzx-legB, .kzx-sleighBob, .kzx-greeting { animation: none; }
+  .kzx-swing, .kzx-tl, .kzx-tstar, .kzx-nose, .kzx-legF, .kzx-legB, .kzx-sleighBob, .kzx-greeting, .kzx-deer, .kzx-deerHead, .kzx-sleighBody, .kzx-santaHatTip, .kzx-spark, .kzx-dust { animation: none; }
   .kzx-flake, .kzx-flake::before { animation: none; }
   .kzx-snowBurst { animation: kzx-burstFadeStill 3s ease forwards; }
   .kzx-snowBurst .kzx-flake { animation: none; }

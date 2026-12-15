@@ -18,8 +18,6 @@
  *   NEXT_PUBLIC_SEASONAL_DISABLE    comma list of feature keys to switch off, e.g. "santaSleigh,snowfall"
  *   NEXT_PUBLIC_SEASONAL_INTENSITY  full | calm | minimal
  *   NEXT_PUBLIC_SEASONAL_PREVIEW    1 = staging only: ?season=christmas|off overrides everything above
- *
- * See CHRISTMAS_THEME_CONFIGURATION.md.
  */
 
 export type SeasonId = "christmas"
@@ -52,7 +50,7 @@ export interface Campaign {
   end: string
   features: FestiveFeatures
   intensity: Intensity
-  santa: { firstDelayMs: number; intervalMs: number; maxPerSession: number }
+  santa: { firstDelayMs: number; intervalMs: number; maxPerView: number }
   /** Per-device density. Mobile is < 768px, matching the site's md breakpoint. */
   device: {
     mobile: { snowflakes: number; showHeroTree: boolean; santaScale: number }
@@ -70,9 +68,9 @@ export const CHRISTMAS_2026: Campaign = {
   end: "2027-01-03T00:00:00+05:30",
   features: ALL_ON,
   intensity: "full",
-  santa: { firstDelayMs: 9_000, intervalMs: 75_000, maxPerSession: 3 },
+  santa: { firstDelayMs: 4_000, intervalMs: 45_000, maxPerView: 4 },
   device: {
-    mobile: { snowflakes: 14, showHeroTree: true, santaScale: 0.62 },
+    mobile: { snowflakes: 14, showHeroTree: true, santaScale: 0.42 },
     desktop: { snowflakes: 26, showHeroTree: true, santaScale: 1 },
   },
 }

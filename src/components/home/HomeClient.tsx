@@ -22,7 +22,7 @@ import { SeasonProvider, useSeason } from "@/components/seasonal/SeasonContext"
 import type { ResolvedSeason } from "@/lib/seasonal"
 
 /*
- * Festive decorations (CHRISTMAS_IMPLEMENTATION_PLAN.md). A separate chunk, requested only
+ * Festive decorations (src/components/seasonal). A separate chunk, requested only
  * from this homepage, after hydration, and only while a season is live; it unmounts with the
  * page, taking every portal, listener and timer with it. A plain import() rather than
  * next/dynamic({ ssr: false }), whose client-only helper would land in a chunk other routes share.
