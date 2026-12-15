@@ -28,8 +28,8 @@ export interface ProductDescriptionContent {
  */
 const STUB_LENGTH = 120
 
-/** The care-advice paragraph after the intro, per category. */
-const CATEGORY_COPY: Record<ProductCategory, (pet: string) => string> = {
+/** The care-advice paragraph after the intro, per category. Strapi: Page Text "Shop pages", shop.product.serve-<category>, with {pet}. */
+export const CATEGORY_COPY: Record<ProductCategory, (pet: string) => string> = {
   food: (pet) =>
     `Check the pack for whether it is a complete meal or a complementary food. Portion it to your ${pet}'s weight and activity level, introduce it over five to seven days alongside the current food, and keep fresh drinking water available at all times.`,
   treats: (pet) =>

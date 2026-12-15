@@ -21,7 +21,7 @@ export const fieldClass = `
 
   px-3.5
 
-  text-[12px]
+  text-[13px]
   font-medium
 
   text-[#101264]
@@ -61,7 +61,7 @@ export default function FormField({
           mb-1.5
           block
 
-          text-[10px]
+          text-[11px]
           font-semibold
 
           text-[#52538f]

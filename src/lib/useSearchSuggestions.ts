@@ -64,7 +64,7 @@ export function useSearchSuggestions(query: string): SearchSuggestionsState {
 
   /*
    * The catalogue's brand/category vocabulary, which the facet rows are matched
-   * against. Requested once — getCatalogVocabulary memoises the promise, so
+   * against. Requested once the shopper types — getCatalogVocabulary memoises the promise, so
    * every SearchBox on the page shares a single fetch — and held in a ref
    * because it is read inside the debounced effect without being a reason to
    * re-run it.
@@ -72,7 +72,11 @@ export function useSearchSuggestions(query: string): SearchSuggestionsState {
   const vocabularyRef = useRef<CatalogVocabulary>({ brands: [], categories: [] })
   const [vocabularyVersion, setVocabularyVersion] = useState(0)
 
+  /* Only once the shopper starts typing: the header search box is on every page. */
+  const typing = query.trim().length > 0
+
   useEffect(() => {
+    if (!typing) return
     let live = true
 
     getCatalogVocabulary().then((next) => {
@@ -86,7 +90,7 @@ export function useSearchSuggestions(query: string): SearchSuggestionsState {
     return () => {
       live = false
     }
-  }, [])
+  }, [typing])
 
   /* Cancel whatever is in flight when the box closes or the page unmounts. */
   const cancel = useCallback(() => {

@@ -183,7 +183,7 @@ const FALLBACK_TRUST_STRIP: StrapiIconLabel[] = [
   {
     icon: "paw",
     label: "Pet-first care",
-    sub: "Services centred around your pet",
+    sub: "Services centered around your pet",
   },
   { icon: "heart", label: "Easy booking", sub: "Choose a service and book a slot" },
 ]
@@ -415,7 +415,7 @@ export default function ServicesPage() {
                 flex
                 items-center
                 gap-2
-                text-[11px]
+                text-[12px]
                 text-[#7475a5]
               "
             >
@@ -430,7 +430,7 @@ export default function ServicesPage() {
 
             <p
               className="
-                text-[10px]
+                text-[11px]
                 font-bold
                 uppercase
                 tracking-[0.16em]
@@ -458,10 +458,10 @@ export default function ServicesPage() {
               className="
                 mt-4
                 max-w-[600px]
-                text-[13px]
+                text-[14px]
                 leading-6
                 text-[#5d5e96]
-                md:text-[14px]
+                md:text-[15px]
               "
             >
               {heroBody}
@@ -493,7 +493,7 @@ export default function ServicesPage() {
           <div>
             <p
               className="
-                text-[10px]
+                text-[11px]
                 font-bold
                 uppercase
                 tracking-[0.16em]
@@ -526,7 +526,7 @@ export default function ServicesPage() {
             className="
               max-w-[430px]
 
-              text-[12px]
+              text-[13px]
               leading-5
 
               text-[#6b6da0]
@@ -587,7 +587,7 @@ export default function ServicesPage() {
 
                 bg-transparent
 
-                text-[12px]
+                text-[13px]
 
                 text-[#252772]
 
@@ -634,7 +634,7 @@ export default function ServicesPage() {
                   px-4
                   py-2
 
-                  text-[11px]
+                  text-[12px]
                   font-semibold
 
                   transition-colors
@@ -684,7 +684,7 @@ export default function ServicesPage() {
             {filteredServices.map((service) => (
               <article
                 key={service.id}
-                className="
+                className="service-card 
                   group
 
                   flex
@@ -772,7 +772,7 @@ export default function ServicesPage() {
                         px-2.5
                         py-1
 
-                        text-[9px]
+                        text-[10px]
                         font-bold
                         uppercase
                         tracking-[0.08em]
@@ -791,7 +791,7 @@ export default function ServicesPage() {
                   className="
                     mt-5
 
-                    text-[9px]
+                    text-[10px]
                     font-bold
                     uppercase
                     tracking-[0.12em]
@@ -824,7 +824,7 @@ export default function ServicesPage() {
 
                     min-h-[60px]
 
-                    text-[12px]
+                    text-[13px]
                     leading-5
 
                     text-[#68699d]
@@ -870,7 +870,7 @@ export default function ServicesPage() {
 
                       <span
                         className="
-                            text-[11px]
+                            text-[12px]
                             leading-4
 
                             text-[#5e5f97]
@@ -897,7 +897,7 @@ export default function ServicesPage() {
                   <div>
                     <p
                       className="
-                        text-[9px]
+                        text-[10px]
                         uppercase
                         tracking-[0.08em]
 
@@ -929,7 +929,7 @@ export default function ServicesPage() {
 
                       <span
                         className="
-                          text-[10px]
+                          text-[11px]
 
                           text-[#8182ad]
                         "
@@ -963,7 +963,7 @@ export default function ServicesPage() {
 
                       px-4
 
-                      text-[11px]
+                      text-[12px]
                       font-semibold
 
                       text-white
@@ -1035,7 +1035,7 @@ export default function ServicesPage() {
 
                 max-w-[360px]
 
-                text-[11px]
+                text-[12px]
                 leading-5
 
                 text-[#7677a6]
@@ -1053,7 +1053,7 @@ export default function ServicesPage() {
               className="
                 mt-4
 
-                text-[11px]
+                text-[12px]
                 font-semibold
 
                 text-kudlz-dark
@@ -1096,12 +1096,12 @@ export default function ServicesPage() {
               <ServiceIcon type={item.icon} className="h-5 w-5 text-[#5d5f96]" />
 
               <div>
-                <p className="text-[11px] font-semibold text-[#1b1c6b]">
+                <p className="text-[12px] font-semibold text-[#1b1c6b]">
                   {item.label}
                 </p>
 
                 {item.sub && (
-                  <p className="mt-0.5 text-[9px] text-[#797aa8]">{item.sub}</p>
+                  <p className="mt-0.5 text-[10px] text-[#797aa8]">{item.sub}</p>
                 )}
               </div>
             </div>

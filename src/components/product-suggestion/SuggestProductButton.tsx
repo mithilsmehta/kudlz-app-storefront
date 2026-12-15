@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react"
 
 import { PackageSearch } from "@/components/icons"
+import { usePageCopy } from "@/lib/useSiteContent"
 import type { ProductSuggestionSource } from "@/lib/api"
 import ProductSuggestionModal from "./ProductSuggestionModal"
 
@@ -18,14 +19,15 @@ export function SuggestProductTrigger({
   onClick: () => void
   className?: string
 }) {
+  const t = usePageCopy("shop")
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full border border-kudlz-coral bg-kudlz-coral-light px-5 py-2.5 text-[12px] font-semibold text-kudlz-coral-ink shadow-[0_2px_10px_rgb(var(--k-coral)/0.22)] transition-colors hover:bg-kudlz-coral hover:text-white ${className}`}
+      className={`inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full border border-kudlz-coral bg-kudlz-coral-light px-5 py-2.5 text-[13px] font-semibold text-kudlz-coral-ink shadow-[0_2px_10px_rgb(var(--k-coral)/0.22)] transition-colors hover:bg-kudlz-coral hover:text-white ${className}`}
     >
       <PackageSearch className="h-4 w-4" aria-hidden="true" />
-      Don&apos;t see your product?
+      {t("shop.list.suggest-product", "Don't see your product?")}
     </button>
   )
 }

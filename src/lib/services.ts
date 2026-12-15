@@ -116,16 +116,16 @@ export const SERVICES: Service[] = [
     id: "dog-training",
     title: "Dog Training",
     description:
-      "Work with experienced trainers on behaviour, basic commands and everyday skills.",
+      "Work with experienced trainers on behavior, basic commands and everyday skills.",
     shortDescription:
-      "Behaviour and basic skills, with a plan built around your dog.",
+      "Behavior and basic skills, with a plan built around your dog.",
     category: "Training",
     startingPrice: 799,
     duration: "45–60 min",
     features: [
       "Experienced trainers",
-      "Behaviour-focused sessions",
-      "Personalised training plan",
+      "Behavior-focused sessions",
+      "Personalized training plan",
     ],
     icon: "training",
     image:

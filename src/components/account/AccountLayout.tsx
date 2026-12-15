@@ -10,7 +10,7 @@ export default function AccountLayout({ children }: {
   children: ReactNode
 }) {
   return (
-    <div className="pf wrap" data-account-layout>
+    <div className="pf ac wrap" data-account-layout>
       <ProfileSidebar />
       <div className="pf-main account-content" data-account-content>{children}</div>
     </div>

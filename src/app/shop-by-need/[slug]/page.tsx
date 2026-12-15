@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
-import { getBreedPage, getShopByBreedPage, getCategorySeo } from "@/lib/strapi"
+import { getBreedPage, getShopByBreedPage, getCategorySeo, getPageCopy } from "@/lib/strapi"
 import BreedGuide from "@/components/breed/BreedGuide"
 import BreedHero from "@/components/breed/BreedHero"
 import BreedRails from "@/components/breed/BreedRails"
@@ -41,7 +41,7 @@ export async function generateMetadata({
   const seo = categorySeo?.seo
 
   return {
-    title: seo?.metaTitle || `${breed.name}: Food, Treats & Care | Kudlz`,
+    title: seo?.metaTitle ? { absolute: seo.metaTitle } : `${breed.name}: Food, Treats & Care | Kudlz`,
     description: seo?.metaDescription || breed.heroBody.slice(0, 180),
     keywords: seo?.keywords,
     robots: seo?.noIndex ? { index: false, follow: false } : undefined,
@@ -65,20 +65,17 @@ const CARD =
 
 const NAV_LINK =
   "flex items-center gap-3 rounded-[14px] px-4 py-3 transition-colors hover:bg-[var(--breed-tint)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--breed-green)]"
-const NAV_LABEL = "block text-[11px] text-[var(--kudlz-muted)]"
-const NAV_NAME = "block truncate text-[14px] font-bold text-[var(--breed-ink)]"
+const NAV_LABEL = "block text-[12px] text-[var(--kudlz-muted)]"
+const NAV_NAME = "block truncate text-[15px] font-bold text-[var(--breed-ink)]"
 
-/** Numbered section heading, the same pattern as the directory's species headings. */
-function Heading({ index, id, title, children }: { index: number; id: string; title: string; children: ReactNode }) {
+/** A chapter heading with its one-line intro. */
+function Heading({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <div className="mb-5 md:mb-6">
-      <h2 id={id} className="flex items-baseline gap-2.5 text-[22px] font-bold leading-tight text-[var(--breed-ink)] md:text-[28px]">
-        <span aria-hidden="true" className="text-[11px] font-bold text-[var(--kudlz-coral)]">
-          {String(index).padStart(2, "0")}
-        </span>
+      <h2 id={id} className="text-[22px] font-bold leading-tight text-[var(--breed-ink)] md:text-[28px]">
         {title}
       </h2>
-      <p className="mt-1 pl-[26px] text-[13px] text-[var(--kudlz-muted)]">{children}</p>
+      <p className="mt-1 text-[14px] text-[var(--kudlz-muted)]">{children}</p>
     </div>
   )
 }
@@ -89,10 +86,11 @@ export default async function BreedDetailPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const [breed, page, categorySeo] = await Promise.all([
+  const [breed, page, categorySeo, t] = await Promise.all([
     getBreedPage(slug),
     getShopByBreedPage(),
     getCategorySeo(slug),
+    getPageCopy("shop-by-need"),
   ])
 
   if (!breed) notFound()
@@ -107,14 +105,6 @@ export default async function BreedDetailPage({
   const guide = BREED_GUIDES[breed.slug]
   const guideContent = categorySeo?.seoContent || guide?.content
   const faqs = categorySeo?.faqs?.length ? categorySeo.faqs : guide?.faqs ?? []
-
-  /* Chapters are numbered in page order, skipping any this breed has nothing for. */
-  let chapter = 0
-  const next = () => ++chapter
-  const watchIndex = breed.healthFocus.length > 0 ? next() : 0
-  const shelfIndex = next()
-  const guideIndex = guideContent?.trim() ? next() : 0
-  const faqIndex = faqs.length > 0 ? next() : 0
 
   const theme = DEPARTMENT_THEME[breed.species === "dog" ? "dogs" : "cats"]
 
@@ -138,22 +128,19 @@ export default async function BreedDetailPage({
       {/* ======================================================
           WHAT TO WATCH FOR
       ====================================================== */}
-      {watchIndex > 0 && (
+      {breed.healthFocus.length > 0 && (
         <section aria-labelledby="breed-watch" className="kudlz-container mt-12 md:mt-16">
-          <Heading index={watchIndex} id="breed-watch" title="What to watch for">
-            Breed tendencies, not diagnoses. Anything persistent is a conversation with your vet first.
+          <Heading id="breed-watch" title={t("shop-by-need.watch-for", "What to watch for")}>
+            {t("shop-by-need.watch-for-line", "Breed tendencies, not diagnoses. Anything persistent is a conversation with your vet first.")}
           </Heading>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-5">
-            {breed.healthFocus.map((note, i) => (
+            {breed.healthFocus.map((note) => (
               <article key={note.title} className={`${CARD} p-5 md:p-6`}>
-                <span aria-hidden="true" className="text-[11px] font-bold tabular-nums text-[var(--kudlz-coral)]">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className="mt-2 text-[16px] font-bold leading-tight text-[var(--breed-ink)] md:text-[17px]">
+                <h3 className="text-[16px] font-bold leading-tight text-[var(--breed-ink)] md:text-[17px]">
                   {note.title}
                 </h3>
-                <p className="mt-2 text-[13px] leading-relaxed text-[var(--kudlz-muted)]">{note.body}</p>
+                <p className="mt-2 text-[14px] leading-relaxed text-[var(--kudlz-muted)]">{note.body}</p>
               </article>
             ))}
           </div>
@@ -168,8 +155,8 @@ export default async function BreedDetailPage({
         aria-labelledby="breed-shelf"
         className="kudlz-container mt-12 scroll-mt-44 md:mt-16"
       >
-        <Heading index={shelfIndex} id="breed-shelf" title={`Picked for the ${breed.name}`}>
-          Chosen with this breed&apos;s size, coat and appetite in mind, from what we stock today.
+        <Heading id="breed-shelf" title={t("shop-by-need.picked-for", "Picked for the {name}").replace("{name}", breed.name)}>
+          {t("shop-by-need.picked-for-line", "Chosen with this breed's size, coat and appetite in mind, from what we stock today.")}
         </Heading>
         <BreedRails breed={breed} />
       </section>
@@ -181,20 +168,18 @@ export default async function BreedDetailPage({
         breedName={breed.name}
         content={guideContent}
         faqs={faqs}
-        guideIndex={guideIndex}
-        faqIndex={faqIndex}
       />
 
       {/* ======================================================
           PREVIOUS / ALL / NEXT
       ====================================================== */}
       {prevBreed && nextBreed && (
-        <nav aria-label="More breeds" className="kudlz-container mt-12 md:mt-16">
+        <nav aria-label={t("shop-by-need.more-breeds", "More breeds")} className="kudlz-container mt-12 md:mt-16">
           <div className={`${CARD} grid grid-cols-2 items-center gap-y-1 p-2 md:grid-cols-3`}>
             <Link href={`/shop-by-need/${prevBreed.slug}`} className={`${NAV_LINK} justify-start`}>
               <ArrowRight className="h-4 w-4 shrink-0 rotate-180 text-[var(--kudlz-coral)]" aria-hidden="true" />
               <span className="min-w-0">
-                <span className={NAV_LABEL}>Previous breed</span>
+                <span className={NAV_LABEL}>{t("shop-by-need.previous-breed", "Previous breed")}</span>
                 <span className={NAV_NAME}>{prevBreed.name}</span>
               </span>
             </Link>
@@ -203,13 +188,13 @@ export default async function BreedDetailPage({
               className={`${NAV_LINK} order-last col-span-2 justify-center text-center md:order-none md:col-span-1`}
             >
               <span>
-                <span className={NAV_LABEL}>All breeds</span>
-                <span className={NAV_NAME}>Shop by need</span>
+                <span className={NAV_LABEL}>{t("shop-by-need.all-breeds", "All breeds")}</span>
+                <span className={NAV_NAME}>{t("shop-by-need.shop-by-need", "Shop by need")}</span>
               </span>
             </Link>
             <Link href={`/shop-by-need/${nextBreed.slug}`} className={`${NAV_LINK} justify-end text-right`}>
               <span className="min-w-0">
-                <span className={NAV_LABEL}>Next breed</span>
+                <span className={NAV_LABEL}>{t("shop-by-need.next-breed", "Next breed")}</span>
                 <span className={NAV_NAME}>{nextBreed.name}</span>
               </span>
               <ArrowRight className="h-4 w-4 shrink-0 text-[var(--kudlz-coral)]" aria-hidden="true" />

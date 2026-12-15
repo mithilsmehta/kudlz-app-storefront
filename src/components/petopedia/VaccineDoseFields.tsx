@@ -2,7 +2,7 @@
 
 /**
  * The "add vaccines" rows: pick a vaccine (or type an "Other"), pick the date.
- * Shared by Kudlz & Care's wellness book (PetVaccinations) and onboarding's
+ * Shared by KUDLZ Care's wellness book (PetVaccinations) and onboarding's
  * Health & Vaccines step, so both record doses the same way. With `perPage`
  * (the book) the rows turn like pages, and adding one turns to its page.
  */
@@ -12,8 +12,8 @@ import { newDoseRow, OTHER_VACCINE, todayIso, type DoseRow, type VaccineDefiniti
 import { BookPage, useBookPages } from "./BookPages"
 
 export const DOSE_FIELD =
-  "h-11 w-full min-w-0 max-w-full rounded-[12px] border border-[#dddee9] bg-white px-3 text-[14px] text-kudlz-primary focus:border-kudlz-primary focus:outline-none"
-export const DOSE_LABEL = "mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.1em] text-[#7e7fab]"
+  "h-11 w-full min-w-0 max-w-full rounded-[12px] border border-[#dddee9] bg-white px-3 text-[15px] text-kudlz-primary focus:border-kudlz-primary focus:outline-none"
+export const DOSE_LABEL = "mb-1.5 block text-[13px] font-semibold uppercase tracking-[0.1em] text-[#7e7fab]"
 
 export default function VaccineDoseFields({
   rows,
@@ -42,7 +42,7 @@ export default function VaccineDoseFields({
       <div key={row.id} className="min-w-0 space-y-3 rounded-[16px] border border-[#f2f3f8] p-4">
         {rows.length > 1 && (
           <div className="flex items-center justify-between">
-            <p className="text-[13px] font-semibold text-kudlz-primary">Vaccine {i + 1}</p>
+            <p className="text-[14px] font-semibold text-kudlz-primary">Vaccine {i + 1}</p>
             <button
               type="button"
               onClick={() => onChange(rows.filter((r) => r.id !== row.id))}
@@ -71,7 +71,7 @@ export default function VaccineDoseFields({
             ))}
             <option value={OTHER_VACCINE}>Other</option>
           </select>
-          {chosen && <span className="mt-1.5 block text-[12px] text-[#7e7fab]">{chosen.hint}</span>}
+          {chosen && <span className="mt-1.5 block text-[13px] text-[#7e7fab]">{chosen.hint}</span>}
         </label>
 
         {row.vaccine === OTHER_VACCINE && (
@@ -113,7 +113,7 @@ export default function VaccineDoseFields({
       <button
         type="button"
         onClick={addRow}
-        className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-dashed border-[#cbccdd] py-2.5 text-[13.5px] font-semibold text-kudlz-primary transition-colors hover:bg-[#f2f3f8]"
+        className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-dashed border-[#cbccdd] py-2.5 text-[14.5px] font-semibold text-kudlz-primary transition-colors hover:bg-[#f2f3f8]"
       >
         <Plus className="h-4 w-4" aria-hidden="true" />
         Add another vaccine

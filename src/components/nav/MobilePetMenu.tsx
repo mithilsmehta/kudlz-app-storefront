@@ -9,6 +9,7 @@ import { DEPARTMENT_THEME } from "@/components/pet-department/theme"
 import { categoryColumnHref, megaMenuHref, type NavItem } from "@/lib/useNavLinks"
 
 import { usePetMenu } from "./usePetMenu"
+import { usePageCopy } from "@/lib/useSiteContent"
 
 /**
  * The Dogs / Cats menu on a phone: a panel that slides in over the drawer
@@ -26,6 +27,8 @@ import { usePetMenu } from "./usePetMenu"
  */
 export default function MobilePetMenu({ item, onBack }: { item: NavItem; onBack: () => void }) {
   const menu = usePetMenu(item)
+  const feature = menu.feature
+  const t = usePageCopy("site")
   const panelRef = useRef<HTMLDivElement>(null)
 
   /* The first category starts open, so the panel never opens onto a wall of closed rows. */
@@ -57,7 +60,7 @@ export default function MobilePetMenu({ item, onBack }: { item: NavItem; onBack:
         <button
           type="button"
           onClick={onBack}
-          className="flex min-h-[44px] items-center gap-1 rounded-full px-2.5 text-[13.5px] font-bold text-[#606298] hover:bg-[#f2f3f8]"
+          className="flex min-h-[44px] items-center gap-1 rounded-full px-2.5 text-[14.5px] font-bold text-[#606298] hover:bg-[#f2f3f8]"
         >
           <ChevronLeft className="h-[18px] w-[18px]" aria-hidden="true" />
           Menu
@@ -67,8 +70,8 @@ export default function MobilePetMenu({ item, onBack }: { item: NavItem; onBack:
 
       <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-8 pt-4">
         {/* =================== THE STORE =================== */}
-        <Link href={menu.href} className="relative block overflow-hidden rounded-[22px] bg-[var(--dept-ground)] p-5 pr-[42%]">
-          <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--dept-accent)]">
+        <Link prefetch={false} href={menu.href} className="relative block overflow-hidden rounded-[22px] bg-[var(--dept-ground)] p-5 pr-[42%]">
+          <span className="block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--dept-accent)]">
             The {menu.label.toLowerCase().replace(/s$/, "")} store
           </span>
           <span className="dept-display mt-1 block text-[21px] leading-tight">Shop all {menu.label.toLowerCase()}</span>
@@ -88,16 +91,16 @@ export default function MobilePetMenu({ item, onBack }: { item: NavItem; onBack:
         </Link>
 
         {/* =================== LIFE STAGE =================== */}
-        <p className="mb-2 mt-6 text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#8a8bb3]">By life stage</p>
+        <p className="mb-2 mt-6 text-[11.5px] font-bold uppercase tracking-[0.18em] text-[#8a8bb3]">{t("site.menu-by-life-stage", "By life stage")}</p>
         <ul className="grid grid-cols-3 gap-2">
           {menu.stages.map((stage) => (
             <li key={stage.id}>
-              <Link
+              <Link prefetch={false}
                 href={stage.href}
                 className="flex min-h-[64px] flex-col justify-center rounded-[16px] border border-[var(--dept-line)] bg-white px-3 py-2 active:bg-[var(--dept-soft)]"
               >
-                <span className="text-[14px] font-bold text-[var(--kudlz-heading)]">{stage.label}</span>
-                <span className="text-[11px] leading-tight text-[#8a8bb3]">{stage.ageRange}</span>
+                <span className="text-[15px] font-bold text-[var(--kudlz-heading)]">{stage.label}</span>
+                <span className="text-[12px] leading-tight text-[#8a8bb3]">{stage.ageRange}</span>
               </Link>
             </li>
           ))}
@@ -107,15 +110,15 @@ export default function MobilePetMenu({ item, onBack }: { item: NavItem; onBack:
         {menu.breeds.length > 0 && (
           <>
             <div className="mb-2 mt-6 flex items-baseline justify-between">
-              <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#8a8bb3]">Shop by breed</p>
-              <Link href="/shop-by-need" className="text-[12px] font-bold text-[var(--dept-accent)]">
-                All breeds
+              <p className="text-[11.5px] font-bold uppercase tracking-[0.18em] text-[#8a8bb3]">{t("site.menu-shop-by-breed", "Shop by breed")}</p>
+              <Link prefetch={false} href="/shop-by-need" className="text-[13px] font-bold text-[var(--dept-accent)]">
+                {t("site.menu-all-breeds", "All breeds")}
               </Link>
             </div>
             <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">
               {menu.breeds.map((breed) => (
                 <li key={breed.name} className="shrink-0 snap-start">
-                  <Link href={breed.href} className="flex w-[72px] flex-col items-center gap-1.5 text-center">
+                  <Link prefetch={false} href={breed.href} className="flex w-[72px] flex-col items-center gap-1.5 text-center">
                     <span className="relative h-[72px] w-[64px] overflow-hidden rounded-t-full rounded-b-[16px] bg-[var(--dept-ground)] p-1">
                       {breed.imageUrl && (
                         <span className="relative block h-full w-full overflow-hidden rounded-t-full rounded-b-[12px]">
@@ -130,7 +133,7 @@ export default function MobilePetMenu({ item, onBack }: { item: NavItem; onBack:
                         </span>
                       )}
                     </span>
-                    <span className="line-clamp-2 text-[11px] font-semibold leading-tight text-[#4a4c8a]">{breed.name}</span>
+                    <span className="line-clamp-2 text-[12px] font-semibold leading-tight text-[#4a4c8a]">{breed.name}</span>
                   </Link>
                 </li>
               ))}
@@ -139,7 +142,7 @@ export default function MobilePetMenu({ item, onBack }: { item: NavItem; onBack:
         )}
 
         {/* =================== CATEGORIES =================== */}
-        <p className="mb-1 mt-6 text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#8a8bb3]">Shop by category</p>
+        <p className="mb-1 mt-6 text-[11.5px] font-bold uppercase tracking-[0.18em] text-[#8a8bb3]">{t("site.menu-shop-by-category", "Shop by category")}</p>
         <div className="divide-y divide-[#f2f3f8] border-y border-[#f2f3f8]">
           {menu.categories.map((column) => {
             const expanded = open.has(column.slug)
@@ -163,17 +166,17 @@ export default function MobilePetMenu({ item, onBack }: { item: NavItem; onBack:
                     <ul className="flex flex-wrap gap-2">
                       {column.items.map((entry) => (
                         <li key={entry.slug}>
-                          <Link
+                          <Link prefetch={false}
                             href={megaMenuHref(item.pet, column, entry)}
-                            className="inline-flex min-h-[38px] items-center rounded-full bg-[var(--dept-soft)] px-3.5 text-[13px] font-semibold text-[#3d3f82] shadow-[inset_0_0_0_1px_var(--dept-line)] active:bg-[var(--dept-ground)]"
+                            className="inline-flex min-h-[38px] items-center rounded-full bg-[var(--dept-soft)] px-3.5 text-[14px] font-semibold text-[#3d3f82] shadow-[inset_0_0_0_1px_var(--dept-line)] active:bg-[var(--dept-ground)]"
                           >
                             {entry.name}
                           </Link>
                         </li>
                       ))}
                     </ul>
-                    <Link href={categoryColumnHref(column, item.pet)} className="mt-3 inline-flex min-h-[36px] items-center gap-1 text-[13px] font-bold text-[var(--dept-accent)]">
-                      View all {column.category.toLowerCase()}
+                    <Link prefetch={false} href={categoryColumnHref(column, item.pet)} className="mt-3 inline-flex min-h-[36px] items-center gap-1 text-[14px] font-bold text-[var(--dept-accent)]">
+                      {t("site.menu-view-all", "View all {category}").replace("{category}", column.category.toLowerCase())}
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
                   </div>
@@ -186,13 +189,13 @@ export default function MobilePetMenu({ item, onBack }: { item: NavItem; onBack:
         {/* =================== BRANDS =================== */}
         {menu.brands.length > 0 && (
           <>
-            <p className="mb-2 mt-6 text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#8a8bb3]">Popular brands</p>
+            <p className="mb-2 mt-6 text-[11.5px] font-bold uppercase tracking-[0.18em] text-[#8a8bb3]">{t("site.menu-popular-brands", "Popular brands")}</p>
             <ul className="flex flex-wrap gap-2">
               {menu.brands.map((brand) => (
                 <li key={brand.label}>
-                  <Link
+                  <Link prefetch={false}
                     href={brand.href}
-                    className="inline-flex min-h-[36px] items-center rounded-full border border-[var(--dept-line)] px-3 text-[12.5px] font-semibold text-[#4a4c8a]"
+                    className="inline-flex min-h-[36px] items-center rounded-full border border-[var(--dept-line)] px-3 text-[13.5px] font-semibold text-[#4a4c8a]"
                   >
                     {brand.label}
                   </Link>
@@ -203,31 +206,33 @@ export default function MobilePetMenu({ item, onBack }: { item: NavItem; onBack:
         )}
 
         {/* =================== LEAD COLLECTION =================== */}
-        <Link
-          href={menu.feature.link || menu.href}
-          className="mt-6 grid grid-cols-[1fr_96px] items-center gap-3 overflow-hidden rounded-[22px] bg-[var(--dept-deep)] p-4"
-        >
-          <span>
-            {(menu.feature.badge || menu.feature.eyebrow) && (
-              <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--dept-deep-ink)] opacity-80">
-                {menu.feature.badge || menu.feature.eyebrow}
+        {feature && (
+          <Link prefetch={false}
+            href={feature.link || menu.href}
+            className="mt-6 grid grid-cols-[1fr_96px] items-center gap-3 overflow-hidden rounded-[22px] bg-[var(--dept-deep)] p-4"
+          >
+            <span>
+              {(feature.badge || feature.eyebrow) && (
+                <span className="block text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--dept-deep-ink)] opacity-80">
+                  {feature.badge || feature.eyebrow}
+                </span>
+              )}
+              <span className="dept-display mt-1 block text-[17px] leading-tight !text-[var(--dept-deep-ink)]">{feature.title}</span>
+            </span>
+            {feature.imageUrl && (
+              <span className="relative h-[96px] w-[96px] overflow-hidden rounded-t-full rounded-b-[16px] bg-[var(--dept-ground)]">
+                <Image
+                  src={feature.imageUrl}
+                  alt=""
+                  fill
+                  sizes="96px"
+                  unoptimized={feature.imageUrl.startsWith("http")}
+                  className="object-cover"
+                />
               </span>
             )}
-            <span className="dept-display mt-1 block text-[17px] leading-tight !text-[var(--dept-deep-ink)]">{menu.feature.title}</span>
-          </span>
-          {menu.feature.imageUrl && (
-            <span className="relative h-[96px] w-[96px] overflow-hidden rounded-t-full rounded-b-[16px] bg-[var(--dept-ground)]">
-              <Image
-                src={menu.feature.imageUrl}
-                alt=""
-                fill
-                sizes="96px"
-                unoptimized={menu.feature.imageUrl.startsWith("http")}
-                className="object-cover"
-              />
-            </span>
-          )}
-        </Link>
+          </Link>
+        )}
       </div>
     </div>
   )

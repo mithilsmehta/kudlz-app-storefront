@@ -28,8 +28,9 @@ export function mountThread(el: HTMLElement, pet: PetKey, stops: Stop[]) {
     <svg class="th-lead" viewBox="0 0 44 100" preserveAspectRatio="none" aria-hidden="true"><path d="M22 0 V100"/></svg>
     <div class="th-stops">${stops.map((s) => `<button class="th-stop" data-go="${s.id}" aria-label="Go to ${s.label}${s.now ? " (now)" : ""}"><span class="ico ms" data-i="${MS[s.ic] ?? ""}" aria-hidden="true"></span>${s.now ? `<span class="now" aria-hidden="true"></span>` : ""}<span class="tip">${s.label}${s.now ? " · now" : ""}</span></button>`).join("")}</div>
     ${dog ? "" : `<svg class="th-tail" aria-hidden="true"><path/></svg>`}
-    <button class="th-thumb" aria-label="Scroll the page (drag)">${dog ? FRISBEE : YARN}</button>
-    <button class="th-pet th-teddy" aria-label="Ask Teddy, the KUDLZ helper"><img src="/profile-design/pets/${dog ? "dog" : "cat"}-head.webp" alt="" /><span>Ask Teddy</span></button>`;
+    <button class="th-thumb" aria-label="Scroll the page (drag)">${dog ? FRISBEE : YARN}</button>`;
+  // Chatbot hidden for now; restore this pill at the end of the template above:
+  // <button class="th-pet th-teddy" aria-label="Ask Teddy, the KUDLZ helper"><img src="/profile-design/pets/${dog ? "dog" : "cat"}-head.webp" alt="" /><span>Ask Teddy</span></button>`;
   const path = el.querySelector<SVGPathElement>(".th-fg")!;
   const rev = el.querySelector<SVGPathElement>(".th-rev");
   const thumb = el.querySelector<HTMLElement>(".th-thumb")!;

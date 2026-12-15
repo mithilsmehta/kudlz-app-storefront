@@ -176,7 +176,7 @@ export default function WishlistCard({
               block
               truncate
 
-              text-[10.5px]
+              text-[11.5px]
               font-semibold
 
               text-[#9495ba]
@@ -192,13 +192,13 @@ export default function WishlistCard({
               line-clamp-2
               min-h-[36px]
 
-              text-[12.5px]
+              text-[13.5px]
               font-semibold
               leading-[18px]
 
               text-[#00025a]
 
-              sm:text-[13px]
+              sm:text-[14px]
             "
           >
             {product.title}
@@ -216,7 +216,7 @@ export default function WishlistCard({
             block
             truncate
 
-            text-[14px]
+            text-[15px]
             font-bold
 
             text-kudlz-primary
@@ -243,7 +243,7 @@ export default function WishlistCard({
 
             bg-kudlz-coral
 
-            text-[12.5px]
+            text-[13.5px]
             font-bold
 
             text-kudlz-primary

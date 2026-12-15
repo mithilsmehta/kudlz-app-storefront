@@ -1,7 +1,7 @@
 "use client"
 
 /**
- * next/image with a fallback for Kudlz & Care.
+ * next/image with a fallback for KUDLZ Care.
  *
  * CMS images come from whatever host Strapi uploads to. If one 404s or its
  * host is not in next.config's remotePatterns, the card swaps to a verified

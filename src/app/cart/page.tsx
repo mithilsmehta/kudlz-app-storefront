@@ -49,6 +49,7 @@
  * worth inventing to match a mock.
  */
 
+import { usePageCopy } from "@/lib/useSiteContent"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useState } from "react"
@@ -83,7 +84,6 @@ import { cartMrp, lineMrp } from "@/lib/cartMrp"
 import { itemDiscountSubtotal } from "@/lib/gst"
 import { getBrand } from "@/lib/productFacets"
 import {
-  getFrequentlyBoughtTogether,
   getPopularProducts,
 } from "@/lib/recommendations"
 import { useCart } from "@/context/CartContext"
@@ -107,7 +107,7 @@ function CheckoutSteps() {
   const steps = ["Cart", "Address", "Payment"]
 
   return (
-    <ol className="flex items-center gap-2 text-[13px]">
+    <ol className="flex items-center gap-2 text-[14px]">
       {steps.map((label, index) => (
         <li key={label} className="flex items-center gap-2">
           <span
@@ -133,6 +133,7 @@ function CheckoutSteps() {
 }
 
 export default function CartPage() {
+  const t = usePageCopy("shop")
   const router = useRouter()
 
   const {
@@ -147,10 +148,10 @@ export default function CartPage() {
   const { user, isLoading: authLoading } = useAuth()
 
   /**
-   * Coupons and checkout are account actions: a guest is sent to sign in and
-   * brought back to this cart (`next`, the param /login reads). Returns true
-   * when it redirected. While the session is still being restored nothing
-   * happens, so a signed-in shopper is never bounced to /login.
+   * Checkout is an account action: a guest is sent to sign in and brought back
+   * to this cart (`next`, the param /login reads). Returns true when it
+   * redirected. While the session is still being restored nothing happens, so
+   * a signed-in shopper is never bounced to /login. Coupons work on guest carts.
    */
   const requireSignIn = (): boolean => {
     if (user) return false
@@ -262,27 +263,17 @@ export default function CartPage() {
    * CROSS-SELL
    * ==========================================================
    *
-   * "Frequently bought together" with the first item in the cart, falling back
-   * to popular products when the engine has no co-purchase history for it yet —
-   * which is the usual case on a young store, and an empty rail would be a
-   * worse answer than a popular one.
-   *
-   * Anything already in the cart is filtered out: recommending something the
-   * shopper is about to buy is noise.
+   * "You may also like" recommends the store's popular products. Anything
+   * already in the cart is filtered out: recommending something the shopper is
+   * about to buy is noise.
    */
   const [alsoLike, setAlsoLike] = useState<Product[]>([])
-
-  const firstProductId = productIds[0]
 
   useEffect(() => {
     let live = true
 
     const load = async () => {
-      const together = firstProductId
-        ? await getFrequentlyBoughtTogether(firstProductId)
-        : []
-
-      const source = together.length > 0 ? together : await getPopularProducts()
+      const source = await getPopularProducts()
       if (!live) return
 
       const inCart = new Set(productIdKey.split(","))
@@ -294,7 +285,7 @@ export default function CartPage() {
     return () => {
       live = false
     }
-  }, [firstProductId, productIdKey])
+  }, [productIdKey])
 
   /**
    * ==========================================================
@@ -311,6 +302,8 @@ export default function CartPage() {
   const [couponCode, setCouponCode] = useState("")
   const [couponBusy, setCouponBusy] = useState<string | null>(null)
   const [couponError, setCouponError] = useState<string | null>(null)
+  /** A code the backend refused only because the cart has no customer yet. */
+  const [signInCoupon, setSignInCoupon] = useState<string | null>(null)
 
   /** The code Medusa says is on the cart, which is the only authority on it. */
   const appliedCoupon =
@@ -324,10 +317,11 @@ export default function CartPage() {
 
   const handleApply = async (code: string) => {
     const trimmed = code.trim()
-    if (!trimmed || !cart?.id || requireSignIn()) return
+    if (!trimmed || !cart?.id) return
 
     setCouponBusy(trimmed)
     setCouponError(null)
+    setSignInCoupon(null)
 
     try {
       await applyCoupon(cart.id, trimmed)
@@ -335,13 +329,23 @@ export default function CartPage() {
       setCouponCode("")
       setCouponSheetOpen(false)
     } catch (e: unknown) {
-      setCouponError(
-        (e as Error)?.message || "That code could not be applied to this cart.",
-      )
+      const message = (e as Error)?.message
+      setCouponError(message || "That code could not be applied to this cart.")
+      // Matches the backend's once-per-customer refusal (apply-coupon route).
+      if (!user && /sign in/i.test(message ?? "")) setSignInCoupon(trimmed)
     } finally {
       setCouponBusy(null)
     }
   }
+
+  // Back from signing in for a coupon (?coupon=): apply it now the cart has a customer.
+  useEffect(() => {
+    if (!user || !cart?.id) return
+    const code = new URLSearchParams(window.location.search).get("coupon")
+    if (!code) return
+    router.replace("/cart")
+    handleApply(code)
+  }, [user, cart?.id])
 
   const handleRemoveCoupon = async (code: string) => {
     if (!cart?.id) return
@@ -385,7 +389,7 @@ export default function CartPage() {
    * summary does — the two screens now show the same arithmetic in the same
    * order, and the cart no longer surprises anybody at the next step.
    *
-   *   Subtotal (tax-exclusive) − Discount + Delivery + GST = Total
+   *   Subtotal (tax-exclusive) − Discount + Delivery + GST + Platform fee = Total
    *
    * `buildGstRows` derives CGST/SGST (intra-state) or IGST (inter-state) from
    * the tax lines Medusa put on each item, splitting each line's own tax_total
@@ -473,7 +477,7 @@ export default function CartPage() {
     return (
       <main className="min-h-[520px] bg-[var(--kudlz-bg)]">
         <div className="kudlz-container py-10">
-          <div className="flex flex-col items-center text-center">
+          <div className="commerce-empty flex flex-col items-center text-center">
             <span className="flex h-16 w-16 items-center justify-center rounded-full bg-kudlz-surface">
               <ShoppingCart
                 className="h-7 w-7 text-[#7c7daa]"
@@ -482,16 +486,15 @@ export default function CartPage() {
             </span>
 
             <h1 className="kudlz-heading mt-5 text-[25px] md:text-[30px]">
-              Your cart is empty
+              {t("shop.cart.empty-title", "Your cart is empty")}
             </h1>
 
-            <p className="mt-2 max-w-[390px] text-[13px] leading-5 text-[#7172a3]">
-              Looks like you haven&apos;t added anything yet. Explore food,
-              treats, wellness and everyday essentials for your companion.
+            <p className="mt-2 max-w-[390px] text-[14px] leading-5 text-[#7172a3]">
+              {t("shop.cart.empty-line", "Looks like you haven't added anything yet. Explore food, treats, wellness and everyday essentials for your companion.")}
             </p>
 
             <Link href="/products" className="kudlz-button-accent mt-6">
-              Start Shopping
+              {t("shop.cart.start-shopping", "Start Shopping")}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -653,7 +656,7 @@ export default function CartPage() {
           <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
             <div className="min-w-0">
               {brand && (
-                <p className="truncate text-[12px] text-[#8283ae]">{brand}</p>
+                <p className="truncate text-[13px] text-[#8283ae]">{brand}</p>
               )}
 
               <Link
@@ -662,7 +665,7 @@ export default function CartPage() {
                     ? `/product/${item.product_handle}`
                     : "/products"
                 }
-                className="mt-0.5 block text-[14.5px] font-bold leading-5 text-kudlz-primary transition-colors hover:text-[var(--kudlz-orange)]"
+                className="mt-0.5 block text-[15.5px] font-bold leading-5 text-kudlz-primary transition-colors hover:text-[var(--kudlz-orange)]"
               >
                 {item.product_title || item.title}
               </Link>
@@ -674,20 +677,20 @@ export default function CartPage() {
               */}
               {item.variant_title &&
                 !/^default( variant)?$/i.test(item.variant_title) && (
-                  <p className="mt-0.5 text-[12.5px] text-[#8283ae]">
+                  <p className="mt-0.5 text-[13.5px] text-[#8283ae]">
                     {item.variant_title}
                   </p>
                 )}
 
               {subscription && (
-                <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-kudlz-coral-light px-2.5 py-0.5 text-[11.5px] font-bold text-kudlz-coral-ink">
+                <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-kudlz-coral-light px-2.5 py-0.5 text-[12.5px] font-bold text-kudlz-coral-ink">
                   <RefreshCw className="h-3 w-3" aria-hidden="true" />
                   Subscribe &amp; Save · {frequencyLabel(subscription.frequency_days)} · {subscription.discount_percent}% off
                 </p>
               )}
 
               {deliveryEta && (
-                <p className="mt-1 text-[12.5px] font-semibold text-[#4f508d]">
+                <p className="mt-1 text-[13.5px] font-semibold text-[#4f508d]">
                   Delivers {formatEtaDate(deliveryEta)}
                 </p>
               )}
@@ -696,17 +699,17 @@ export default function CartPage() {
             {/* ---------- PRICE ---------- */}
 
             <div className="shrink-0 sm:text-right">
-              <p className="text-[15px] font-bold text-kudlz-primary">
+              <p className="text-[16px] font-bold text-kudlz-primary">
                 {formatAmount(netTotal)}
               </p>
 
               {hasDiscount && (
                 <p className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 sm:justify-end">
-                  <span className="text-[12.5px] text-[#9d9ec0] line-through">
+                  <span className="text-[13.5px] text-[#9d9ec0] line-through">
                     {formatAmount(listTotal)}
                   </span>
                   {linePercentOff > 0 && (
-                    <span className="text-[12px] font-bold text-[#4b4c8b]">
+                    <span className="text-[13px] font-bold text-[#4b4c8b]">
                       {linePercentOff}% off
                     </span>
                   )}
@@ -728,7 +731,7 @@ export default function CartPage() {
                 <Minus className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
 
-              <span className="min-w-[32px] text-center text-[13px] font-bold text-kudlz-primary">
+              <span className="min-w-[32px] text-center text-[14px] font-bold text-kudlz-primary">
                 {item.quantity}
               </span>
 
@@ -745,7 +748,7 @@ export default function CartPage() {
             <button
               type="button"
               onClick={() => removeItem(item.id)}
-              className="min-h-6 py-1 text-[12.5px] text-[#7172a3] underline underline-offset-2 transition-colors hover:text-[#b4482f]"
+              className="min-h-6 py-1 text-[13.5px] text-[#7172a3] underline underline-offset-2 transition-colors hover:text-[#b4482f]"
             >
               Remove
             </button>
@@ -762,7 +765,7 @@ export default function CartPage() {
                   addToWishlist(item.product_id!)
                   void removeItem(item.id)
                 }}
-                className="min-h-6 py-1 text-[12.5px] text-[#7172a3] underline underline-offset-2 transition-colors hover:text-[var(--kudlz-orange)]"
+                className="min-h-6 py-1 text-[13.5px] text-[#7172a3] underline underline-offset-2 transition-colors hover:text-[var(--kudlz-orange)]"
               >
                 Save for later
               </button>
@@ -770,7 +773,7 @@ export default function CartPage() {
           </div>
 
           {lineNotices[item.id] && (
-            <p className="mt-2 text-[12.5px] font-medium text-kudlz-danger" role="status">
+            <p className="mt-2 text-[13.5px] font-medium text-kudlz-danger" role="status">
               {lineNotices[item.id]}
             </p>
           )}
@@ -785,7 +788,7 @@ export default function CartPage() {
    * ==========================================================
    */
   const summary = (
-    <section className="rounded-[18px] border border-[var(--kudlz-border)] bg-white p-5">
+    <section className="commerce-summary rounded-[18px] border border-[var(--kudlz-border)] bg-white p-5">
       <h2 className="kudlz-heading text-[18px]">Order Summary</h2>
 
       {/* ---------- COUPON ---------- */}
@@ -794,7 +797,7 @@ export default function CartPage() {
         <div className="mt-4 flex items-center gap-2.5 rounded-[12px] border border-[#d6d6e4] bg-[#f2f3f8] px-3.5 py-3">
           <Tag className="h-4 w-4 shrink-0 text-[#4f508d]" aria-hidden="true" />
 
-          <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-[#414384]">
+          <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-[#414384]">
             {appliedCoupon} applied
           </span>
 
@@ -822,13 +825,13 @@ export default function CartPage() {
             onChange={(e) => setCouponCode(e.target.value)}
             placeholder="Enter coupon code"
             aria-label="Coupon code"
-            className="h-11 min-w-0 flex-1 rounded-[10px] border border-[var(--kudlz-border)] bg-white px-3.5 text-[13px] text-kudlz-primary outline-none transition-colors placeholder:text-[#9d9ec0] focus:border-[var(--kudlz-coral)]"
+            className="h-11 min-w-0 flex-1 rounded-[10px] border border-[var(--kudlz-border)] bg-white px-3.5 text-[14px] text-kudlz-primary outline-none transition-colors placeholder:text-[#9d9ec0] focus:border-[var(--kudlz-coral)]"
           />
 
           <button
             type="submit"
             disabled={!couponCode.trim() || couponBusy !== null}
-            className="h-11 shrink-0 rounded-[10px] border border-[var(--kudlz-coral)] px-5 text-[13px] font-bold text-[var(--kudlz-orange)] transition-colors hover:bg-kudlz-coral-light disabled:opacity-40"
+            className="h-11 shrink-0 rounded-[10px] border border-[var(--kudlz-coral)] px-5 text-[14px] font-bold text-[var(--kudlz-orange)] transition-colors hover:bg-kudlz-coral-light disabled:opacity-40"
           >
             Apply
           </button>
@@ -836,7 +839,16 @@ export default function CartPage() {
       )}
 
       {couponError && (
-        <p className="mt-2 text-[12px] text-[#b4482f]">{couponError}</p>
+        <p className="mt-2 text-[13px] text-[#b4482f]">{couponError}</p>
+      )}
+
+      {signInCoupon && !user && (
+        <Link
+          href={`/login?next=${encodeURIComponent(`/cart?coupon=${encodeURIComponent(signInCoupon)}`)}`}
+          className="mt-1 inline-block text-[13px] font-bold text-kudlz-primary underline"
+        >
+          Sign in to apply {signInCoupon}
+        </Link>
       )}
 
       <button
@@ -845,7 +857,7 @@ export default function CartPage() {
           setCouponSheetOpen(true)
           void loadCoupons()
         }}
-        className="mt-1.5 min-h-6 py-1 text-[12.5px] font-semibold text-[var(--kudlz-orange)] transition-opacity hover:opacity-75"
+        className="mt-1.5 min-h-6 py-1 text-[13.5px] font-semibold text-[var(--kudlz-orange)] transition-opacity hover:opacity-75"
       >
         View all coupons
       </button>
@@ -873,20 +885,20 @@ export default function CartPage() {
         {mrp && (
           <>
             <div className="flex items-baseline justify-between gap-4">
-              <dt className="text-[13px] text-[#7374a4]">
+              <dt className="text-[14px] text-[#7374a4]">
                 Total MRP ({itemCount} {itemCount === 1 ? "item" : "items"})
               </dt>
-              <dd className="text-[13px] font-semibold text-kudlz-primary">
+              <dd className="text-[14px] font-semibold text-kudlz-primary">
                 {formatAmount(mrp.mrpTotal)}
               </dd>
             </div>
 
             <div className="flex items-baseline justify-between gap-4">
-              <dt className="text-[13px] text-[#7374a4]">
+              <dt className="text-[14px] text-[#7374a4]">
                 MRP discount
                 <span className="text-[#9d9ec0]"> ({mrp.percentOff}% off)</span>
               </dt>
-              <dd className="text-[13px] font-semibold text-[#4f508d]">
+              <dd className="text-[14px] font-semibold text-[#4f508d]">
                 −{formatAmount(mrp.savings)}
               </dd>
             </div>
@@ -894,7 +906,7 @@ export default function CartPage() {
         )}
 
         <div className="flex items-baseline justify-between gap-4">
-          <dt className="text-[13px] text-[#7374a4]">
+          <dt className="text-[14px] text-[#7374a4]">
             Subtotal ({itemCount} {itemCount === 1 ? "item" : "items"})
             {/*
               Spelled out, because this is the row that was confusing: it is the
@@ -903,7 +915,7 @@ export default function CartPage() {
             */}
             <span className="text-[#9d9ec0]"> incl. GST</span>
           </dt>
-          <dd className="text-[13px] font-semibold text-kudlz-primary">
+          <dd className="text-[14px] font-semibold text-kudlz-primary">
             {formatAmount(itemsSubtotal + (cart?.item_tax_total ?? 0))}
           </dd>
         </div>
@@ -914,16 +926,16 @@ export default function CartPage() {
                 MRP discount can sit two rows above it — two rows both called
                 Discount invite exactly the double-counting the comment above
                 is there to prevent. */}
-            <dt className="text-[13px] text-[#7374a4]">Coupon discount</dt>
-            <dd className="text-[13px] font-semibold text-[#4f508d]">
+            <dt className="text-[14px] text-[#7374a4]">Coupon discount</dt>
+            <dd className="text-[14px] font-semibold text-[#4f508d]">
               −{formatAmount(itemDiscountTotal)}
             </dd>
           </div>
         )}
 
         <div className="flex items-baseline justify-between gap-4">
-          <dt className="text-[13px] text-[#7374a4]">Delivery</dt>
-          <dd className="text-[13px] font-semibold text-kudlz-primary">
+          <dt className="text-[14px] text-[#7374a4]">Delivery</dt>
+          <dd className="text-[14px] font-semibold text-kudlz-primary">
             {/*
               The charged amount once checkout has put a delivery method on
               the cart; before that, the store's own rule for this cart value
@@ -941,10 +953,20 @@ export default function CartPage() {
                 : "Calculated at checkout"}
           </dd>
         </div>
+
+        {/* Per order, no GST, never discounted; already inside the Total. */}
+        {(cart?.platform_fee ?? 0) > 0 && (
+          <div className="flex items-baseline justify-between gap-4">
+            <dt className="text-[14px] text-[#7374a4]">Platform fee</dt>
+            <dd className="text-[14px] font-semibold text-kudlz-primary">
+              {formatAmount(cart?.platform_fee ?? 0)}
+            </dd>
+          </div>
+        )}
       </dl>
 
       <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-[#f2f3f8] pt-4">
-        <span className="text-[15px] font-bold text-kudlz-primary">Total</span>
+        <span className="text-[16px] font-bold text-kudlz-primary">Total</span>
         <span className="kudlz-heading text-[22px]">
           {formatAmount(cartTotal)}
         </span>
@@ -953,19 +975,19 @@ export default function CartPage() {
       <button
         type="button"
         onClick={goToCheckout}
-        className="kudlz-button-accent mt-5 h-[50px] w-full text-[15px]"
+        className="design-primary kudlz-button-accent mt-5 h-[50px] w-full text-[16px]"
       >
         Proceed to Checkout
       </button>
 
-      <p className="mt-3 flex items-center justify-center gap-1.5 text-[11.5px] text-[#8283ae]">
+      <p className="mt-3 flex items-center justify-center gap-1.5 text-[12.5px] text-[#8283ae]">
         <Shield className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         Secure checkout
       </p>
 
       {/* Free delivery is automatic above the threshold; say how far off it is. */}
       {deliveryRule && typeof deliveryRule.amount_to_free_delivery === "number" && (
-        <p className="mt-3 rounded-[10px] bg-kudlz-coral-light px-3.5 py-2.5 text-[11.5px] leading-4 text-[#5f6097]">
+        <p className="mt-3 rounded-[10px] bg-kudlz-coral-light px-3.5 py-2.5 text-[12.5px] leading-4 text-[#5f6097]">
           {deliveryRule.amount_to_free_delivery > 0.001 ? (
             <>
               Add <span className="font-bold">{formatAmount(deliveryRule.amount_to_free_delivery)}</span> more
@@ -986,7 +1008,7 @@ export default function CartPage() {
    */
   return (
     <main className="bg-[var(--kudlz-bg)]">
-      <div className="border-b border-[var(--kudlz-border)] bg-white">
+      <div className="commerce-steps border-b border-[var(--kudlz-border)] bg-white">
         <div className="kudlz-container py-3.5">
           <CheckoutSteps />
         </div>
@@ -1004,20 +1026,20 @@ export default function CartPage() {
               </span>
             </h1>
 
-            <ul className="mt-5">{cart.items.map(renderItem)}</ul>
+            <ul className="commerce-items mt-5 px-5 pt-5">{cart.items.map(renderItem)}</ul>
 
             {/* ---------- CROSS-SELL ---------- */}
 
             {alsoLike.length > 0 && (
               <section className="mt-10">
                 <h2 className="kudlz-heading text-[18px] md:text-[20px]">
-                  You might also like
+                  You may also like
                 </h2>
 
                 <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
                   {alsoLike.map((product) => (
                     <li key={product.id} className="min-w-0">
-                      <ProductCard product={product} />
+                      <ProductCard product={product} variant="reference" />
                     </li>
                   ))}
                 </ul>

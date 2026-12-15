@@ -10,6 +10,7 @@
  * waiting lives in ProductDetail and is passed in, keeping both in step.
  */
 
+import { usePageCopy } from "@/lib/useSiteContent"
 import { useState } from "react"
 
 import { Bell, Check } from "@/components/icons"
@@ -33,6 +34,7 @@ export default function NotifyMeButton({
   compact?: boolean
   className?: string
 }) {
+  const t = usePageCopy("shop")
   const [askingEmail, setAskingEmail] = useState(false)
   const [email, setEmail] = useState("")
   const [sending, setSending] = useState(false)
@@ -45,14 +47,14 @@ export default function NotifyMeButton({
       const result = await requestRestockAlert(variantId, typedEmail)
       onWaiting(result.email)
     } catch (e: any) {
-      setError(e?.message || "Could not save your request. Please try again.")
+      setError(e?.message || t("shop.product.notify-error", "Could not save your request. Please try again."))
     } finally {
       setSending(false)
     }
   }
 
   const heading = !compact && (
-    <p className="mb-2 text-[13px] font-bold text-[#b55b55]">Out of stock</p>
+    <p className="mb-2 text-[14px] font-bold text-[#b55b55]">{t("shop.product.out-of-stock", "Out of stock")}</p>
   )
 
   if (waitingEmail !== null) {
@@ -77,7 +79,7 @@ export default function NotifyMeButton({
             px-4
             py-2.5
 
-            text-[12.5px]
+            text-[13.5px]
             font-semibold
             text-[#3c3d81]
           "
@@ -104,7 +106,7 @@ export default function NotifyMeButton({
 
     px-4
 
-    text-[12.5px]
+    text-[13.5px]
     font-bold
 
     text-kudlz-primary
@@ -137,8 +139,8 @@ export default function NotifyMeButton({
             autoFocus
             autoComplete="email"
             inputMode="email"
-            placeholder="Your email"
-            aria-label="Email for back-in-stock alert"
+            placeholder={t("shop.product.notify-email", "Your email")}
+            aria-label={t("shop.product.notify-email-label", "Email for back-in-stock alert")}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="
@@ -155,7 +157,7 @@ export default function NotifyMeButton({
 
               px-3.5
 
-              text-[13px]
+              text-[14px]
               text-kudlz-primary
 
               outline-none
@@ -164,7 +166,7 @@ export default function NotifyMeButton({
             "
           />
           <button type="submit" disabled={sending} className={`${buttonClass} shrink-0`}>
-            {sending ? <Spinner className="h-4 w-4 text-white" label="Saving" /> : "Notify me"}
+            {sending ? <Spinner className="h-4 w-4 text-white" label={t("shop.product.saving", "Saving")} /> : t("shop.product.notify-me", "Notify me")}
           </button>
         </form>
       ) : (
@@ -175,18 +177,18 @@ export default function NotifyMeButton({
           className={`${buttonClass} w-full`}
         >
           {sending ? (
-            <Spinner className="h-4 w-4 text-white" label="Saving" />
+            <Spinner className="h-4 w-4 text-white" label={t("shop.product.saving", "Saving")} />
           ) : (
             <>
               <Bell className="h-4 w-4" aria-hidden="true" />
-              Notify me when back in stock
+              {t("shop.product.notify-me-long", "Notify me when back in stock")}
             </>
           )}
         </button>
       )}
 
       {error && (
-        <p role="alert" className="mt-2 text-[12px] text-[#b55b55]">
+        <p role="alert" className="mt-2 text-[13px] text-[#b55b55]">
           {error}
         </p>
       )}

@@ -4,7 +4,7 @@
  * The search field and its suggestion dropdown.
  *
  * One component for every place search appears — the desktop navbar, the mobile
- * header and the /search page — so the behaviour below exists once rather than
+ * header and the /search page — so the behavior below exists once rather than
  * three times. `variant` only changes the field's shape; the dropdown, the
  * keyboard handling and the data are identical everywhere.
  *
@@ -13,7 +13,7 @@
  *
  *   ↑/↓ walk the rows, Enter opens the highlighted one, or runs the search when
  *   nothing is highlighted. Escape closes without losing what was typed —
- *   clearing the query on Escape is the behaviour people hit by accident and
+ *   clearing the query on Escape is the behavior people hit by accident and
  *   then have to retype.
  *
  *   The active row is tracked by INDEX into `flat`, which is the rendered
@@ -279,7 +279,7 @@ export default function SearchBox({
               pl-11
               pr-10
 
-              text-[14px]
+              text-[15px]
 
               text-kudlz-primary
 
@@ -324,7 +324,7 @@ export default function SearchBox({
           {variant === "nav" && query.length === 0 && (
             <kbd
               aria-hidden="true"
-              className="pointer-events-none absolute right-3 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-md bg-white font-sans text-[12px] text-kudlz-primary shadow-[0_1px_2px_rgb(var(--k-primary)/0.15)] max-md:hidden"
+              className="pointer-events-none absolute right-3 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-md bg-white font-sans text-[13px] text-kudlz-primary shadow-[0_1px_2px_rgb(var(--k-primary)/0.15)] max-md:hidden"
             >
               /
             </kbd>
@@ -358,24 +358,24 @@ export default function SearchBox({
           "
         >
           {tooShort ? (
-            <p className="px-4 py-5 text-center text-[12.5px] text-[#8283ae]">
+            <p className="px-4 py-5 text-center text-[13.5px] text-[#8283ae]">
               Keep typing to see suggestions.
             </p>
           ) : error ? (
-            <p className="px-4 py-5 text-center text-[12.5px] text-[#b4482f]">
+            <p className="px-4 py-5 text-center text-[13.5px] text-[#b4482f]">
               {error}
             </p>
           ) : isLoading && rows.length === 0 ? (
-            <p className="flex items-center justify-center gap-2 px-4 py-5 text-[12.5px] text-[#8283ae]">
+            <p className="flex items-center justify-center gap-2 px-4 py-5 text-[13.5px] text-[#8283ae]">
               <Spinner className="h-4 w-4 text-kudlz-primary" label="Searching" />
               Searching…
             </p>
           ) : noResults ? (
             <div className="px-4 py-6 text-center">
-              <p className="text-[13px] font-semibold text-kudlz-primary">
+              <p className="text-[14px] font-semibold text-kudlz-primary">
                 No matches for “{trimmed}”
               </p>
-              <p className="mt-1 text-[12px] text-[#8283ae]">
+              <p className="mt-1 text-[13px] text-[#8283ae]">
                 Try a brand, a pet type, or a simpler word.
               </p>
               <SuggestProductTrigger onClick={openSuggest} className="mt-4" />
@@ -395,7 +395,7 @@ export default function SearchBox({
               {suggestions.facets.length > 0 && (
                 <li
                   aria-hidden="true"
-                  className="px-4 pb-1 pt-3 text-[10px] font-bold uppercase tracking-[0.1em] text-[#9d9ec0]"
+                  className="px-4 pb-1 pt-3 text-[11px] font-bold uppercase tracking-[0.1em] text-[#9d9ec0]"
                 >
                   Brands &amp; categories
                 </li>
@@ -432,11 +432,11 @@ export default function SearchBox({
                         aria-hidden="true"
                       />
 
-                      <span className="min-w-0 flex-1 truncate text-[13px] text-kudlz-primary">
+                      <span className="min-w-0 flex-1 truncate text-[14px] text-kudlz-primary">
                         <Highlighted text={facet.label} query={trimmed} />
                       </span>
 
-                      <span className="shrink-0 text-[11.5px] text-[#8283ae]">
+                      <span className="shrink-0 text-[12.5px] text-[#8283ae]">
                         {facet.count}{" "}
                         {facet.count === 1 ? "product" : "products"}
                       </span>
@@ -452,7 +452,7 @@ export default function SearchBox({
               {suggestions.products.length > 0 && (
                 <li
                   aria-hidden="true"
-                  className="px-4 pb-1 pt-3 text-[10px] font-bold uppercase tracking-[0.1em] text-[#9d9ec0]"
+                  className="px-4 pb-1 pt-3 text-[11px] font-bold uppercase tracking-[0.1em] text-[#9d9ec0]"
                 >
                   Products
                 </li>
@@ -495,17 +495,17 @@ export default function SearchBox({
 
                       <span className="min-w-0 flex-1">
                         {product.brand && (
-                          <span className="block truncate text-[11px] text-[#8283ae]">
+                          <span className="block truncate text-[12px] text-[#8283ae]">
                             <Highlighted text={product.brand} query={trimmed} />
                           </span>
                         )}
-                        <span className="block truncate text-[12.5px] font-medium text-kudlz-primary">
+                        <span className="block truncate text-[13.5px] font-medium text-kudlz-primary">
                           <Highlighted text={product.title} query={trimmed} />
                         </span>
                       </span>
 
                       {product.price !== null && (
-                        <span className="shrink-0 text-[12.5px] font-bold text-kudlz-primary">
+                        <span className="shrink-0 text-[13.5px] font-bold text-kudlz-primary">
                           {formatCurrency(product.price, "inr")}
                         </span>
                       )}
@@ -540,12 +540,12 @@ export default function SearchBox({
                     hover:bg-[#f2f3f8]
                   "
                 >
-                  <span className="text-[12.5px] font-bold text-[#7778a7]">
+                  <span className="text-[13.5px] font-bold text-[#7778a7]">
                     View all results for “{trimmed}”
                   </span>
 
                 </button>
-                <p className="border-t border-kudlz-divider px-4 py-2.5 text-[12px] text-[#8283ae]">
+                <p className="border-t border-kudlz-divider px-4 py-2.5 text-[13px] text-[#8283ae]">
                   Don&apos;t see your product?{" "}
                   <button
                     type="button"

@@ -1,5 +1,6 @@
 "use client"
 
+import { usePageCopy } from "@/lib/useSiteContent"
 import type { SubscriptionPlan } from "@/lib/api"
 import { formatCurrency } from "@/lib/currency"
 import { RefreshCw } from "@/components/icons"
@@ -34,6 +35,7 @@ export default function SubscribeAndSave({
   unitPrice: number | null
   currencyCode: string
 }) {
+  const t = usePageCopy("shop")
   const plan = plans.find((p) => p.frequency_days === frequencyDays) ?? plans[0]
   if (!plan) return null
 
@@ -80,7 +82,7 @@ export default function SubscribeAndSave({
     <fieldset className="mt-5">
       <legend
         className="
-          text-[11px]
+          text-[12px]
           font-bold
           uppercase
           tracking-[0.08em]
@@ -88,15 +90,15 @@ export default function SubscribeAndSave({
           text-[#52538f]
         "
       >
-        How would you like it?
+        {t("shop.product.how-would-you-like-it", "How would you like it?")}
       </legend>
 
       <div className="mt-2.5 flex flex-col gap-2.5">
         {option(
           "one_time",
           <>
-            <span className="block text-[13px] font-bold text-[#2f3179]">One-time purchase</span>
-            <span className="mt-0.5 block text-[11.5px] text-[#616399]">Buy it now, reorder whenever.</span>
+            <span className="block text-[14px] font-bold text-[#2f3179]">{t("shop.product.one-time", "One-time purchase")}</span>
+            <span className="mt-0.5 block text-[12.5px] text-[#616399]">{t("shop.product.one-time-line", "Buy it now, reorder whenever")}</span>
           </>
         )}
 
@@ -104,27 +106,27 @@ export default function SubscribeAndSave({
           "subscription",
           <>
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="flex items-center gap-1.5 text-[13px] font-bold text-[#2f3179]">
+              <span className="flex items-center gap-1.5 text-[14px] font-bold text-[#2f3179]">
                 <RefreshCw className="h-3.5 w-3.5 text-kudlz-coral" aria-hidden="true" />
-                Subscribe &amp; Save
+                {t("shop.product.subscribe-save", "Subscribe & Save")}
               </span>
-              <span className="rounded-full bg-kudlz-coral px-2 py-0.5 text-[10.5px] font-bold text-kudlz-primary">
-                {mode === "subscription" ? `Save ${plan.discount_percent}%` : `Save up to ${bestDiscount}%`}
+              <span className="rounded-full bg-kudlz-coral px-2 py-0.5 text-[11.5px] font-bold text-kudlz-primary">
+                {mode === "subscription" ? t("shop.product.save-pct", "Save {pct}%").replace("{pct}", String(plan.discount_percent)) : t("shop.product.save-up-to", "Save up to {pct}%").replace("{pct}", String(bestDiscount))}
               </span>
             </span>
 
-            <span className="mt-1 block text-[11.5px] leading-5 text-[#616399]">
-              Delivered automatically. Skip, change or cancel from your account before each order is charged.
+            <span className="mt-1 block text-[12.5px] leading-5 text-[#616399]">
+              {t("shop.product.subscribe-line", "Delivered automatically. Skip, change or cancel from your account before each order is charged.")}
             </span>
 
             {mode === "subscription" && (
               <span className="mt-3 flex flex-wrap items-center gap-3">
                 <span className="flex items-center gap-2">
-                  <span className="text-[12px] font-semibold text-[#52538f]">Frequency</span>
+                  <span className="text-[13px] font-semibold text-[#52538f]">{t("shop.product.frequency", "Frequency")}</span>
                   <select
                     value={plan.frequency_days}
                     onChange={(e) => onFrequencyChange(Number(e.target.value))}
-                    aria-label="Delivery frequency"
+                    aria-label={t("shop.product.delivery-frequency", "Delivery frequency")}
                     className="
                       rounded-[8px]
 
@@ -136,7 +138,7 @@ export default function SubscribeAndSave({
                       px-2.5
                       py-1.5
 
-                      text-[12.5px]
+                      text-[13.5px]
                       font-semibold
 
                       text-[#2f3179]
@@ -144,14 +146,14 @@ export default function SubscribeAndSave({
                   >
                     {plans.map((p) => (
                       <option key={p.frequency_days} value={p.frequency_days}>
-                        {frequencyLabel(p.frequency_days)} — save {p.discount_percent}%
+                        {frequencyLabel(p.frequency_days)} — {t("shop.product.save-lower", "save {pct}%").replace("{pct}", String(p.discount_percent))}
                       </option>
                     ))}
                   </select>
                 </span>
                 {preview && (
-                  <span className="text-[12px] text-[#616399]">
-                    <span className="font-bold text-kudlz-coral-ink">{preview}</span> per pack
+                  <span className="text-[13px] text-[#616399]">
+                    <span className="font-bold text-kudlz-coral-ink">{preview}</span> {t("shop.product.per-pack", "per pack")}
                   </span>
                 )}
               </span>

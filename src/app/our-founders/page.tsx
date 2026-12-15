@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/seoMetadata"
 import Image from "next/image"
 import Link from "next/link"
 
-import { getOurFoundersPage, getTeamMembers, type StrapiOurFoundersPage, type StrapiTeamMember } from "@/lib/strapi"
+import { getOurFoundersPage, getTeamMembers, type StrapiOurFoundersPage, type StrapiTeamMember, getPageCopy } from "@/lib/strapi"
 import { ArrowRight, ChevronRight, PawPrint } from "@/components/icons"
 import Reveal from "@/components/home/Reveal"
 import JsonLd from "@/components/seo/JsonLd"
@@ -47,13 +47,13 @@ const FALLBACK_TEAM_MEMBERS: StrapiTeamMember[] = [
     id: -1,
     name: "Pankaj Kumar Mishra",
     role: "Founder",
-    bio: "Pankaj brings more than 25 years of global leadership experience, including senior roles with organisations such as BNP Paribas and JPMorgan Chase.\n\nHis career has been about building organisations, solving complex problems, creating high-performing teams and using technology and operational excellence to make things work better.\n\nBut KUDLZ is a different kind of passion project. Here, the mission is simple: make it easier for people to give their pets a healthier, happier and more loved life, and perhaps build something that makes the world a little kinder to animals along the way.",
+    bio: "Pankaj brings more than 25 years of global leadership experience, including senior roles with organizations such as BNP Paribas and JPMorgan Chase.\n\nHis career has been about building organizations, solving complex problems, creating high-performing teams and using technology and operational excellence to make things work better.\n\nBut KUDLZ is a different kind of passion project. Here, the mission is simple: make it easier for people to give their pets a healthier, happier and more loved life, and perhaps build something that makes the world a little kinder to animals along the way.",
   },
   {
     id: -2,
     name: "Mahendra Singh",
     role: "Founder",
-    bio: "Mahendra has spent more than 20 years in the world of advertising and brand building, working with leading agencies including Ogilvy, Bates and DDB Mudra, and helping build brands for organisations such as Unilever, American Express, ITC, Castrol, IBM, DHL and Vodafone.\n\nHe knows how to understand people, build brands and make ideas matter. But behind all of that is something much more personal: a lifelong love for animals.\n\nKUDLZ brings those two worlds together: his experience in building meaningful brands and his passion for creating a better world for pets and animals.",
+    bio: "Mahendra has spent more than 20 years in the world of advertising and brand building, working with leading agencies including Ogilvy, Bates and DDB Mudra, and helping build brands for organizations such as Unilever, American Express, ITC, Castrol, IBM, DHL and Vodafone.\n\nHe knows how to understand people, build brands and make ideas matter. But behind all of that is something much more personal: a lifelong love for animals.\n\nKUDLZ brings those two worlds together: his experience in building meaningful brands and his passion for creating a better world for pets and animals.",
   },
   {
     id: -3,
@@ -177,7 +177,7 @@ function FounderPortrait({ member, index }: { member: StrapiTeamMember; index: n
         )}
       </div>
       <span
-        className={`absolute -top-4 flex h-12 w-12 items-center justify-center rounded-full bg-kudlz-primary font-display text-[15px] font-semibold text-white shadow-[0_8px_20px_rgba(34,36,112,0.25)] ${
+        className={`absolute -top-4 flex h-12 w-12 items-center justify-center rounded-full bg-kudlz-primary font-display text-[16px] font-semibold text-white shadow-[0_8px_20px_rgba(34,36,112,0.25)] ${
           even ? "-left-3" : "-right-3"
         }`}
         aria-hidden="true"
@@ -203,7 +203,7 @@ function FounderProfile({ member, index }: { member: StrapiTeamMember; index: nu
 
       <Reveal delayMs={100} className={`md:pt-4 ${reversed ? "md:order-1" : ""}`}>
         {member.role && (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d4d4e3] bg-kudlz-bg px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#5f6098]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d4d4e3] bg-kudlz-bg px-3 py-1 text-[11.5px] font-bold uppercase tracking-[0.14em] text-[#5f6098]">
             <PawPrint className="h-3 w-3" aria-hidden="true" />
             {member.role}
           </span>
@@ -218,7 +218,7 @@ function FounderProfile({ member, index }: { member: StrapiTeamMember; index: nu
         )}
 
         {rest.map((para, i) => (
-          <p key={i} className="mt-4 text-[14px] leading-7 text-[#51528e] md:text-[15px]">
+          <p key={i} className="mt-4 text-[15px] leading-7 text-[#51528e] md:text-[16px]">
             {para}
           </p>
         ))}
@@ -238,6 +238,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function OurFoundersPage() {
+  const t = await getPageCopy("our-founders")
   const [foundersData, fetchedTeamMembers] = await Promise.all([getOurFoundersPage(), getTeamMembers()])
   const teamMembers = (fetchedTeamMembers.length > 0 ? fetchedTeamMembers : FALLBACK_TEAM_MEMBERS).map((m) => ({
     ...m,
@@ -267,9 +268,9 @@ export default async function OurFoundersPage() {
         ]}
       />
       {/* ==============================================
-          HERO — centred intro + founder roster
+          HERO — centered intro + founder roster
          ============================================== */}
-      <section className="relative overflow-hidden border-b border-[#e6e7ef] bg-kudlz-bg">
+      <section className="page-intro relative overflow-hidden border-b border-[#e6e7ef] bg-kudlz-bg">
         <PawPrint
           className="pointer-events-none absolute -left-10 top-10 h-40 w-40 -rotate-12 text-kudlz-primary/[0.04]"
           aria-hidden="true"
@@ -283,16 +284,16 @@ export default async function OurFoundersPage() {
           <Reveal className="mx-auto max-w-3xl text-center">
             <nav
               aria-label="Breadcrumb"
-              className="mb-5 flex items-center justify-center gap-1.5 text-[11px] text-[#7e7fab]"
+              className="mb-5 flex items-center justify-center gap-1.5 text-[12px] text-[#7e7fab]"
             >
               <Link href="/" className="transition-colors hover:text-kudlz-primary">
                 Home
               </Link>
               <ChevronRight className="h-3 w-3" aria-hidden="true" />
-              <span className="text-[#3c3e81]">Our Founders</span>
+              <span className="text-[#3c3e81]">{t("our-founders.our-founders", "Our Founders")}</span>
             </nav>
 
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7475a5]">{page.heroEyebrow}</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#7475a5]">{page.heroEyebrow}</p>
 
             <h1 className="kudlz-heading mx-auto mt-3 max-w-[680px] text-[34px] leading-[1.08] sm:text-[44px] md:text-[54px]">
               {page.heroTitle}
@@ -300,14 +301,14 @@ export default async function OurFoundersPage() {
 
             <Paragraphs
               text={page.heroBody}
-              className="mx-auto mt-5 max-w-[560px] text-[14px] leading-7 text-[#444586] md:text-[15.5px] [&:not(:first-of-type)]:mt-3"
+              className="mx-auto mt-5 max-w-[560px] text-[15px] leading-7 text-[#444586] md:text-[16.5px] [&:not(:first-of-type)]:mt-3"
             />
 
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               {page.heroCtaPrimaryLabel && (
                 <Link
                   href={page.heroCtaPrimaryLink || "/products"}
-                  className="inline-flex items-center gap-2 rounded-full bg-kudlz-primary px-6 py-3 text-[13px] font-bold uppercase tracking-wide text-white transition-colors hover:bg-kudlz-dark"
+                  className="inline-flex items-center gap-2 rounded-full bg-kudlz-primary px-6 py-3 text-[14px] font-bold uppercase tracking-wide text-white transition-colors hover:bg-kudlz-dark"
                 >
                   {page.heroCtaPrimaryLabel}
                 </Link>
@@ -315,7 +316,7 @@ export default async function OurFoundersPage() {
               {page.heroCtaSecondaryLabel && (
                 <Link
                   href={page.heroCtaSecondaryLink || "/about-us"}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#c7c8db] px-6 py-3 text-[13px] font-bold uppercase tracking-wide text-kudlz-primary transition-colors hover:bg-kudlz-surface"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#c7c8db] px-6 py-3 text-[14px] font-bold uppercase tracking-wide text-kudlz-primary transition-colors hover:bg-kudlz-surface"
                 >
                   {page.heroCtaSecondaryLabel}
                 </Link>
@@ -342,11 +343,11 @@ export default async function OurFoundersPage() {
                           )}
                         </span>
                         <span>
-                          <span className="block text-[13px] font-bold leading-tight text-kudlz-primary">
+                          <span className="block text-[14px] font-bold leading-tight text-kudlz-primary">
                             {member.name}
                           </span>
                           {member.role && (
-                            <span className="mt-1 block text-[10.5px] font-semibold uppercase leading-snug tracking-wide text-[#7475a5]">
+                            <span className="mt-1 block text-[11.5px] font-semibold uppercase leading-snug tracking-wide text-[#7475a5]">
                               {member.role}
                             </span>
                           )}
@@ -357,15 +358,15 @@ export default async function OurFoundersPage() {
                 </ul>
 
                 {combinedYears > 0 && (
-                  <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 border-t border-[#e7e7ef] pt-3 text-[12px] text-[#5c5d96]">
+                  <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 border-t border-[#e7e7ef] pt-3 text-[13px] text-[#5c5d96]">
                     <span>
-                      <strong className="font-display text-[16px] text-kudlz-primary">{combinedYears}+</strong> years of
-                      combined leadership
+                      <strong className="font-display text-[16px] text-kudlz-primary">{combinedYears}+</strong>{" "}
+                      {t("our-founders.years-of-combined-leadership", "years of combined leadership")}
                     </span>
                     <span className="hidden h-1 w-1 rounded-full bg-[#c7c8db] sm:block" aria-hidden="true" />
                     <span>
                       <strong className="font-display text-[16px] text-kudlz-primary">{teamMembers.length}</strong>{" "}
-                      {teamMembers.length === 1 ? "founder" : "founders"}, one mission
+                      {teamMembers.length === 1 ? t("our-founders.founder-one-mission", "founder, one mission") : t("our-founders.founders-one-mission", "founders, one mission")}
                     </span>
                   </div>
                 )}
@@ -380,7 +381,7 @@ export default async function OurFoundersPage() {
             >
               <Image
                 src={page.heroImageUrl}
-                alt="Our Founders"
+                alt={t("our-founders.our-founders", "Our Founders")}
                 fill
                 priority
                 sizes="(min-width: 1024px) 1024px, 100vw"
@@ -400,7 +401,7 @@ export default async function OurFoundersPage() {
             <Reveal className="mx-auto max-w-2xl text-center">
               <h2 className="kudlz-heading text-[28px] leading-tight md:text-[36px]">{page.teamSectionTitle}</h2>
               {page.teamSectionSubtitle && (
-                <p className="mt-3 text-[14px] leading-6 text-[#5c5d96]">{page.teamSectionSubtitle}</p>
+                <p className="mt-3 text-[15px] leading-6 text-[#5c5d96]">{page.teamSectionSubtitle}</p>
               )}
               <div className="mx-auto mt-5 flex items-center justify-center gap-2 text-[#a1a2c2]" aria-hidden="true">
                 <span className="h-px w-10 bg-current" />
@@ -437,7 +438,7 @@ export default async function OurFoundersPage() {
                 </h2>
                 <Paragraphs
                   text={page.closingBody}
-                  className="mx-auto mt-4 max-w-2xl text-[14px] leading-7 text-white/75 md:text-[15px] [&:not(:first-of-type)]:mt-3"
+                  className="mx-auto mt-4 max-w-2xl text-[15px] leading-7 text-white/75 md:text-[16px] [&:not(:first-of-type)]:mt-3"
                 />
                 {page.finalTagline && (
                   <p className="mt-7 font-display text-[22px] font-semibold italic text-[#ff7b00] md:text-[28px]">
@@ -448,7 +449,7 @@ export default async function OurFoundersPage() {
                   {page.closingCtaPrimaryLabel && (
                     <Link
                       href={page.closingCtaPrimaryLink || "/products"}
-                      className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3 text-[13px] font-bold uppercase tracking-wide text-kudlz-primary transition-opacity hover:opacity-90"
+                      className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3 text-[14px] font-bold uppercase tracking-wide text-kudlz-primary transition-opacity hover:opacity-90"
                     >
                       {page.closingCtaPrimaryLabel}
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -457,7 +458,7 @@ export default async function OurFoundersPage() {
                   {page.closingCtaSecondaryLabel && (
                     <Link
                       href={page.closingCtaSecondaryLink || "/contact"}
-                      className="inline-flex items-center gap-2 rounded-full border border-white/30 px-7 py-3 text-[13px] font-bold uppercase tracking-wide text-white transition-colors hover:bg-white/10"
+                      className="inline-flex items-center gap-2 rounded-full border border-white/30 px-7 py-3 text-[14px] font-bold uppercase tracking-wide text-white transition-colors hover:bg-white/10"
                     >
                       {page.closingCtaSecondaryLabel}
                     </Link>

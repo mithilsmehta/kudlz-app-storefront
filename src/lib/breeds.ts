@@ -98,7 +98,7 @@ const DOGS: BreedProfile[] = [
     sizeClass: "large",
     heroTitle: "Built for the Golden Retriever's big appetite and bigger coat",
     heroBody:
-      "Goldens are large, food-motivated and famously heavy shedders. That combination puts three things at the centre of their shopping list: a large-breed formula with controlled calories, joint support through the years they stay boisterous, and a coat routine that keeps the double coat from taking over your home.",
+      "Goldens are large, food-motivated and famously heavy shedders. That combination puts three things at the center of their shopping list: a large-breed formula with controlled calories, joint support through the years they stay boisterous, and a coat routine that keeps the double coat from taking over your home.",
     imageUrl: "/images/breeds/golden-retriever.webp",
     traits: ["Large breed", "25-34 kg", "Double coat", "High energy"],
     healthFocus: [
@@ -122,9 +122,9 @@ const DOGS: BreedProfile[] = [
   },
   {
     slug: "labrador",
-    name: "Labrador Retriever",
+    name: "Labrador",
     species: "dog",
-    tagline: "India's favourite family dog",
+    tagline: "India's favorite family dog",
     sizeClass: "large",
     heroTitle: "Everything for the Labrador's appetite, joints and energy",
     heroBody:
@@ -309,7 +309,7 @@ const DOGS: BreedProfile[] = [
     sizeClass: "medium",
     heroTitle: "Built for this climate already",
     heroBody:
-      "Indian street-origin dogs are among the hardiest you can adopt: naturally adapted to the climate, generally free of the inherited conditions that follow pedigree breeds, and thriving on straightforward, balanced nutrition rather than anything specialised.",
+      "Indian street-origin dogs are among the hardiest you can adopt: naturally adapted to the climate, generally free of the inherited conditions that follow pedigree breeds, and thriving on straightforward, balanced nutrition rather than anything specialized.",
     imageUrl: "/images/breeds/indie-desi.webp",
     traits: ["Medium breed", "15-25 kg", "Short coat", "Moderate-high energy"],
     healthFocus: [
@@ -453,6 +453,36 @@ const CATS: BreedProfile[] = [
     keywords: ["bengal"],
     brands: ["Royal Canin", "Drools", "Bellotta"],
     sections: ["food", "treats", "toys", "accessories"],
+  },
+  {
+    slug: "indie-cat",
+    name: "Indie Cat",
+    species: "cat",
+    tagline: "Adaptable, curious, India's own",
+    sizeClass: "medium",
+    heroTitle: "India's own cat, for every kind of home",
+    heroBody:
+      "Indie Cats, also called Desi Billi or Indian Domestic Cats, are naturally occurring domestic cats with a wide range of coats, sizes and personalities. They need the same complete, balanced nutrition and preventive care as any other cat, and they settle well into apartments and independent homes alike.",
+    imageUrl: "/images/breeds/indie-cat.webp",
+    traits: ["Medium", "Varies", "Short coat", "Moderate energy"],
+    healthFocus: [
+      {
+        title: "Complete nutrition",
+        body: "Like every cat, an Indie needs animal-based protein and taurine. A complete, balanced food suited to its age works well; wet food adds useful moisture.",
+      },
+      {
+        title: "Preventive care",
+        body: "Vaccination, deworming, flea and tick control and sterilisation matter most, especially for rescued cats with an unknown history.",
+      },
+      {
+        title: "Play and enrichment",
+        body: "Curious and clever, Indies enjoy wand toys, puzzle feeders, scratching posts and window perches that keep an indoor life interesting.",
+      },
+    ],
+    matchTags: ["indie-cat", "desi-cat", "desi-billi", "indian-domestic-cat"],
+    keywords: ["indie cat", "desi billi", "indian domestic cat"],
+    brands: ["Drools", "Royal Canin", "Whiskas"],
+    sections: ["food", "treats", "grooming", "toys", "accessories"],
   },
 ]
 

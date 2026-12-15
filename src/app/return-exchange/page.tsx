@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 
-import { getReturnExchangePolicyPage, type StrapiLegalSection } from "@/lib/strapi"
+import { getPageCopy, getReturnExchangePolicyPage, type StrapiLegalSection } from "@/lib/strapi"
 import { LegalPageLayout, LegalSections } from "@/components/legal/LegalPageLayout"
 
 export const metadata: Metadata = {
@@ -69,12 +69,13 @@ const FALLBACK_SECTIONS: StrapiLegalSection[] = [
 
 export default async function ReturnsRefundsPage() {
   const page = await getReturnExchangePolicyPage()
+  const t = await getPageCopy("legal")
   const sections = page?.sections?.length ? page.sections : FALLBACK_SECTIONS
 
   return (
     <LegalPageLayout
       title={page?.pageTitle || "Return & Exchange Policy"}
-      breadcrumbLabel="Return & Exchange"
+      breadcrumbLabel={t("legal.crumb-return-exchange", "Return & Exchange")}
       path="/return-exchange"
       effectiveDate={page?.effectiveDate || "1 October 2026"}
     >

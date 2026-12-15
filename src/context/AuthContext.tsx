@@ -127,9 +127,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }
 
-  /** Renew the token, then re-read the customer. Never shows a loading state. */
+  /**
+   * Renew the token, then re-read the customer. Never shows a loading state.
+   * `reread: false` on start-up, which has just read the customer itself.
+   */
   const lastRenewal = useRef(0)
-  const renew = async () => {
+  const renew = async ({ reread = true }: { reread?: boolean } = {}) => {
     if (!(await getStoredToken())) return
     // Tab switching fires constantly; once every ten minutes is plenty.
     if (Date.now() - lastRenewal.current < 10 * 60_000) return
@@ -141,11 +144,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       return
     }
     if (result === "renewed") setToken(await getStoredToken())
-    await refreshUser()
+    if (reread) await refreshUser()
   }
 
   useEffect(() => {
-    refreshUser().then(renew)
+    refreshUser().then(() => renew({ reread: false }))
     const onVisible = () => {
       if (document.visibilityState === "visible") renew()
     }

@@ -7,7 +7,7 @@
  * the history: every movement, dated, with the order it came from. That is the
  * point of the panel rather than a nicety; a balance a customer cannot audit is
  * a balance they have to take on trust, and "where did my points go?" is the
- * first question a loyalty programme gets asked.
+ * first question a loyalty program gets asked.
  *
  * THE LEDGER IS NOT BEHIND A DISCLOSURE. It used to be: the balance row was a
  * button, and the history slid open beneath it on click and was only fetched at
@@ -111,16 +111,16 @@ function HistoryRow({ tx }: { tx: LoyaltyTransaction }) {
   return (
     <li className="flex items-start gap-3 border-b border-kudlz-divider px-4 py-3 last:border-b-0">
       <span className="min-w-0 flex-1">
-        <span className="block text-[13px] font-semibold text-kudlz-primary">
+        <span className="block text-[14px] font-semibold text-kudlz-primary">
           {rowLabel(tx)}
           {tx.order_id && (
-            <span className="font-mono text-[12px] font-normal text-[#8283ae]">
+            <span className="font-mono text-[13px] font-normal text-[#8283ae]">
               {" "}
-              {formatOrderReference({ id: tx.order_id })}
+              {formatOrderReference({ id: tx.order_id, display_id: tx.order_display_id })}
             </span>
           )}
         </span>
-        <span className="mt-0.5 block text-[12px] text-[#8283ae]">
+        <span className="mt-0.5 block text-[13px] text-[#8283ae]">
           {formatDate(tx.created_at)}
           {" · "}
           {/* The running balance, so a customer can follow the arithmetic down
@@ -129,7 +129,7 @@ function HistoryRow({ tx }: { tx: LoyaltyTransaction }) {
         </span>
       </span>
       <span
-        className={`shrink-0 text-[13px] font-bold tabular-nums ${
+        className={`shrink-0 text-[14px] font-bold tabular-nums ${
           credited ? "text-[#4f508d]" : "text-[#414284]"
         }`}
       >
@@ -264,10 +264,10 @@ export default function LoyaltyPoints({
           </span>
 
           <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-bold text-kudlz-primary">
+            <span className="block text-[16px] font-bold text-kudlz-primary">
               <small className="account-balance-label">Your KUDLZ Points</small><strong data-balance-value>{summary.balance}</strong>
             </span>
-            <span className="mt-0.5 block text-[13px] text-[#8283ae]">
+            <span className="mt-0.5 block text-[14px] text-[#8283ae]">
               {summary.balance > 0
                 ? `Worth ${formatCurrency(summary.value, "inr")} off your next order`
                 : `Earn 1 point for every ₹100 you spend`}
@@ -281,7 +281,7 @@ export default function LoyaltyPoints({
           would just raise a question.
         */}
         {summary.reserved_points > 0 && (
-          <p className="mt-3 border-t border-kudlz-divider pt-3 text-[12px] text-[#8283ae]">
+          <p className="mt-3 border-t border-kudlz-divider pt-3 text-[13px] text-[#8283ae]">
             {summary.reserved_points} of these points are applied to an order
             you have open at checkout.
           </p>
@@ -294,7 +294,7 @@ export default function LoyaltyPoints({
 
       <div className="mt-4 overflow-hidden rounded-[14px] border border-kudlz-border bg-white">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-kudlz-divider p-4">
-          <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-[#8283ae]">
+          <p className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-wide text-[#8283ae]">
             <Clock className="h-3.5 w-3.5" aria-hidden="true" />
             Points history
           </p>
@@ -321,7 +321,7 @@ export default function LoyaltyPoints({
                     type="button"
                     onClick={() => setFilter(option.id)}
                     aria-pressed={active}
-                    className={`rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors ${
+                    className={`rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors ${
                       active
                         ? "border-kudlz-coral bg-kudlz-coral-light text-kudlz-coral-ink"
                         : "border-kudlz-border bg-white text-[#64659b] hover:border-[#babbd2]"
@@ -356,7 +356,7 @@ export default function LoyaltyPoints({
           </ul>
         ) : (
           !error && (
-            <p className="p-4 text-[13px] text-[#8283ae]">
+            <p className="p-4 text-[14px] text-[#8283ae]">
               {history && history.length > 0
                 ? "Nothing of that kind yet."
                 : `Nothing here yet. Points appear the moment you place an order, and you can use them from ${summary.min_points} points onwards.`}

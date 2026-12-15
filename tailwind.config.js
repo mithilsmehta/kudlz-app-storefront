@@ -12,6 +12,11 @@ module.exports = {
   content: ["./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
+      /* small text 1px up from Tailwind's defaults, for readability */
+      fontSize: {
+        xs: ["0.8125rem", { lineHeight: "1.125rem" }],
+        sm: ["0.9375rem", { lineHeight: "1.375rem" }],
+      },
       colors: {
         kudlz: {
           /* Brand navy — primary buttons, nav, headings */

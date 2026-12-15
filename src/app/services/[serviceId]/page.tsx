@@ -147,7 +147,7 @@ const PROVIDERS: Record<string, Provider[]> = {
       id: "trainer-1",
       name: "Rohan",
       price: 799,
-      speciality: "Behaviour & Obedience",
+      speciality: "Behavior & Obedience",
       image:
         "https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=500&q=80",
     },
@@ -501,7 +501,7 @@ export default function ServiceBookingPage() {
               className="
                 mt-5
 
-                text-[10px]
+                text-[11px]
                 font-bold
                 uppercase
                 tracking-[0.16em]
@@ -533,7 +533,7 @@ export default function ServiceBookingPage() {
 
                 max-w-[450px]
 
-                text-[12px]
+                text-[13px]
                 leading-5
 
                 text-[#696a9e]
@@ -629,7 +629,7 @@ export default function ServiceBookingPage() {
               items-center
               gap-1.5
 
-              text-[10px]
+              text-[11px]
 
               text-[#7475a5]
             "
@@ -665,7 +665,7 @@ export default function ServiceBookingPage() {
             <div>
               <p
                 className="
-                  text-[10px]
+                  text-[11px]
                   font-bold
                   uppercase
                   tracking-[0.15em]
@@ -696,7 +696,7 @@ export default function ServiceBookingPage() {
 
                   max-w-[570px]
 
-                  text-[12px]
+                  text-[13px]
                   leading-5
 
                   text-[#65669b]
@@ -719,13 +719,13 @@ export default function ServiceBookingPage() {
                 py-3
               "
             >
-              <p className="text-[9px] text-[#7c7daa]">Starting from</p>
+              <p className="text-[10px] text-[#7c7daa]">Starting from</p>
 
               <p className="mt-0.5 text-lg font-bold text-kudlz-primary">
                 ₹{displayService!.startingPrice}
               </p>
 
-              <p className="text-[9px] text-[#7c7daa]">{displayService!.duration}</p>
+              <p className="text-[10px] text-[#7c7daa]">{displayService!.duration}</p>
             </div>
           </div>
         </div>
@@ -870,7 +870,7 @@ export default function ServiceBookingPage() {
                           <div>
                             <h3
                               className="
-                                text-[12px]
+                                text-[13px]
                                 font-semibold
 
                                 text-kudlz-primary
@@ -883,7 +883,7 @@ export default function ServiceBookingPage() {
                               className="
                                 mt-0.5
 
-                                text-[9px]
+                                text-[10px]
 
                                 text-[#7576a6]
                               "
@@ -910,7 +910,7 @@ export default function ServiceBookingPage() {
                           className="
                             mt-3
 
-                            text-[12px]
+                            text-[13px]
                             font-bold
 
                             text-kudlz-primary
@@ -989,7 +989,7 @@ export default function ServiceBookingPage() {
                       className="
                         block
 
-                        text-[9px]
+                        text-[10px]
                         font-medium
                       "
                     >
@@ -1001,7 +1001,7 @@ export default function ServiceBookingPage() {
                         mt-1
                         block
 
-                        text-[11px]
+                        text-[12px]
                         font-semibold
                       "
                     >
@@ -1047,7 +1047,7 @@ export default function ServiceBookingPage() {
                       px-3
                       py-3
 
-                      text-[10px]
+                      text-[11px]
                       font-semibold
 
                       transition-colors
@@ -1166,7 +1166,7 @@ export default function ServiceBookingPage() {
                         className="
                           block
 
-                          text-[12px]
+                          text-[13px]
                           font-semibold
 
                           text-kudlz-primary
@@ -1180,7 +1180,7 @@ export default function ServiceBookingPage() {
                           mt-0.5
                           block
 
-                          text-[9px]
+                          text-[10px]
 
                           text-[#7778a7]
                         "
@@ -1221,7 +1221,7 @@ export default function ServiceBookingPage() {
               onChange={(event) => setNotes(event.target.value)}
               rows={5}
               maxLength={500}
-              placeholder="Tell the provider about your pet's routine, behaviour, allergies or anything else that may help..."
+              placeholder="Tell the provider about your pet's routine, behavior, allergies or anything else that may help..."
               className="
                 w-full
 
@@ -1236,7 +1236,7 @@ export default function ServiceBookingPage() {
 
                 p-4
 
-                text-[11px]
+                text-[12px]
                 leading-5
 
                 text-[#414384]
@@ -1254,7 +1254,7 @@ export default function ServiceBookingPage() {
                 mt-1
 
                 text-right
-                text-[9px]
+                text-[10px]
 
                 text-[#9696bb]
               "
@@ -1289,7 +1289,7 @@ export default function ServiceBookingPage() {
         >
           <p
             className="
-              text-[9px]
+              text-[10px]
               font-bold
               uppercase
               tracking-[0.14em]
@@ -1356,7 +1356,7 @@ export default function ServiceBookingPage() {
           >
             <span
               className="
-                text-[11px]
+                text-[12px]
 
                 text-[#63649a]
               "
@@ -1399,7 +1399,7 @@ export default function ServiceBookingPage() {
 
               bg-kudlz-primary
 
-              text-[11px]
+              text-[12px]
               font-semibold
 
               text-white
@@ -1421,7 +1421,7 @@ export default function ServiceBookingPage() {
                 mt-3
 
                 text-center
-                text-[9px]
+                text-[10px]
                 leading-4
 
                 text-[#898ab3]
@@ -1462,7 +1462,7 @@ export default function ServiceBookingPage() {
 
             <p
               className="
-                text-[9px]
+                text-[10px]
                 leading-4
 
                 text-[#66679c]
@@ -1511,7 +1511,7 @@ function BookingSection({
 
             bg-kudlz-primary
 
-            text-[10px]
+            text-[11px]
             font-bold
 
             text-white
@@ -1537,7 +1537,7 @@ function BookingSection({
             className="
               mt-0.5
 
-              text-[10px]
+              text-[11px]
 
               text-[#7879a8]
             "
@@ -1570,7 +1570,7 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
     >
       <span
         className="
-          text-[10px]
+          text-[11px]
 
           text-[#7f80ac]
         "
@@ -1583,7 +1583,7 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
           max-w-[190px]
 
           text-right
-          text-[10px]
+          text-[11px]
           font-semibold
 
           text-[#393b7f]

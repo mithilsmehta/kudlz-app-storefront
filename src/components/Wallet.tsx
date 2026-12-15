@@ -189,16 +189,16 @@ function StatementRow({ tx }: { tx: WalletTransaction }) {
         <RowIcon tx={tx} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[13px] font-semibold text-kudlz-primary">
+        <span className="block text-[14px] font-semibold text-kudlz-primary">
           {rowLabel(tx)}
           {tx.order_id && (
-            <span className="font-mono text-[12px] font-normal text-[#8283ae]">
+            <span className="font-mono text-[13px] font-normal text-[#8283ae]">
               {" "}
-              {formatOrderReference({ id: tx.order_id })}
+              {formatOrderReference({ id: tx.order_id, display_id: tx.order_display_id })}
             </span>
           )}
         </span>
-        <span className="mt-0.5 block text-[12px] text-[#8283ae]">
+        <span className="mt-0.5 block text-[13px] text-[#8283ae]">
           {formatDate(tx.created_at)}
           {" · "}
           {/* The running balance, so the arithmetic can be followed down the
@@ -207,7 +207,7 @@ function StatementRow({ tx }: { tx: WalletTransaction }) {
         </span>
       </span>
       <span
-        className={`shrink-0 text-[13px] font-bold tabular-nums ${
+        className={`shrink-0 text-[14px] font-bold tabular-nums ${
           credited ? "text-[#4f508d]" : "text-[#414284]"
         }`}
       >
@@ -231,10 +231,10 @@ function AttemptRow({ topup }: { topup: WalletTopup }) {
   return (
     <li className="flex items-start gap-3 border-b border-kudlz-divider px-4 py-3 last:border-b-0">
       <span className="min-w-0 flex-1">
-        <span className="block text-[13px] font-semibold text-[#414284]">
+        <span className="block text-[14px] font-semibold text-[#414284]">
           {failed ? "Payment failed" : "Payment not completed"}
         </span>
-        <span className="mt-0.5 block text-[12px] text-[#8283ae]">
+        <span className="mt-0.5 block text-[13px] text-[#8283ae]">
           {formatDate(topup.created_at)} · {formatCurrency(topup.amount, "inr")}{" "}
           · nothing was charged
         </span>
@@ -397,10 +397,10 @@ export default function Wallet({
           </span>
 
           <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-bold text-kudlz-primary">
+            <span className="block text-[16px] font-bold text-kudlz-primary">
               <small className="account-balance-label">Available balance</small><strong data-balance-value>{formatCurrency(summary.balance, "inr")}</strong>
             </span>
-            <span className="mt-0.5 block text-[13px] text-[#8283ae]">
+            <span className="mt-0.5 block text-[14px] text-[#8283ae]">
               {summary.balance_paise > 0
                 ? "Use it at checkout, it covers the whole order if there's enough"
                 : "Add money and pay in one tap at checkout"}
@@ -416,7 +416,7 @@ export default function Wallet({
             <button
               type="button"
               onClick={() => setAddOpen(true)}
-              className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-kudlz-primary px-3.5 text-[14px] font-semibold text-white transition-colors hover:bg-kudlz-dark"
+              className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-kudlz-primary px-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-kudlz-dark"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               Add
@@ -425,13 +425,13 @@ export default function Wallet({
         </div>
 
         {summary.reserved_paise > 0 && (
-          <p className="border-t border-kudlz-divider px-4 py-3 text-[12px] text-[#8283ae]">
+          <p className="border-t border-kudlz-divider px-4 py-3 text-[13px] text-[#8283ae]">
             {formatCurrency(summary.reserved, "inr")} of this is being used for
             an order you have open at checkout.
           </p>
         )}
 
-        <p className="border-t border-kudlz-divider px-4 py-3 text-[12px] text-[#8283ae]">
+        <p className="border-t border-kudlz-divider px-4 py-3 text-[13px] text-[#8283ae]">
           Wallet money can be used on any KUDLZ order. It cannot be withdrawn or
           transferred back to your bank.
         </p>
@@ -443,7 +443,7 @@ export default function Wallet({
 
       <div className="mt-4 overflow-hidden rounded-[14px] border border-kudlz-border bg-white">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-kudlz-divider p-4">
-          <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-[#8283ae]">
+          <p className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-wide text-[#8283ae]">
             <Clock className="h-3.5 w-3.5" aria-hidden="true" />
             Wallet statement
           </p>
@@ -469,7 +469,7 @@ export default function Wallet({
                     type="button"
                     onClick={() => setFilter(option.id)}
                     aria-pressed={active}
-                    className={`rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors ${
+                    className={`rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors ${
                       active
                         ? "border-kudlz-coral bg-kudlz-coral-light text-kudlz-coral-ink"
                         : "border-kudlz-border bg-white text-[#64659b] hover:border-[#babbd2]"
@@ -504,7 +504,7 @@ export default function Wallet({
           </ul>
         ) : (
           !error && (
-            <p className="p-4 text-[13px] text-[#8283ae]">
+            <p className="p-4 text-[14px] text-[#8283ae]">
               {statement && statement.length > 0
                 ? "Nothing of that kind yet."
                 : "Nothing here yet. Add money to your wallet and it will show up as soon as the payment goes through."}
@@ -524,7 +524,7 @@ export default function Wallet({
         */}
         {attempts.length > 0 && (
           <>
-            <p className="border-t border-kudlz-divider px-4 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wide text-[#8283ae]">
+            <p className="border-t border-kudlz-divider px-4 pb-1 pt-3 text-[12px] font-bold uppercase tracking-wide text-[#8283ae]">
               Payments that didn&apos;t go through
             </p>
             <ul>

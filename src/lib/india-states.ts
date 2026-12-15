@@ -4,7 +4,7 @@
  * This list is not cosmetic — it is what makes GST come out right. The backend's
  * tax provider compares the shipping address's state against the warehouse's to
  * decide between CGST + SGST (same state) and IGST (any other state), and it can
- * only do that if the storefront sends a state it recognises. A free-text field
+ * only do that if the storefront sends a state it recognizes. A free-text field
  * here produced `province: null` on every cart and therefore IGST on every order,
  * Maharashtra customers included: the totals were right, the split on the invoice
  * was not.

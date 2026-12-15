@@ -37,6 +37,7 @@ import { Product, getProductsByIds } from "@/lib/api"
 import { getCheapestVariant } from "@/lib/productFacets"
 
 import { useAuth } from "@/context/AuthContext"
+import { useActivePet } from "@/context/ActivePetContext"
 import { useCart } from "@/context/CartContext"
 import { useWishlist } from "@/context/WishlistContext"
 
@@ -49,6 +50,9 @@ import Spinner from "@/components/Spinner"
 
 export default function WishlistPage() {
   const { user } = useAuth()
+  // The empty state shows the customer's own kind of pet: a dog head for dog-only homes, otherwise the cat.
+  const { pets } = useActivePet()
+  const onlyDogs = pets.some((p) => p.type === "dog") && !pets.some((p) => p.type === "cat")
   const { addToCart } = useCart()
   const { order, count, remove, isHydrated } = useWishlist()
 
@@ -197,13 +201,13 @@ export default function WishlistPage() {
             HEADING
            ================================================== */}
 
-        <header className="account-page-head"><span className="tag">Saved with love</span><h1>Wishlist<span>.</span></h1><p>A few favourites for your favourite companion. Ready when you are.</p></header>
+        <header className="account-page-head"><span className="tag">Saved with love</span><h1>Wishlist<span>.</span></h1><p>A few favorites for your favorite companion. Ready when you are.</p></header>
 
         <p
           className="
             mt-1.5
 
-            text-[13px]
+            text-[14px]
 
             text-[#8283ae]
           "
@@ -232,7 +236,7 @@ export default function WishlistPage() {
               px-4
               py-2
 
-              text-[12px]
+              text-[13px]
               font-semibold
 
               text-kudlz-primary
@@ -279,7 +283,7 @@ export default function WishlistPage() {
               "
               aria-hidden="true"
             >
-              <img src="/profile-design/pets/cat-head.webp" alt="" width={110} height={110} />
+              <img src={onlyDogs ? "/profile-design/pets/dog-head.webp" : "/profile-design/pets/cat-head.webp"} alt="" width={110} height={110} />
             </span>
 
             <h2
@@ -302,7 +306,7 @@ export default function WishlistPage() {
 
                 max-w-[340px]
 
-                text-[13px]
+                text-[14px]
                 leading-6
 
                 text-[#8283ae]
@@ -328,7 +332,7 @@ export default function WishlistPage() {
 
                 px-7
 
-                text-[13px]
+                text-[14px]
                 font-semibold
 
                 text-white
@@ -387,7 +391,7 @@ export default function WishlistPage() {
             className="
               mt-8
 
-              text-[12px]
+              text-[13px]
               leading-5
 
               text-[#9495ba]

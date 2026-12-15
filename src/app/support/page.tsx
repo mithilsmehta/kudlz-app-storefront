@@ -390,12 +390,12 @@ export default function SupportPage() {
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-xs font-bold text-[#4b4d70]">{ticket.ticketNumber}</span>
-                          <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${statusClass(ticket.status)}`}>
+                          <span className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${statusClass(ticket.status)}`}>
                             {ticket.status}
                           </span>
                         </div>
                         <p className="mt-1 truncate text-sm font-semibold text-[#00025a]">{ticket.subject}</p>
-                        <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#8a8bb4]">
+                        <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[#8a8bb4]">
                           <span>{ticket.type}</span>
                           <span>{ticket.priority} priority</span>
                           <span>{formatDate(ticket.createdAt)}</span>
@@ -430,7 +430,7 @@ export default function SupportPage() {
                                           : "ml-auto border border-[#d9d9e6] bg-white text-[#4b4d70]"
                                       }`}
                                     >
-                                      <div className={`mb-1 flex items-center gap-2 text-[10px] font-semibold ${admin ? "text-[#dddde9]" : "text-[#8a8bb4]"}`}>
+                                      <div className={`mb-1 flex items-center gap-2 text-[11px] font-semibold ${admin ? "text-[#dddde9]" : "text-[#8a8bb4]"}`}>
                                         <span>{admin ? "KUDLZ Support" : "You"}</span>
                                         <span>•</span>
                                         <span>{formatDate(message.sentAt || message.createdAt)}</span>

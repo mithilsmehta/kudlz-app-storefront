@@ -21,16 +21,20 @@
 import { createContext, useContext } from "react"
 import type { MenuCounts } from "@/lib/api"
 import type {
+  StrapiFooter,
   StrapiHeader,
   StrapiHomePage,
   StrapiStore,
   StrapiPetPage,
+  StrapiPageText,
 } from "@/lib/strapi"
 
 export interface SiteContent {
   homePage: StrapiHomePage | null
   store: StrapiStore | null
   header: StrapiHeader | null
+  /** The Footer entry's link columns, for the footer of the redesigned pages (components/Shell.tsx). */
+  footer: StrapiFooter | null
   /**
    * Dogs/Cats page content, needed site-wide because TopNav's mega-menu
    * dropdowns render on every page, not just /dogs and /cats.
@@ -52,15 +56,19 @@ export interface SiteContent {
    * `total: 0` is a real answer and does hide everything.
    */
   menuCounts: MenuCounts | null
+  /** Text and pictures of the other pages (Strapi: Page Text), by page. See usePageCopy. */
+  pageTexts: Record<string, StrapiPageText> | null
 }
 
 const SiteContentContext = createContext<SiteContent>({
   homePage: null,
   store: null,
   header: null,
+  footer: null,
   dogsPage: null,
   catsPage: null,
   menuCounts: null,
+  pageTexts: null,
 })
 
 export function SiteContentProvider({

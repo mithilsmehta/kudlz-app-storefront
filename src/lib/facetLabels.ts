@@ -114,7 +114,7 @@ export const scopedSearchHref = (
 /**
  * The refinement carried in a URL, if there is one.
  *
- * Only the first recognised parameter is honoured. /search refines by one facet
+ * Only the first recognized parameter is honoured. /search refines by one facet
  * at a time — that is what its chip rail does — so a link carrying two would
  * have to either drop one silently or grow a multi-facet UI that nothing
  * produces. Taking the first keeps the URL and the visible state in step.

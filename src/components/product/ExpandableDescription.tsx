@@ -1,5 +1,6 @@
 "use client"
 
+import { usePageCopy } from "@/lib/useSiteContent"
 import { useEffect, useRef, useState } from "react"
 
 import { ChevronRight } from "@/components/icons"
@@ -14,6 +15,7 @@ export default function ExpandableDescription({
 }: {
   paragraphs: string[]
 }) {
+  const t = usePageCopy("shop")
   const [expanded, setExpanded] = useState(false)
   const [overflows, setOverflows] = useState(false)
   const boxRef = useRef<HTMLDivElement>(null)
@@ -30,7 +32,7 @@ export default function ExpandableDescription({
         className={`relative space-y-3 overflow-hidden ${expanded ? "" : "max-h-[200px]"}`}
       >
         {paragraphs.map((paragraph, i) => (
-          <p key={i} className="max-w-[860px] text-[14px] leading-[1.7] text-kudlz-primary/80">
+          <p key={i} className="max-w-[860px] text-[15px] leading-[1.7] text-kudlz-primary/80">
             {paragraph}
           </p>
         ))}
@@ -44,9 +46,9 @@ export default function ExpandableDescription({
           type="button"
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
-          className="mt-3 inline-flex items-center gap-1 text-[13px] font-bold text-kudlz-coral hover:underline"
+          className="mt-3 inline-flex items-center gap-1 text-[14px] font-bold text-kudlz-coral hover:underline"
         >
-          {expanded ? "Show less" : "Read the full description"}
+          {expanded ? t("shop.product.show-less", "Show less") : t("shop.product.read-full", "Read the full description")}
           <ChevronRight className={`h-4 w-4 transition-transform ${expanded ? "-rotate-90" : ""}`} aria-hidden="true" />
         </button>
       )}

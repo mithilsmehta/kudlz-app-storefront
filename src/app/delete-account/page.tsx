@@ -233,7 +233,7 @@ export default function DeleteAccountPage() {
               <button
                 type="submit"
                 disabled={!canSubmit}
-                className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-kudlz-danger text-[15px] font-bold text-white transition-colors hover:bg-red-600 disabled:cursor-not-allowed disabled:bg-red-300"
+                className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-kudlz-danger text-[16px] font-bold text-white transition-colors hover:bg-red-600 disabled:cursor-not-allowed disabled:bg-red-300"
               >
                 {isBusy ? <Spinner className="h-5 w-5 text-white" label="Deleting" /> : 'Delete my account permanently'}
               </button>
@@ -283,7 +283,7 @@ function Bullet({
   return (
     <li className={`flex items-start gap-2.5 ${isLast ? '' : 'pb-3'}`}>
       {icon}
-      <span className={`text-[13px] leading-relaxed ${tinted ? 'text-kudlz-darker' : 'text-kudlz-body'}`}>{text}</span>
+      <span className={`text-[14px] leading-relaxed ${tinted ? 'text-kudlz-darker' : 'text-kudlz-body'}`}>{text}</span>
     </li>
   );
 }

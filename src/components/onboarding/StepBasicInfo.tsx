@@ -186,10 +186,10 @@ export default function StepBasicInfo({
           </button>
 
           <div className="min-w-0 flex-1">
-            <p className="text-[13.5px] font-semibold text-[#414284]">
+            <p className="text-[14.5px] font-semibold text-[#414284]">
               {shownImage ? "Looking good!" : "A face makes the profile feel like theirs."}
             </p>
-            <p className="mt-0.5 text-[12px] text-[#7e7fab]">
+            <p className="mt-0.5 text-[13px] text-[#7e7fab]">
               JPEG, PNG or WebP. You can adjust it after picking.
             </p>
 
@@ -199,7 +199,7 @@ export default function StepBasicInfo({
                 onClick={() => fileRef.current?.click()}
                 className="
                   inline-flex items-center gap-1.5 rounded-full border border-kudlz-border
-                  bg-white px-3 py-1.5 text-[12px] font-semibold text-kudlz-primary
+                  bg-white px-3 py-1.5 text-[13px] font-semibold text-kudlz-primary
                   transition-colors hover:border-[#4a4b8a] hover:bg-[#f2f3f8]
                   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary
                   focus-visible:ring-offset-2 focus-visible:ring-offset-[#f2f3f8]
@@ -217,7 +217,7 @@ export default function StepBasicInfo({
                     patch({ avatarUrl: null, avatarPreview: null })
                     setUploadError(null)
                   }}
-                  className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#b4482f] hover:underline"
+                  className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#b4482f] hover:underline"
                 >
                   <X className="h-3 w-3" aria-hidden="true" />
                   Remove
@@ -226,7 +226,7 @@ export default function StepBasicInfo({
             </div>
 
             {uploadError && (
-              <p className="mt-2 text-[12px] font-semibold text-[#b4482f]">
+              <p className="mt-2 text-[13px] font-semibold text-[#b4482f]">
                 {uploadError}
               </p>
             )}

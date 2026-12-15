@@ -10,7 +10,7 @@
  * TopNav is `hidden md:block`. Below 768px it does not render at all, and
  * nothing replaced it: the TabBar along the bottom offers Home, Products, Cart
  * and Profile, none of which is a category. So on a phone there was no route to
- * Dogs, Cats, Shop by Need, Shop by Brand, Offers or Kudlz & Care — six pages
+ * Dogs, Cats, Shop by Need, Shop by Brand, Offers or KUDLZ Care — six pages
  * a desktop visitor reaches from a single row of links, and a phone visitor
  * could only reach by typing the URL.
  *
@@ -214,13 +214,13 @@ export default function MobileNav() {
                ================================================== */}
 
             <div className="flex items-center justify-between gap-3 border-b border-[#f2f3f8] px-4 py-3.5">
-              <Link href="/" aria-label={`${brandName} home`} className="inline-flex items-center">
+              <Link prefetch={false} href="/" aria-label={`${brandName} home`} className="inline-flex items-center">
                 <Image
-                  src="/images/logo/kudlz-logo-tagline.svg"
+                  src="/images/logo/kudlz-logo-navy.svg"
                   alt="Kudlz"
-                  width={672}
-                  height={151}
-                  className="h-8 w-auto"
+                  width={1303}
+                  height={378}
+                  className="h-[45px] w-auto"
                 />
               </Link>
 
@@ -272,10 +272,11 @@ export default function MobileNav() {
                 const active = isActive(item.href)
 
                 /* No mega menu — a plain row that navigates.
-                   Shop by Need, Shop by Brand, Offers, Kudlz & Care. */
+                   Shop by Need, Shop by Brand, Offers, KUDLZ Care. */
                 if (!hasMenu) {
                   return (
                     <Link
+                      prefetch={false}
                       key={item.label}
                       href={item.href}
                       aria-current={active ? "page" : undefined}
@@ -289,7 +290,7 @@ export default function MobileNav() {
 
                         px-3
 
-                        text-[15px]
+                        text-[16px]
 
                         transition-colors
 
@@ -322,6 +323,7 @@ export default function MobileNav() {
                       `}
                     >
                       <Link
+                        prefetch={false}
                         href={item.href}
                         aria-current={active ? "page" : undefined}
                         className={`
@@ -332,7 +334,7 @@ export default function MobileNav() {
 
                           px-3
 
-                          text-[15px]
+                          text-[16px]
 
                           ${active ? "font-bold text-[#6a6b9e]" : "font-semibold text-kudlz-primary"}
                         `}

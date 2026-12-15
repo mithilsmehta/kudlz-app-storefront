@@ -31,3 +31,21 @@ export function pageMetadata(
     },
   }
 }
+
+/**
+ * Only the SEO fields an editor filled in, to spread over a page's own metadata:
+ * `{ ...builtIn, ...strapiSeoOverrides(seo) }`. A page with no Strapi entry keeps
+ * exactly what it had.
+ */
+export function strapiSeoOverrides(seo: StrapiSeo | undefined | null): Metadata {
+  const title = seo?.metaTitle?.trim()
+  const description = seo?.metaDescription?.trim()
+
+  return {
+    ...(title ? { title: { absolute: title } } : {}),
+    ...(description ? { description } : {}),
+    ...(seo?.keywords ? { keywords: seo.keywords } : {}),
+    ...(seo?.noIndex ? { robots: { index: false, follow: false } } : {}),
+    ...(seo?.canonicalUrl ? { alternates: { canonical: seo.canonicalUrl } } : {}),
+  }
+}

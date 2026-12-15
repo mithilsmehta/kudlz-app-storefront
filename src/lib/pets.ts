@@ -8,7 +8,8 @@
  * ("Couch Potato" → "Loves a nap") without a data migration.
  *
  * Keep the codes here in step with APPROX_AGES / LIFE_STAGES / SIZES /
- * PET_TYPES in that validation file — it is the server-side half of this list.
+ * COAT_TYPES / COAT_COLOURS / PET_TYPES in that validation file — it is the
+ * server-side half of this list.
  */
 
 import {
@@ -31,6 +32,8 @@ export type ApproxAge =
   | "five_to_seven_years"
   | "over_seven_years"
 export type PetSize = "toy" | "small" | "medium" | "large"
+export type CoatType = "short" | "medium" | "long" | "curly" | "double" | "wire" | "hairless"
+export type CoatColour = "black" | "white" | "brown" | "golden" | "grey" | "cream" | "tan" | "multi"
 
 type Option<T extends string> = { value: T; label: string }
 
@@ -90,6 +93,32 @@ export const SIZES: (Option<PetSize> & { detail: string })[] = [
 ]
 
 /**
+ * Coat, for grooming and hygiene picks (brushes, detanglers, shampoos, wipes).
+ * Both answers are optional. Codes mirror COAT_TYPES / COAT_COLOURS in the
+ * backend's validation file.
+ */
+export const COAT_TYPES: (Option<CoatType> & { detail: string })[] = [
+  { value: "short", label: "Short", detail: "Smooth and close to the body" },
+  { value: "medium", label: "Medium", detail: "Some feathering, brushes weekly" },
+  { value: "long", label: "Long", detail: "Flowing, tangles and mats easily" },
+  { value: "curly", label: "Curly / wavy", detail: "Curls or waves that knot" },
+  { value: "double", label: "Double coat", detail: "Thick undercoat that sheds" },
+  { value: "wire", label: "Wiry", detail: "Rough, harsh-textured coat" },
+  { value: "hairless", label: "Hairless", detail: "Needs gentle skin care" },
+]
+
+export const COAT_COLOURS: Option<CoatColour>[] = [
+  { value: "black", label: "Black" },
+  { value: "white", label: "White" },
+  { value: "brown", label: "Brown" },
+  { value: "golden", label: "Golden" },
+  { value: "grey", label: "Grey" },
+  { value: "cream", label: "Cream" },
+  { value: "tan", label: "Tan" },
+  { value: "multi", label: "Multi-colour" },
+]
+
+/**
  * "None" is a real answer, not the absence of one — an owner who has actively
  * confirmed no known allergies is different from one who skipped the question,
  * and only the first is safe to act on in a recommendation. So it is a stored
@@ -132,7 +161,7 @@ const COMMON_FIRST = [MIXED_BREED, UNKNOWN_BREED]
 
 const BREEDS_BY_TYPE: Record<PetType, string[]> = {
   dog: [
-    "Labrador Retriever", "Golden Retriever", "German Shepherd", "Beagle",
+    "Labrador", "Golden Retriever", "German Shepherd", "Beagle",
     "Shih Tzu", "Pug", "Rottweiler", "Boxer", "Dachshund", "Cocker Spaniel",
     "Doberman", "Great Dane", "Husky", "Pomeranian", "Chihuahua",
     "Border Collie", "Dalmatian", "Saint Bernard", "Indie / Desi",
@@ -178,6 +207,18 @@ export const genderLabel = (value: string | null | undefined) =>
 
 export const sizeLabel = (value: string | null | undefined) =>
   SIZES.find((s) => s.value === value)?.label ?? null
+
+export const coatTypeLabel = (value: string | null | undefined) =>
+  COAT_TYPES.find((c) => c.value === value)?.label ?? null
+
+export const coatColourLabel = (value: string | null | undefined) =>
+  labelFrom(COAT_COLOURS, value)
+
+/** The pet card's coat tags, e.g. ["Long coat", "Golden coat"]; empty when unanswered. */
+export const coatTags = (pet: { coat_type?: string | null; coat_colour?: string | null }): string[] =>
+  [coatTypeLabel(pet.coat_type), coatColourLabel(pet.coat_colour)]
+    .filter(Boolean)
+    .map((label) => `${label} coat`)
 
 export const approxAgeLabel = (value: string | null | undefined) =>
   labelFrom(APPROX_AGES, value)

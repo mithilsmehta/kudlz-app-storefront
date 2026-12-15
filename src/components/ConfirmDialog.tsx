@@ -64,7 +64,7 @@ export default function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="h-11 flex-1 rounded-xl border border-[#e3e4ed] bg-white text-[15px] font-semibold text-[#414284]"
+            className="h-11 flex-1 rounded-xl border border-[#e3e4ed] bg-white text-[16px] font-semibold text-[#414284]"
           >
             {cancelLabel}
           </button>
@@ -72,7 +72,7 @@ export default function ConfirmDialog({
             ref={confirmRef}
             type="button"
             onClick={onConfirm}
-            className={`h-11 flex-1 rounded-xl text-[15px] font-semibold text-white ${
+            className={`h-11 flex-1 rounded-xl text-[16px] font-semibold text-white ${
               destructive ? "bg-[#b4482f]" : "bg-kudlz-primary"
             }`}
           >

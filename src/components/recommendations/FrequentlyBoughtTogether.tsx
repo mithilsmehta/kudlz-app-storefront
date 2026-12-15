@@ -7,10 +7,11 @@
  * order history hasn't produced a co-purchase signal for this product yet.
  */
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Product } from "@/lib/api"
 import { getFrequentlyBoughtTogether } from "@/lib/recommendations"
 import ProductCard from "@/components/ProductCard"
+import { filterForSpecies, usePetSpecies } from "@/lib/petSpecies"
 
 export default function FrequentlyBoughtTogether({
   productId,
@@ -19,7 +20,10 @@ export default function FrequentlyBoughtTogether({
   productId: string
   title?: string
 }) {
-  const [products, setProducts] = useState<Product[]>([])
+  const [all, setAll] = useState<Product[]>([])
+  // A customer with only a dog (or only a cat) is not shown the other species' products.
+  const species = usePetSpecies()
+  const products = useMemo(() => filterForSpecies(all, species), [all, species])
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
@@ -28,7 +32,7 @@ export default function FrequentlyBoughtTogether({
     setIsLoading(true)
     getFrequentlyBoughtTogether(productId).then((together) => {
       if (cancelled) return
-      setProducts(together)
+      setAll(together)
       setIsLoading(false)
     })
     return () => {

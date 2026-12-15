@@ -10,15 +10,19 @@
  * panel to open; the button focuses that page's message field instead.
  */
 
+import { usePageCopy, usePageImage } from "@/lib/useSiteContent"
 import { usePathname } from "next/navigation"
 import Image from "next/image"
 import { useActivePet } from "@/context/ActivePetContext"
 
 import { MessageCircle } from "@/components/icons"
 import { CHAT_PANEL_ID } from "@/components/chat/ChatWidget"
-import { CHAT_NAME, useChat } from "@/context/ChatContext"
+import { useChat } from "@/context/ChatContext"
 
 export default function ChatLauncher({ className = "", floating = false }: { className?: string; floating?: boolean }) {
+  const t = usePageCopy("chat")
+  const name = t("chat.name", "Teddy")
+  const img = usePageImage("chat")
   const { isOpen, toggle } = useChat()
   const { petView, activePet } = useActivePet()
   const onChatPage = usePathname() === "/chatbot"
@@ -44,7 +48,7 @@ export default function ChatLauncher({ className = "", floating = false }: { cla
         data-chat-launcher
         onClick={handleClick}
         aria-expanded={false}
-        aria-label={`Ask ${CHAT_NAME}, the KUDLZ helper`}
+        aria-label={t("chat.launcher-label", "Ask {name}, the KUDLZ helper").replace("{name}", name)}
         className={`group fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 flex items-end text-kudlz-primary transition-transform hover:-translate-y-1 focus-visible:outline-none md:bottom-6 md:right-6 ${className}`}
       >
         {/* The pill; its right end runs under the mascot, which pokes up above it. */}
@@ -53,10 +57,10 @@ export default function ChatLauncher({ className = "", floating = false }: { cla
             cat ? "pr-[78px] md:pr-[90px]" : "pr-[116px] md:pr-[138px]"
           }`}
         >
-          <span className="whitespace-nowrap text-[15px] font-bold md:text-[17px]">Ask {CHAT_NAME}</span>
+          <span className="whitespace-nowrap text-[16px] font-bold md:text-[17px]">{t("chat.ask", "Ask {name}").replace("{name}", name)}</span>
         </span>
         <Image
-          src={cat ? "/images/pets/cat-head.webp" : "/images/pets/dog-head.webp"}
+          src={cat ? img("chat.launcher-cat", "/images/pets/cat-head.webp") : img("chat.launcher-dog", "/images/pets/dog-head.webp")}
           alt=""
           width={cat ? 105 : 164}
           height={96}
@@ -98,8 +102,8 @@ export default function ChatLauncher({ className = "", floating = false }: { cla
         </span>
       </span>
       {/* Icon-only on a phone, where the header row is tight. */}
-      <span className="whitespace-nowrap text-[13.5px] font-medium max-sm:sr-only">
-        Ask {CHAT_NAME}
+      <span className="whitespace-nowrap text-[14.5px] font-medium max-sm:sr-only">
+        {t("chat.ask", "Ask {name}").replace("{name}", name)}
       </span>
     </button>
   )

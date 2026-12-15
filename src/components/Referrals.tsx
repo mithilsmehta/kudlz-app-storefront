@@ -125,62 +125,62 @@ export default function Referrals({
   return (
     <section aria-labelledby="refer-earn" className="mt-4 overflow-hidden rounded-[14px] border border-kudlz-border bg-white">
       <div className="border-b border-kudlz-divider p-4">
-        <h2 id="refer-earn" className="flex items-center gap-2 text-[15px] font-bold text-kudlz-primary">
+        <h2 id="refer-earn" className="flex items-center gap-2 text-[16px] font-bold text-kudlz-primary">
           <Users className="h-4 w-4" aria-hidden="true" />
           Refer &amp; Earn
         </h2>
 
         {error && (
-          <p role="alert" className="mt-3 text-[13px] text-red-700">
+          <p role="alert" className="mt-3 text-[14px] text-red-700">
             {error}
           </p>
         )}
         {message && (
-          <p role="status" className="mt-3 text-[13px] text-green-700">
+          <p role="status" className="mt-3 text-[14px] text-green-700">
             {message}
           </p>
         )}
 
         {!details ? (
           error ? (
-            <button type="button" onClick={() => setAttempt((n) => n + 1)} className="mt-3 text-[13px] font-semibold underline">
+            <button type="button" onClick={() => setAttempt((n) => n + 1)} className="mt-3 text-[14px] font-semibold underline">
               Retry
             </button>
           ) : (
-            <p role="status" className="mt-3 text-[13px] text-[#8283ae]">
+            <p role="status" className="mt-3 text-[14px] text-[#8283ae]">
               Loading referrals...
             </p>
           )
         ) : (
           <>
-            <p className="mt-2 text-[13px] leading-5 text-[#4f518d]">
+            <p className="mt-2 text-[14px] leading-5 text-[#4f518d]">
               Your friend gets {formatCurrency(details.referee_points, "inr")} in wallet credit when they apply your
               code. You get {formatCurrency(details.referrer_points, "inr")} once their first order of{" "}
               {formatCurrency(details.minimum_order, "inr")} or more is delivered.
             </p>
 
             <div className="mt-4 rounded-xl bg-kudlz-bg p-4">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-[#8283ae]">Your referral code</p>
+              <p className="text-[12px] font-bold uppercase tracking-wide text-[#8283ae]">Your referral code</p>
               <p className="mt-1 font-mono text-[22px] font-bold tracking-wider text-kudlz-primary">{details.code}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => copy(details.code, "Referral code copied.")}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-kudlz-primary px-3.5 text-[13px] font-semibold text-kudlz-primary hover:bg-white"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-kudlz-primary px-3.5 text-[14px] font-semibold text-kudlz-primary hover:bg-white"
                 >
                   <Copy className="h-4 w-4" aria-hidden="true" /> Copy code
                 </button>
                 <button
                   type="button"
                   onClick={() => copy(link, "Referral link copied.")}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-kudlz-primary px-3.5 text-[13px] font-semibold text-kudlz-primary hover:bg-white"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-kudlz-primary px-3.5 text-[14px] font-semibold text-kudlz-primary hover:bg-white"
                 >
                   <Copy className="h-4 w-4" aria-hidden="true" /> Copy link
                 </button>
                 <button
                   type="button"
                   onClick={share}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-kudlz-primary px-3.5 text-[13px] font-semibold text-white hover:bg-kudlz-dark"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-kudlz-primary px-3.5 text-[14px] font-semibold text-white hover:bg-kudlz-dark"
                 >
                   <Check className="h-4 w-4" aria-hidden="true" /> Share with friends
                 </button>
@@ -189,15 +189,15 @@ export default function Referrals({
 
             <dl className="mt-4 grid grid-cols-3 gap-3 text-center">
               <div className="rounded-xl border border-kudlz-divider p-3">
-                <dt className="text-[11px] text-[#8283ae]">Friends referred</dt>
+                <dt className="text-[12px] text-[#8283ae]">Friends referred</dt>
                 <dd className="mt-1 text-[18px] font-bold text-kudlz-primary">{referrals.length}</dd>
               </div>
               <div className="rounded-xl border border-kudlz-divider p-3">
-                <dt className="text-[11px] text-[#8283ae]">Rewarded</dt>
+                <dt className="text-[12px] text-[#8283ae]">Rewarded</dt>
                 <dd className="mt-1 text-[18px] font-bold text-kudlz-primary">{successful}</dd>
               </div>
               <div className="rounded-xl border border-kudlz-divider p-3">
-                <dt className="text-[11px] text-[#8283ae]">Earned</dt>
+                <dt className="text-[12px] text-[#8283ae]">Earned</dt>
                 <dd className="mt-1 text-[18px] font-bold text-kudlz-primary">{formatCurrency(history?.earned ?? 0, "inr")}</dd>
               </div>
             </dl>
@@ -208,7 +208,7 @@ export default function Referrals({
       {details && (
         <>
           <form onSubmit={redeem} className="border-b border-kudlz-divider p-4">
-            <label htmlFor="friend-referral-code" className="text-[13px] font-semibold text-kudlz-primary">
+            <label htmlFor="friend-referral-code" className="text-[14px] font-semibold text-kudlz-primary">
               Have a friend&apos;s code?
             </label>
             <div className="mt-2 flex gap-2">
@@ -220,11 +220,11 @@ export default function Referrals({
                 autoCapitalize="characters"
                 autoComplete="off"
                 disabled={busy}
-                className="min-w-0 flex-1 rounded-xl border border-kudlz-border px-3 py-2 text-[14px] uppercase"
+                className="min-w-0 flex-1 rounded-xl border border-kudlz-border px-3 py-2 text-[15px] uppercase"
               />
               <button
                 disabled={busy || !code.trim()}
-                className="rounded-xl bg-kudlz-primary px-4 py-2 text-[13px] font-semibold text-white disabled:opacity-50"
+                className="rounded-xl bg-kudlz-primary px-4 py-2 text-[14px] font-semibold text-white disabled:opacity-50"
               >
                 {busy ? "Applying..." : "Apply code"}
               </button>
@@ -232,13 +232,13 @@ export default function Referrals({
           </form>
 
           <div className="p-4">
-            <h3 className="text-[11px] font-bold uppercase tracking-wide text-[#8283ae]">Your referrals</h3>
+            <h3 className="text-[12px] font-bold uppercase tracking-wide text-[#8283ae]">Your referrals</h3>
             {referrals.length === 0 ? (
-              <p className="mt-2 text-[13px] text-[#8283ae]">No referrals yet. Share your code to invite a friend.</p>
+              <p className="mt-2 text-[14px] text-[#8283ae]">No referrals yet. Share your code to invite a friend.</p>
             ) : (
               <ul className="mt-2 divide-y divide-kudlz-divider">
                 {referrals.map((item) => (
-                  <li key={item.id} className="flex justify-between gap-3 py-2 text-[13px]">
+                  <li key={item.id} className="flex justify-between gap-3 py-2 text-[14px]">
                     <span>{formatDate(item.created_at)}</span>
                     <span className="text-right text-[#414284]">
                       {STATUS_LABEL[item.status]}
@@ -248,7 +248,7 @@ export default function Referrals({
                 ))}
               </ul>
             )}
-            <p className="mt-4 text-[12px] leading-5 text-[#8283ae]">
+            <p className="mt-4 text-[13px] leading-5 text-[#8283ae]">
               One welcome reward per customer, and codes work in this store only. Rewards are wallet credit: use them
               at checkout, they cannot be withdrawn. A friend&apos;s order that is returned reverses your reward.
             </p>

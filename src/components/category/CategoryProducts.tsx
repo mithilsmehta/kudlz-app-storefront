@@ -27,11 +27,11 @@ export default function CategoryProducts({
         <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#f2f3f8] text-[#6a6b9e]">
           <PawPrint className="h-6 w-6" aria-hidden="true" />
         </div>
-        <p className="text-[15px] font-semibold text-kudlz-primary">Nothing stocked here yet</p>
-        <p className="mx-auto mt-2 max-w-[52ch] text-[13px] leading-relaxed text-[#8283ae]">
+        <p className="text-[16px] font-semibold text-kudlz-primary">Nothing stocked here yet</p>
+        <p className="mx-auto mt-2 max-w-[52ch] text-[14px] leading-relaxed text-[#8283ae]">
           We haven&apos;t brought in products for {label.toLowerCase()} so far. The full {pet === "dogs" ? "dog" : "cat"} range is still worth a look.
         </p>
-        <Link href={`/products?pet=${pet}`} className="kudlz-button-primary mt-5">
+        <Link prefetch={false} href={`/products?pet=${pet}`} className="kudlz-button-primary mt-5">
           Browse all {pet === "dogs" ? "dog" : "cat"} products
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
@@ -42,10 +42,10 @@ export default function CategoryProducts({
   return (
     <div>
       <div className={LISTING_GRID}>
-        {matches.slice(0, 20).map((product) => <ProductCard key={product.id} product={product} pet={pet} />)}
+        {matches.slice(0, 20).map((product) => <ProductCard variant="reference" key={product.id} product={product} pet={pet} />)}
       </div>
       <div className="mt-6 flex justify-center">
-        <Link
+        <Link prefetch={false}
           href={browseHref}
           className="flex items-center gap-2 rounded-full border border-kudlz-primary px-6 py-2.5 text-sm font-semibold text-kudlz-primary transition-colors hover:bg-kudlz-primary hover:text-white"
         >

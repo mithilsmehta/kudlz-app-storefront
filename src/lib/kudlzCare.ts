@@ -4,7 +4,7 @@
  * ============================================================
  *
  * The guides themselves come from lib/articles.ts. This file holds what the
- * rest of the page reads from the Strapi Kudlz & Care entry (hero image,
+ * rest of the page reads from the Strapi KUDLZ Care entry (hero image,
  * dog-vs-cat rows, FAQs — Strapi first, local fallback for both), plus
  * the small helpers the page, the guide cards and the "my pet" panel share.
  *

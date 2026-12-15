@@ -60,7 +60,7 @@ const CAT_NAME = /\bcats?\b/i
  *     products are tagged for both.
  *
  * A tree that matches neither is returned as serving BOTH rather than
- * neither, so an unrecognised department is over-shown rather than hidden.
+ * neither, so an unrecognized department is over-shown rather than hidden.
  * Hiding it would look identical to the products having failed to import.
  */
 const petsForRoot = (root: CategoryNode, productsInRoot: Product[]): PetType[] => {

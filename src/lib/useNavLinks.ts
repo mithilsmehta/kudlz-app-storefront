@@ -32,7 +32,6 @@ import { useMemo } from "react"
 import { categoryMegaMenu } from "@/lib/categoryMenu"
 import { getBreedProfile } from "@/lib/breeds"
 import { slugify } from "@/lib/slugify"
-import type { StrapiPetPage } from "@/lib/strapi"
 import {
   catsMenu,
   dogsMenu,
@@ -41,7 +40,7 @@ import {
   type TaxonomyCategory,
   type TaxonomyItem,
 } from "@/lib/taxonomy"
-import { useMenuCategories } from "@/lib/useSiteContent"
+import { useHeaderNavLinks, useMenuCategories } from "@/lib/useSiteContent"
 
 /**
  * Fallback breed column, used only when Strapi's Dogs Page has no breedGrid
@@ -51,7 +50,7 @@ const DOG_BREEDS_COLUMN: TaxonomyCategory = {
   category: "Shop by Breed",
   slug: "shop-by-breed",
   items: [
-    { name: "Labrador Retriever", slug: "labrador" },
+    { name: "Labrador", slug: "labrador" },
     { name: "Golden Retriever", slug: "golden-retriever" },
     { name: "German Shepherd", slug: "german-shepherd" },
     { name: "Beagle", slug: "beagle" },
@@ -98,9 +97,9 @@ const pickColumn = (
  * Used as the fallback whenever the Strapi Dogs/Cats Page has no
  * megaMenuCategories seeded — see petMegaMenu() below.
  */
-const DOG_MEGA_MENU: TaxonomyCategory[] = [...dogsMenu, DOG_BREEDS_COLUMN]
+const DOG_MEGA_MENU: TaxonomyCategory[] = [...dogsMenu.filter((c) => !/fashion/i.test(c.category)), DOG_BREEDS_COLUMN]
 
-const CAT_MEGA_MENU: TaxonomyCategory[] = [...catsMenu]
+const CAT_MEGA_MENU: TaxonomyCategory[] = catsMenu.filter((c) => !/fashion/i.test(c.category))
 
 /**
  * Cat mega-menu sub-links land on the dedicated /cat page's own filters when
@@ -292,7 +291,7 @@ const NAV_LINKS: NavItem[] = [
    */
   { label: "Shop by Need", href: "/shop-by-need" },
   { label: "Shop by Brand", href: "/shop-by-brand" },
-  { label: "Kudlz & Care", href: "/kudlz-care" },
+  { label: "KUDLZ Care", href: "/kudlz-care" },
   // Last, so TopNav can push it to the far right of the bar.
   { label: "Offers", href: "/offers" },
 ]
@@ -306,54 +305,6 @@ const NAV_LINKS: NavItem[] = [
  *
  * Restoring either one is one line back into the array above.
  */
-
-/**
- * Turns a Strapi Dogs/Cats Page's megaMenuCategories into the TaxonomyCategory
- * shape the mega-menu render code already expects, appending Popular Brands
- * and (dogs only) Shop by Breed columns at the end — matching the placement
- * dogsMenu/catsMenu already use in @/lib/taxonomy.
- *
- * Returns undefined when the CMS page has no categories, which is the
- * caller's cue to fall back to the hardcoded taxonomy menu instead.
- */
-function petMegaMenu(
-  petPage: StrapiPetPage | null,
-  pet: "dogs" | "cats",
-): TaxonomyCategory[] | undefined {
-  if (!petPage || petPage.megaMenuCategories.length === 0) return undefined
-
-  const categories: TaxonomyCategory[] = petPage.megaMenuCategories.map(
-    (c) => ({
-      category: c.label,
-      slug: slugify(c.label),
-      items: c.items.map((i) => ({ name: i.label, slug: slugify(i.label) })),
-    }),
-  )
-
-  if (petPage.popularBrands.length > 0) {
-    categories.push({
-      category: "Popular Brands",
-      slug: "popular-brands",
-      items: petPage.popularBrands.map((b) => ({
-        name: b.label,
-        slug: slugify(b.label),
-      })),
-    })
-  }
-
-  if (pet === "dogs" && petPage.breedGrid.length > 0) {
-    categories.push({
-      category: "Shop by Breed",
-      slug: "shop-by-breed",
-      items: petPage.breedGrid.map((b) => ({
-        name: b.name,
-        slug: slugify(b.name),
-      })),
-    })
-  }
-
-  return categories
-}
 
 /**
  * Columns that filter on brand and breed rather than on categories, so the
@@ -371,10 +322,13 @@ const NON_CATEGORY_COLUMNS = new Set(["shop-by-breed", "popular-brands"])
  */
 export function useNavLinks(): NavItem[] {
   const menuCategories = useMenuCategories()
+  const cmsLinks = useHeaderNavLinks()
 
   return useMemo<NavItem[]>(
     () =>
-      NAV_LINKS.map((item) => {
+      NAV_LINKS.map((base) => {
+        // The name each item shows comes from Strapi (Header > Nav links, matched by URL); the built-in name otherwise.
+        const item = { ...base, label: cmsLinks.find((l) => l.url === base.href)?.label || base.label }
         if (item.pet !== "dogs" && item.pet !== "cats") return item
 
         const extraColumns = (item.pet === "dogs" ? DOG_MEGA_MENU : CAT_MEGA_MENU).filter((c) =>
@@ -385,6 +339,6 @@ export function useNavLinks(): NavItem[] {
           menu: categoryMegaMenu(menuCategories, item.pet, extraColumns) ?? extraColumns,
         }
       }),
-    [menuCategories],
+    [menuCategories, cmsLinks],
   )
 }

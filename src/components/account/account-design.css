@@ -8,7 +8,7 @@
   color: #00025a;
 }
 .account-design .account-frame { padding-block: 26px 64px; min-height: 65vh; }
-.account-design .account-breadcrumb { display: flex; align-items: center; gap: 9px; margin-bottom: 28px; font-size: 12px; color: #4b4d70; }
+.account-design .account-breadcrumb { display: flex; align-items: center; gap: 9px; margin-bottom: 28px; font-size: 13px; color: #4b4d70; }
 .account-design .account-breadcrumb svg { width: 12px; height: 12px; }
 .account-design .account-breadcrumb a:hover { color: #e56a00; }
 .account-design .account-columns { display: grid; grid-template-columns: 290px minmax(0, 1fr); align-items: start; gap: clamp(24px, 3vw, 48px); }
@@ -17,11 +17,11 @@
 .account-design .account-avatar { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #fff3e6; color: #e56a00; font-size: 18px; font-weight: 800; }
 .account-design .account-identity > div { min-width: 0; }
 .account-design .account-identity strong { display: block; font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
-.account-design .account-identity div > span { display: block; overflow-wrap: anywhere; color: #4b4d70; font-size: 12px; margin-top: 3px; }
-.account-design .account-identity a { display: inline-flex; align-items: center; gap: 5px; color: #b45400; margin-top: 9px; font-size: 11px; font-weight: 600; }
+.account-design .account-identity div > span { display: block; overflow-wrap: anywhere; color: #4b4d70; font-size: 13px; margin-top: 3px; }
+.account-design .account-identity a { display: inline-flex; align-items: center; gap: 5px; color: #b45400; margin-top: 9px; font-size: 12px; font-weight: 600; }
 .account-design .account-identity a svg { width: 12px; height: 12px; }
 .account-design .account-nav { display: grid; gap: 3px; padding: 9px; border-radius: 32px; background: #fff; box-shadow: var(--sh-1); }
-.account-design .account-nav > a { display: flex; align-items: center; gap: 11px; min-height: 51px; padding: 8px 11px; border-radius: 22px; color: #4b4d70; font-size: 13px; font-weight: 600; transition: background .2s, color .2s; }
+.account-design .account-nav > a { display: flex; align-items: center; gap: 11px; min-height: 51px; padding: 8px 11px; border-radius: 22px; color: #4b4d70; font-size: 14px; font-weight: 600; transition: background .2s, color .2s; }
 .account-design .account-nav > a:hover { color: #00025a; background: #fff3e6; }
 .account-design .account-nav-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 11px; background: #fff3e6; color: #e56a00; flex: none; }
 .account-design .account-nav-icon svg { width: 17px; height: 17px; }
@@ -31,21 +31,21 @@
 .account-design .account-care { position: relative; overflow: hidden; padding: 22px; border-radius: 32px; background: #fff3e6; border: 1px solid #ffd8b0; }
 .account-design .account-care img { width: 54px; height: 54px; object-fit: contain; margin-bottom: 12px; }
 .account-design .account-care strong { display: block; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
-.account-design .account-care p { font-size: 12px; color: #4b4d70; line-height: 1.65; margin-top: 5px; }
-.account-design .account-care a { display: inline-flex; align-items: center; gap: 6px; color: #a34d00; font-size: 12px; font-weight: 700; margin-top: 14px; }
+.account-design .account-care p { font-size: 13px; color: #4b4d70; line-height: 1.65; margin-top: 5px; }
+.account-design .account-care a { display: inline-flex; align-items: center; gap: 6px; color: #a34d00; font-size: 13px; font-weight: 700; margin-top: 14px; }
 .account-design .account-care a svg { width: 14px; height: 14px; }
-.account-design .account-signout { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; color: #b45400; font-size: 13px; font-weight: 600; }
+.account-design .account-signout { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; color: #b45400; font-size: 14px; font-weight: 600; }
 .account-design .account-signout svg { width: 16px; height: 16px; }
 .account-design .account-content { min-width: 0; padding-bottom: 24px; }
-.account-design .account-loading { min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; border: 1px solid #00025a17; border-radius: 32px; background: #fffdf8; color: #4b4d70; font-size: 14px; }
+.account-design .account-loading { min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; border: 1px solid #00025a17; border-radius: 32px; background: #fffdf8; color: #4b4d70; font-size: 15px; }
 .account-design .account-page-head { margin: 0 0 30px; }
 .account-design .account-page-head > .tag,
-.account-design .account-pet-title > .tag { color: #b45400; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.account-design .account-pet-title > .tag { color: #b45400; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .account-design .account-page-head h1,
 .account-design .account-content > h1,
 .account-design .account-content > div > header h1 { font-size: clamp(36px, 4.5vw, 64px); line-height: 1.05; font-weight: 800; letter-spacing: -.045em; margin-top: 14px; }
 .account-design .account-page-head h1 > span { color: #ff7b00; }
-.account-design .account-page-head > p { color: #4b4d70; max-width: 55ch; margin-top: 13px; font-size: 15px; line-height: 1.6; }
+.account-design .account-page-head > p { color: #4b4d70; max-width: 55ch; margin-top: 13px; font-size: 16px; line-height: 1.6; }
 .account-design .account-content h2 { letter-spacing: -.025em; }
 .account-design .account-content :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { border-color: #00025a20; border-radius: 16px; background-color: #fff; }
 .account-design .account-content :is(input, select, textarea):focus-visible { outline: 2px solid #ff7b00; outline-offset: 3px; }
@@ -61,7 +61,7 @@
 .account-design .account-content [data-account-balance] { border: 1px solid #ffd8b0; border-radius: 32px; background: #fff3e6; padding: 28px; }
 .account-design .account-content [data-account-balance] [data-balance-value] { font-size: clamp(38px, 4vw, 56px); font-weight: 800; letter-spacing: -.04em; }
 .account-design .account-content [data-balance-value] { display: block; line-height: 1.15; margin-block: 6px; }
-.account-design .account-balance-label { display: block; color: #a34d00; text-transform: uppercase; font-size: 11px; letter-spacing: .1em; }
+.account-design .account-balance-label { display: block; color: #a34d00; text-transform: uppercase; font-size: 12px; letter-spacing: .1em; }
 .account-design .account-balance-row { padding: 0; flex-wrap: wrap; }
 .account-design .account-content [data-account-balance] > p { padding-inline: 0; }
 .account-design .account-content [data-account-balance] svg { color: #e56a00; }
@@ -76,44 +76,44 @@
 .account-design .account-pet-title { flex: 1; min-width: 0; }
 .account-design .account-pet-title h3 { font-size: 32px; font-weight: 800; letter-spacing: -.04em; line-height: 1.15; overflow-wrap: anywhere; margin-top: 9px; }
 .account-design .account-pet-title h3 > span { color: #ff7b00; }
-.account-design .account-pet-title p { font-size: 12px; color: #4b4d70; margin-top: 6px; }
+.account-design .account-pet-title p { font-size: 13px; color: #4b4d70; margin-top: 6px; }
 .account-design .account-pet-remove { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: white; color: #9d432f; align-self: start; flex: none; }
 .account-design .account-pet-remove svg { width: 15px; height: 15px; }
 .account-design .account-pet-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 22px; }
 .account-design .account-pet-facts > div { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 17px 9px; background: #fffdf8; border-radius: 20px; }
-.account-design .account-pet-facts dd { font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
-.account-design .account-pet-facts dt { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: #b45400; }
+.account-design .account-pet-facts dd { font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.account-design .account-pet-facts dt { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: #b45400; }
 .account-design .account-pet-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
-.account-design .account-pet-tags li { display: inline-flex; align-items: center; gap: 5px; background: #fff; padding: 5px 11px; border-radius: 999px; font-size: 11px; }
+.account-design .account-pet-tags li { display: inline-flex; align-items: center; gap: 5px; background: #fff; padding: 5px 11px; border-radius: 999px; font-size: 12px; }
 .account-design .account-pet-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
-.account-design .account-pet-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 10px 16px; font-size: 12px; font-weight: 700; border-radius: 999px; background: #fff; }
-.account-design .account-pet-actions button:last-child { background: #00025a; color: white; }
+.account-design .account-pet-actions button, .account-design .account-pet-actions a { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 10px 16px; font-size: 13px; font-weight: 700; border-radius: 999px; background: #fff; }
+.account-design .account-pet-actions > :last-child { background: #00025a; color: white; }
 .account-design .account-pet-actions svg { width: 13px; height: 13px; }
 @media (min-width: 1800px) { .account-design .account-columns { grid-template-columns: 320px minmax(0, 1fr); } }
 @media (max-width: 1100px) { .account-design .account-columns { grid-template-columns: 245px minmax(0, 1fr); gap: 22px; } .account-design .account-identity { padding: 18px 14px; gap: 10px; } .account-design .account-avatar { width: 44px; height: 44px; } }
 @media (max-width: 767px) {
   .account-design .account-frame { padding-block: 18px 36px; }
-  .account-design .account-breadcrumb { margin-bottom: 18px; font-size: 11px; }
+  .account-design .account-breadcrumb { margin-bottom: 18px; font-size: 12px; }
   .account-design .account-columns { display: flex; flex-direction: column; gap: 25px; }
   .account-design .account-rail { position: static; width: 100%; gap: 12px; }
   .account-design .account-identity { padding: 16px 18px; border-radius: 24px; }
-  .account-design .account-identity strong { font-size: 15px; }
+  .account-design .account-identity strong { font-size: 16px; }
   .account-design .account-nav { display: flex; overflow-x: auto; padding: 7px; gap: 6px; border-radius: 24px; scrollbar-width: thin; scrollbar-color: #ffd8b0 transparent; }
-  .account-design .account-nav > a { flex: none; min-height: 44px; padding: 6px 13px 6px 7px; border-radius: 999px; font-size: 12px; gap: 7px; white-space: nowrap; }
+  .account-design .account-nav > a { flex: none; min-height: 44px; padding: 6px 13px 6px 7px; border-radius: 999px; font-size: 13px; gap: 7px; white-space: nowrap; }
   .account-design .account-nav-icon { width: 30px; height: 30px; border-radius: 50%; }
   .account-design .account-nav-arrow, .account-design .account-care, .account-design .account-signout { display: none; }
   .account-design .account-content { width: 100%; }
   .account-design .account-page-head { margin-bottom: 24px; }
   .account-design .account-page-head h1 { font-size: clamp(34px, 9vw, 46px); }
-  .account-design .account-page-head > p { font-size: 14px; }
+  .account-design .account-page-head > p { font-size: 15px; }
   .account-design .account-content [data-account-balance] { padding: 22px; border-radius: 28px; }
 }
 @media (prefers-reduced-motion: reduce) { .account-design .account-nav > a { transition: none; } }
 
 /* Pet passport: each pet card wears the onboarding passport's cover (COVERS sets background, ink and the --pp-* tokens). */
 .account-design .account-passport { border-color: var(--pp-border); box-shadow: 0 30px 60px -42px rgba(74, 37, 17, .5); overflow: hidden; }
-.account-design .account-pp-top { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1.5px dashed var(--pp-border); font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
-.account-design .account-pp-top img { height: 22px; width: auto; }
+.account-design .account-pp-top { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1.5px dashed var(--pp-border); font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+.account-design .account-pp-top img { height: 31px; width: auto; }
 .account-design .account-pp-top span:nth-child(2) { opacity: .65; }
 .account-design .account-pp-no { margin-left: auto; font-variant-numeric: tabular-nums; }
 .account-design .account-passport .account-pet-photo { border-color: var(--pp-ring); box-shadow: 0 0 0 1px var(--pp-border); }
@@ -121,7 +121,7 @@
 .account-design .account-passport .account-pet-title h3 > span { color: var(--pp-allergy); }
 .account-design .account-passport .account-pet-facts > div { background: rgba(255, 255, 255, .72); }
 .account-design .account-passport .account-pet-tags li { background: var(--pp-tag); }
-.account-design .account-passport .account-pet-actions button { color: inherit; background: rgba(255, 255, 255, .8); }
-.account-design .account-passport .account-pet-actions button:last-child { background: var(--pp-btn); color: var(--pp-btn-ink); }
-.account-design .account-pp-mrz { margin-top: 18px; padding-top: 12px; border-top: 1.5px dashed var(--pp-border); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; letter-spacing: .18em; white-space: nowrap; overflow: hidden; opacity: .45; }
+.account-design .account-passport .account-pet-actions button, .account-design .account-passport .account-pet-actions a { color: inherit; background: rgba(255, 255, 255, .8); }
+.account-design .account-passport .account-pet-actions > :last-child { background: var(--pp-btn); color: var(--pp-btn-ink); }
+.account-design .account-pp-mrz { margin-top: 18px; padding-top: 12px; border-top: 1.5px dashed var(--pp-border); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; letter-spacing: .18em; white-space: nowrap; overflow: hidden; opacity: .45; }
 @media (max-width: 480px) { .account-design .account-pp-top span:nth-child(2) { display: none; } .account-design .account-pet-title h3 { font-size: 26px; } }

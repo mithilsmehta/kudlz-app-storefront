@@ -1,6 +1,7 @@
 import type { ComponentType, SVGProps } from "react"
 
 import BreedAvatar from "@/components/breed/BreedAvatar"
+import { getPageCopy } from "@/lib/strapi"
 import Breadcrumbs from "@/components/products/Breadcrumbs"
 import { Activity, ArrowRight, Check, Ruler, Scale, Scissors } from "@/components/icons"
 import type { BreedProfile } from "@/lib/breeds"
@@ -19,7 +20,8 @@ const TRAIT_SLOTS: { label: string; icon: Icon }[] = [
   { label: "Energy", icon: Activity },
 ]
 
-export default function BreedHero({ breed }: { breed: BreedProfile }) {
+export default async function BreedHero({ breed }: { breed: BreedProfile }) {
+  const t = await getPageCopy("shop-by-need")
   const labelled = breed.traits.length === TRAIT_SLOTS.length
 
   return (
@@ -30,15 +32,15 @@ export default function BreedHero({ breed }: { breed: BreedProfile }) {
           <Breadcrumbs
             items={[
               { label: "Home", href: "/" },
-              { label: "Shop by Need", href: "/shop-by-need" },
+              { label: t("shop-by-need.crumb", "Shop by Need"), href: "/shop-by-need" },
               { label: breed.name },
             ]}
           />
 
           <div className="grid items-center gap-8 pb-10 pt-4 md:grid-cols-[1.25fr_0.75fr] md:gap-10 md:pb-14 md:pt-6">
             <div className="order-2 motion-safe:animate-fade-up md:order-1">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--kudlz-coral)]">
-                {breed.species === "dog" ? "Dog breed" : "Cat breed"} · {breed.name}
+              <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-[var(--kudlz-coral)]">
+                {breed.species === "dog" ? t("shop-by-need.dog-breed", "Dog breed") : t("shop-by-need.cat-breed", "Cat breed")} · {breed.name}
               </p>
 
               <h1
@@ -48,15 +50,15 @@ export default function BreedHero({ breed }: { breed: BreedProfile }) {
                 {breed.heroTitle}
               </h1>
 
-              <p className="mt-4 max-w-[62ch] text-[15px] leading-7 text-[var(--kudlz-muted)] md:text-[16px]">
+              <p className="mt-4 max-w-[62ch] text-[16px] leading-7 text-[var(--kudlz-muted)] md:text-[16px]">
                 {breed.heroBody}
               </p>
 
               <a
                 href="#breed-products"
-                className="group mt-7 inline-flex h-11 items-center gap-2 rounded-full bg-[var(--kudlz-coral)] px-5 text-[13px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(255,123,0,0.7)] transition-transform motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--breed-green)] focus-visible:ring-offset-2"
+                className="group mt-7 inline-flex h-11 items-center gap-2 rounded-full bg-[var(--kudlz-coral)] px-5 text-[14px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(255,123,0,0.7)] transition-transform motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--breed-green)] focus-visible:ring-offset-2"
               >
-                Shop {breed.name} picks
+                {t("shop-by-need.shop-picks", "Shop {name} picks").replace("{name}", breed.name)}
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
               </a>
             </div>
@@ -71,9 +73,9 @@ export default function BreedHero({ breed }: { breed: BreedProfile }) {
                 />
               </div>
               <div className="absolute bottom-[4%] left-0 max-w-[70%] rounded-[16px] bg-white px-4 py-2.5 shadow-[0_10px_28px_-12px_rgba(0,2,90,0.3)]">
-                <p className="text-[14px] font-bold leading-tight text-[var(--breed-ink)]">{breed.name}</p>
+                <p className="text-[15px] font-bold leading-tight text-[var(--breed-ink)]">{breed.name}</p>
                 {breed.tagline && (
-                  <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--kudlz-muted)]">{breed.tagline}</p>
+                  <p className="mt-0.5 text-[12.5px] leading-snug text-[var(--kudlz-muted)]">{breed.tagline}</p>
                 )}
               </div>
             </div>
@@ -83,7 +85,7 @@ export default function BreedHero({ breed }: { breed: BreedProfile }) {
 
       {breed.traits.length > 0 && (
         <div className="kudlz-container">
-          <h2 className="sr-only">{breed.name} at a glance</h2>
+          <h2 className="sr-only">{t("shop-by-need.at-a-glance", "{name} at a glance").replace("{name}", breed.name)}</h2>
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
             {breed.traits.map((trait, i) => {
               const slot = labelled ? TRAIT_SLOTS[i] : undefined
@@ -95,11 +97,11 @@ export default function BreedHero({ breed }: { breed: BreedProfile }) {
                 >
                   <TraitIcon className="h-5 w-5 text-[var(--kudlz-coral)]" aria-hidden="true" />
                   {slot && (
-                    <span className="mt-4 block text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--kudlz-muted)]">
-                      {slot.label}
+                    <span className="mt-4 block text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--kudlz-muted)]">
+                      {t(`shop-by-need.trait.${slot.label.toLowerCase()}`, slot.label)}
                     </span>
                   )}
-                  <span className="mt-1 block text-[14px] font-bold leading-snug text-[var(--breed-ink)] md:text-[15px]">
+                  <span className="mt-1 block text-[15px] font-bold leading-snug text-[var(--breed-ink)] md:text-[16px]">
                     {trait}
                   </span>
                 </li>

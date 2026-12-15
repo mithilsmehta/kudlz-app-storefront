@@ -1,7 +1,7 @@
 /**
  * Pet Care Journal (/blog) — the page's own copy.
  *
- * The guides it lists are the Kudlz & Care articles (lib/articles.ts); this
+ * The guides it lists are the KUDLZ Care articles (lib/articles.ts); this
  * file is only the words around them. Each field is overridden one by one by
  * the Strapi "Pet Care Journal" entry when it is filled in; an empty field
  * keeps the text below.
@@ -52,7 +52,7 @@ export const BLOG_COPY: BlogCopy = {
 export const BLOG_CTA_LINKS: BlogLink[] = [
   { label: "Shop for dogs", url: "/dog" },
   { label: "Shop for cats", url: "/cat" },
-  { label: "Kudlz & Care", url: "/kudlz-care" },
+  { label: "KUDLZ Care", url: "/kudlz-care" },
 ]
 
 export const BLOG_SEO = {

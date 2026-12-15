@@ -7,7 +7,7 @@
  * Checkout — port of apps/mobile-ios/app/checkout.tsx.
  *
  * Two-step flow (address, then shipping + payment + coupon), then a success
- * screen. Two behaviours are worth calling out, both carried over from the app:
+ * screen. Two behaviors are worth calling out, both carried over from the app:
  *
  *   - Totals are always read off the cart, never computed locally. The backend
  *     recalculates on every coupon change, so what's displayed is what's charged.
@@ -49,8 +49,9 @@
  */
 
 import Link from "next/link"
+import { realEmail } from "@/lib/placeholderEmail"
 import { useRouter } from "next/navigation"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   AlertCircle,
   MapPin,
@@ -136,7 +137,6 @@ import AddressForm, {
 import { fieldClass } from "@/components/FormField"
 import CouponSheet from "@/components/CouponSheet"
 import ProductImage from "@/components/ProductImage"
-import ScreenHeader from "@/components/ScreenHeader"
 import Spinner from "@/components/Spinner"
 import ErrorBanner from "@/components/ErrorBanner"
 
@@ -165,6 +165,16 @@ export default function CheckoutPage() {
   const [editingAddressId, setEditingAddressId] = useState<string | null>(null)
   const [loadingAddresses, setLoadingAddresses] = useState(true)
   const [form, setForm] = useState<AddressFormValues>(emptyAddressForm)
+  /*
+   * The billing address, which the tax invoice is "Billed to". The delivery
+   * address unless the shopper unticks "same as delivery" and picks another of
+   * their saved addresses (or adds one). Sent with the delivery address, so the
+   * order always carries both.
+   */
+  const [billingSame, setBillingSame] = useState(true)
+  const [billingAddressId, setBillingAddressId] = useState<string | null>(null)
+  /** Which address the open form is for: the delivery list or the billing list. */
+  const [formFor, setFormFor] = useState<"delivery" | "billing">("delivery")
 
   // Shipping & payment
   const [shippingOptions, setShippingOptions] = useState<ShippingOption[]>([])
@@ -297,6 +307,8 @@ export default function CheckoutPage() {
   )
   const discountTotal = cart?.discount_total ?? 0
   const cartTotal = cart?.total ?? 0
+  /** The platform fee, already inside `cartTotal`; its own row (see separatePlatformFee). */
+  const platformFee = cart?.platform_fee ?? 0
 
   /*
    * Points and wallet money applied to this cart, in rupees, TOLD APART BY
@@ -397,12 +409,13 @@ export default function CheckoutPage() {
   const [autopayMethod, setAutopayMethod] = useState<"upi" | "card">("upi")
   const [autopayConsent, setAutopayConsent] = useState(false)
   /*
-   * Unchecked by default — WhatsApp's Business Policy requires explicit
-   * opt-in before a Marketing-category template (CART_ABANDONED) can be sent
-   * to a number. See lib/api.ts's updateCartWhatsappOptIn for why this lives
-   * on the cart rather than the customer.
+   * Ticked by default (product decision); the shopper can untick it. The cart
+   * only carries the opt-in once it is written, so the default is saved as soon
+   * as the cart exists (see the effect below) and any change is saved again.
+   * See lib/api.ts's updateCartWhatsappOptIn for why this lives on the cart.
    */
-  const [whatsappOptIn, setWhatsappOptIn] = useState(false)
+  const [whatsappOptIn, setWhatsappOptIn] = useState(true)
+  const whatsappDefaultSavedFor = useRef<string | null>(null)
   const [mandatePreview, setMandatePreview] = useState<{ max_amount: number | null; within_limit: boolean } | null>(null)
 
   /*
@@ -442,7 +455,7 @@ export default function CheckoutPage() {
   const subscriptionBlocker =
     subscriptionHardBlocker ??
     (hasSubscription && !autopayConsent
-      ? "Please confirm the auto-pay authorisation to place a Subscribe & Save order."
+      ? "Please confirm the auto-pay authorization to place a Subscribe & Save order."
       : null)
 
   /*
@@ -539,6 +552,10 @@ export default function CheckoutPage() {
   /** The address and method already chosen, for step 2's summary cards. */
   const selectedAddress =
     addresses.find((a) => a.id === selectedAddressId) ?? null
+  /** Null only when "same as delivery" is unticked and no billing address is picked yet. */
+  const billingAddress = billingSame
+    ? selectedAddress
+    : addresses.find((a) => a.id === billingAddressId) ?? null
   const selectedShipping =
     shippingOptions.find((o) => o.id === selectedShippingId) ?? null
 
@@ -691,7 +708,17 @@ export default function CheckoutPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cart?.id])
 
+  useEffect(() => {
+    if (!cart?.id || whatsappDefaultSavedFor.current === cart.id) return
+    whatsappDefaultSavedFor.current = cart.id
+    // Records the ticked default; a failed write only costs a reminder later.
+    updateCartWhatsappOptIn(cart.id, true).catch(() => {})
+    // Only the cart id matters: later changes are written by the checkbox handler.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cart?.id])
+
   const handleWhatsappOptInChange = (checked: boolean) => {
+    whatsappDefaultSavedFor.current = cart?.id ?? whatsappDefaultSavedFor.current
     setWhatsappOptIn(checked)
     if (cart?.id) {
       // Fire-and-forget: a failed write here only costs a reminder message
@@ -701,28 +728,38 @@ export default function CheckoutPage() {
     }
   }
 
-  const applyAddressToCart = async (address: Address) => {
+  const toCartAddress = (address: Address) => ({
+    first_name: address.first_name,
+    last_name: address.last_name,
+    address_1: address.address_1,
+    city: address.city,
+    /*
+     * The state, and the whole reason the cart gets taxed correctly. Medusa
+     * recalculates tax lines on every address change, and the GST provider
+     * reads `province` (of the delivery address) to decide CGST + SGST versus
+     * IGST. An address saved before the State field existed has none, so this
+     * can be undefined — the provider handles that by charging IGST and logging why.
+     */
+    province: address.province,
+    country_code: "in",
+    postal_code: address.postal_code,
+    phone: address.phone,
+  })
+
+  /**
+   * `list` is the address book to find the billing address in — passed after a
+   * save, when the state has not caught up with the address just added yet.
+   */
+  const applyAddressToCart = async (address: Address, list: Address[] = addresses) => {
     if (!cart?.id) return
+    const billing = billingSame
+      ? address
+      : list.find((a) => a.id === billingAddressId) ?? address
     await updateCartAddress(
       cart.id,
-      {
-        first_name: address.first_name,
-        last_name: address.last_name,
-        address_1: address.address_1,
-        city: address.city,
-        /*
-         * The state, and the whole reason the cart gets taxed correctly. Medusa
-         * recalculates tax lines on every address change, and the GST provider
-         * reads `province` to decide CGST + SGST versus IGST. An address saved
-         * before the State field existed has none, so this can be undefined —
-         * the provider handles that by charging IGST and logging why.
-         */
-        province: address.province,
-        country_code: "in",
-        postal_code: address.postal_code,
-        phone: address.phone,
-      },
+      toCartAddress(address),
       user?.email,
+      toCartAddress(billing),
     )
     // The header's "Deliver to" follows the address the order ships to (QA BUG-10).
     if (address.postal_code) {
@@ -738,6 +775,10 @@ export default function CheckoutPage() {
     const address = addresses.find((a) => a.id === selectedAddressId)
     if (!address) {
       setError("Please choose a delivery address.")
+      return
+    }
+    if (!billingSame && !billingAddress) {
+      setError("Please choose a billing address.")
       return
     }
     setIsLoading(true)
@@ -784,10 +825,18 @@ export default function CheckoutPage() {
             ...payload,
           }
         : updated[updated.length - 1]
-      setSelectedAddressId(saved.id)
       setShowAddressForm(false)
       setEditingAddressId(null)
-      await applyAddressToCart(saved)
+      /*
+       * A billing address is only picked: the shopper is still choosing where
+       * to deliver, so checkout stays on this step.
+       */
+      if (formFor === "billing") {
+        setBillingAddressId(saved.id)
+        return
+      }
+      setSelectedAddressId(saved.id)
+      await applyAddressToCart(saved, updated)
     } catch (e: any) {
       setError(e?.message || "Failed to save address.")
     } finally {
@@ -1274,7 +1323,7 @@ export default function CheckoutPage() {
           : await initiatePaymentSession(cart.id, providerId)
 
         /*
-         * Razorpay needs the customer to authorise the payment in its own Checkout
+         * Razorpay needs the customer to authorize the payment in its own Checkout
          * before the cart can be completed. The backend created a Razorpay order and
          * returned its id plus the public key on the session, so nothing about the
          * payment is configured or computed here.
@@ -1290,18 +1339,41 @@ export default function CheckoutPage() {
             )
           }
 
+          /*
+           * Razorpay must ask for exactly the total the customer is looking at.
+           *
+           * The session's amount is the cart total at the moment the backend
+           * created it, AFTER the shipping method and credit lines above were
+           * re-applied. If any of that moved the total, the Razorpay page
+           * would show a different figure from this page's summary. Stop
+           * before opening it, refresh the summary, and let the customer
+           * press Place Order again on the amount they can now see.
+           */
+          const shownPaise = Math.round(cartTotal * 100)
+          const askedPaise = Math.round(Number(data.amount_in_paise ?? NaN))
+          if (!Number.isFinite(askedPaise) || askedPaise !== shownPaise) {
+            const fresh = await refreshCart()
+            setError(
+              `Your order total has been updated to ${formatCurrency(
+                fresh?.total ?? askedPaise / 100,
+                cart?.currency_code,
+              )}. Please check the summary and press Place Order again.`,
+            )
+            return
+          }
+
           const handshake: RazorpayHandshake = await openRazorpayCheckout({
             keyId,
             orderId,
             amountInPaise: Number(data.amount_in_paise ?? 0),
             currency: String(data.currency ?? "INR"),
-            storeName: "KUDLZ Pet Store",
-            description: `Order for ${user?.email ?? "your cart"}`,
+            storeName: "KUDLZ Pets",
+            description: `Order for ${realEmail(user?.email) || "your cart"}`,
             customer: {
               name: [user?.first_name, user?.last_name]
                 .filter(Boolean)
                 .join(" "),
-              email: user?.email,
+              email: realEmail(user?.email) || undefined,
               contact: addresses.find((a) => a.id === selectedAddressId)?.phone,
             },
             ...(hasSubscription && data.razorpay_customer_id
@@ -1316,7 +1388,7 @@ export default function CheckoutPage() {
 
           /*
            * Hand the signed result back so the backend can verify it. The provider
-           * recognises a completed handshake and keeps the order that was actually
+           * recognizes a completed handshake and keeps the order that was actually
            * paid rather than creating a new one.
            */
           await initiatePaymentSession(cart.id, providerId, {
@@ -1377,7 +1449,7 @@ export default function CheckoutPage() {
    * STILL AN INLINE STATE OF /checkout rather than its own route, which is why
    * it lives in this file. The trade-off: a refresh here loses the screen and
    * returns an empty checkout, because `placedOrder` is component state. That
-   * is the existing behaviour and is unchanged; the customer's order is safe
+   * is the existing behavior and is unchanged; the customer's order is safe
    * either way and My Orders has it.
    *
    * THE ORDER SUMMARY CARD IS KEPT, though the design does not show one. It
@@ -1412,12 +1484,12 @@ export default function CheckoutPage() {
             Order confirmed!
           </h1>
 
-          <p className="mt-2 text-[14px] text-[#454787] md:text-[15px]">
+          <p className="mt-2 text-[15px] text-[#454787] md:text-[16px]">
             {customerName ? `Thank you, ${customerName}, ` : "Thank you, "}
             your order is on its way.
           </p>
 
-          <p className="mt-1 text-[13px] text-[#8283ae]">
+          <p className="mt-1 text-[14px] text-[#8283ae]">
             {formatOrderReference(placedOrder)} · Placed {placedOn}
           </p>
         </div>
@@ -1434,8 +1506,8 @@ export default function CheckoutPage() {
           <div className="mx-auto mt-7 flex max-w-[640px] items-start gap-3 rounded-[16px] border border-[#dcdce8] bg-[#f2f3f8] p-5">
             <RefreshCw className="mt-0.5 h-5 w-5 shrink-0 text-kudlz-coral" aria-hidden="true" />
             <div className="min-w-0">
-              <p className="text-[15px] font-bold text-kudlz-primary">Your subscription is active.</p>
-              <p className="mt-1 text-[13.5px] leading-[1.6] text-[#454787]">
+              <p className="text-[16px] font-bold text-kudlz-primary">Your subscription is active.</p>
+              <p className="mt-1 text-[14.5px] leading-[1.6] text-[#454787]">
                 Your next order will be processed on{" "}
                 <strong>
                   {formatIstNumericDate(
@@ -1446,7 +1518,7 @@ export default function CheckoutPage() {
               </p>
               <Link
                 href="/profile/subscriptions"
-                className="mt-2 inline-flex text-[13px] font-bold text-[#7778a7] underline underline-offset-2"
+                className="mt-2 inline-flex text-[14px] font-bold text-[#7778a7] underline underline-offset-2"
               >
                 Manage your subscription from My Account
               </Link>
@@ -1463,7 +1535,7 @@ export default function CheckoutPage() {
 
           <div className="rounded-[16px] border border-[var(--kudlz-border)] bg-white p-5">
             <div className="flex items-start justify-between gap-3">
-              <p className="text-[15px] font-bold text-kudlz-primary">
+              <p className="text-[16px] font-bold text-kudlz-primary">
                 {deliveryEta ? "Estimated delivery" : "Your order"}
               </p>
 
@@ -1472,7 +1544,7 @@ export default function CheckoutPage() {
                 ETA for this pincode. No lookup, no date — never a placeholder.
               */}
               {deliveryEta && (
-                <span className="shrink-0 rounded-full bg-[#f2f3f8] px-3 py-1 text-[12px] font-semibold text-kudlz-coral-ink">
+                <span className="shrink-0 rounded-full bg-[#f2f3f8] px-3 py-1 text-[13px] font-semibold text-kudlz-coral-ink">
                   {deliveryEta.toLocaleDateString("en-IN", {
                     weekday: "short",
                     day: "numeric",
@@ -1495,7 +1567,7 @@ export default function CheckoutPage() {
               nothing. Real tracking lives on the order page, where by the time
               anyone looks there is usually something to show.
             */}
-            <p className="mt-3 text-[13px] text-[#7879a8]">
+            <p className="mt-3 text-[14px] text-[#7879a8]">
               We&apos;ll email you tracking details once your order ships. You
               can also follow it from your order page at any time.
             </p>
@@ -1513,7 +1585,7 @@ export default function CheckoutPage() {
                   </span>
 
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-semibold text-kudlz-primary">
+                    <span className="block truncate text-[14px] font-semibold text-kudlz-primary">
                       {item.title}
                     </span>
 
@@ -1523,7 +1595,7 @@ export default function CheckoutPage() {
                       money — discounts, GST, wallet and points — is the Order
                       Summary card below, which is the one that has to add up.
                     */}
-                    <span className="mt-0.5 block text-[12px] text-[#8283ae]">
+                    <span className="mt-0.5 block text-[13px] text-[#8283ae]">
                       Qty {item.quantity} ·{" "}
                       {formatCurrency(
                         item.subtotal ?? item.unit_price * item.quantity,
@@ -1536,7 +1608,7 @@ export default function CheckoutPage() {
             </ul>
 
             {!placedOrder.items?.length && (
-              <p className="mt-4 flex items-center gap-2 text-[13px] text-[#8283ae]">
+              <p className="mt-4 flex items-center gap-2 text-[14px] text-[#8283ae]">
                 <Package className="h-4 w-4" aria-hidden="true" />
                 Your items are listed in My Orders.
               </p>
@@ -1548,11 +1620,11 @@ export default function CheckoutPage() {
           <div className="flex flex-col gap-4">
             {placedOrder.shipping_address && (
               <div className="rounded-[16px] border border-[var(--kudlz-border)] bg-white p-5">
-                <p className="text-[15px] font-bold text-kudlz-primary">
+                <p className="text-[16px] font-bold text-kudlz-primary">
                   Shipping to
                 </p>
 
-                <address className="mt-3 space-y-0.5 text-[13px] not-italic leading-[20px] text-[#454787]">
+                <address className="mt-3 space-y-0.5 text-[14px] not-italic leading-[20px] text-[#454787]">
                   <p className="font-semibold text-kudlz-primary">
                     {[
                       placedOrder.shipping_address.first_name,
@@ -1604,11 +1676,11 @@ export default function CheckoutPage() {
                   />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-bold text-kudlz-primary">
+                  <span className="block text-[16px] font-bold text-kudlz-primary">
                     You earned {earnedOnOrder.earned} KUDLZ Point
                     {earnedOnOrder.earned === 1 ? "" : "s"}
                   </span>
-                  <span className="mt-0.5 block text-[13px] text-[#414284]">
+                  <span className="mt-0.5 block text-[14px] text-[#414284]">
                     {/*
                     The running balance when the ledger has it, and the rupee
                     value when it does not — rather than a placeholder. Both are
@@ -1626,10 +1698,10 @@ export default function CheckoutPage() {
             )}
 
             <div className="w-full rounded-[16px] border border-[var(--kudlz-border)] bg-white p-5 text-left">
-              <p className="text-[15px] font-bold text-kudlz-primary">
+              <p className="text-[16px] font-bold text-kudlz-primary">
                 Order Summary
               </p>
-              <p className="mt-2 text-[13px] text-[#454787]">
+              <p className="mt-2 text-[14px] text-[#454787]">
                 Status: {placedOrder.status.toUpperCase()}
               </p>
               {/*
@@ -1647,7 +1719,7 @@ export default function CheckoutPage() {
               {(placedOrder.credit_line_total ?? 0) > 0 ||
               walletOnOrder?.mode === "payment" ? (
                 <>
-                  <p className="mt-1 text-[13px] text-[#454787]">
+                  <p className="mt-1 text-[14px] text-[#454787]">
                     Order total:{" "}
                     {formatCurrency(
                       placedOrder.total,
@@ -1661,7 +1733,7 @@ export default function CheckoutPage() {
                 */}
                   {walletOnOrder?.mode === "credit_line" &&
                     (walletOnOrder?.spent ?? 0) > 0 && (
-                      <p className="mt-1 text-[13px] text-[#4f508d]">
+                      <p className="mt-1 text-[14px] text-[#4f508d]">
                         Paid from wallet: -
                         {formatCurrency(
                           walletOnOrder.spent,
@@ -1679,7 +1751,7 @@ export default function CheckoutPage() {
                       ? (walletOnOrder?.spent ?? 0)
                       : 0) >
                     0.001 && (
-                    <p className="mt-1 text-[13px] text-[#4f508d]">
+                    <p className="mt-1 text-[14px] text-[#4f508d]">
                       KUDLZ Points: -
                       {formatCurrency(
                         (placedOrder.credit_line_total ?? 0) -
@@ -1690,7 +1762,7 @@ export default function CheckoutPage() {
                       )}
                     </p>
                   )}
-                  <p className="mt-1 text-[13px] font-bold text-kudlz-primary">
+                  <p className="mt-1 text-[14px] font-bold text-kudlz-primary">
                     {/*
                     "Nothing left to pay" rather than "Paid: ₹0.00" when the
                     balance covered the lot — which is now a real outcome. A ₹0
@@ -1725,7 +1797,7 @@ export default function CheckoutPage() {
                   </p>
                 </>
               ) : (
-                <p className="mt-1 text-[13px] text-[#454787]">
+                <p className="mt-1 text-[14px] text-[#454787]">
                   Total:{" "}
                   {formatCurrency(placedOrder.total, placedOrder.currency_code)}
                 </p>
@@ -1739,7 +1811,7 @@ export default function CheckoutPage() {
               {(walletOnOrder?.spent ?? 0) > 0 &&
                 walletOnOrder?.balance_after !== null &&
                 walletOnOrder?.balance_after !== undefined && (
-                  <p className="mt-2 text-[13px] text-[#414284]">
+                  <p className="mt-2 text-[14px] text-[#414284]">
                     Wallet balance:{" "}
                     {formatCurrency(
                       walletOnOrder.balance_after,
@@ -1786,7 +1858,7 @@ export default function CheckoutPage() {
           <button
             type="button"
             onClick={() => router.replace("/orders")}
-            className="text-[12.5px] font-semibold text-[var(--kudlz-orange)] transition-opacity hover:opacity-75"
+            className="text-[13.5px] font-semibold text-[var(--kudlz-orange)] transition-opacity hover:opacity-75"
           >
             View all my orders
           </button>
@@ -1810,7 +1882,7 @@ export default function CheckoutPage() {
    * the card sits has moved.
    */
   const orderSummary = (
-    <div className="overflow-hidden rounded-[18px] border border-kudlz-border bg-white">
+    <div className="commerce-summary overflow-hidden rounded-[18px] border border-kudlz-border bg-white">
       <div className="border-b border-kudlz-divider px-5 py-4">
         <h2 className="font-display text-[16px] font-bold tracking-[-0.01em] text-kudlz-primary">
           Order Summary
@@ -1839,10 +1911,10 @@ export default function CheckoutPage() {
               </span>
 
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[12.5px] font-semibold text-kudlz-primary">
+                <span className="block truncate text-[13.5px] font-semibold text-kudlz-primary">
                   {item.title}
                 </span>
-                <span className="mt-0.5 block text-[11.5px] text-[#8283ae]">
+                <span className="mt-0.5 block text-[12.5px] text-[#8283ae]">
                   Qty: {item.quantity}
                 </span>
               </span>
@@ -1855,7 +1927,7 @@ export default function CheckoutPage() {
                   single product was marked down by. See the long comment on
                   renderItem in app/cart/page.tsx. */}
               <span className="shrink-0 text-right">
-                <span className="block text-[12.5px] font-bold text-kudlz-primary">
+                <span className="block text-[13.5px] font-bold text-kudlz-primary">
                   {formatCurrency(
                     item.subtotal ?? item.unit_price * item.quantity,
                     cart?.currency_code,
@@ -1865,7 +1937,7 @@ export default function CheckoutPage() {
                   const lineList = lineMrp(item)
                   if (!lineList) return null
                   return (
-                    <span className="mt-0.5 block whitespace-nowrap text-[11px]">
+                    <span className="mt-0.5 block whitespace-nowrap text-[12px]">
                       <span className="text-[#9d9ec0] line-through">
                         {formatCurrency(lineList.mrpTotal, cart?.currency_code)}
                       </span>{" "}
@@ -1883,14 +1955,15 @@ export default function CheckoutPage() {
 
       <div className="px-5 py-4">
         {/* ---- Order summary ---- */}
-        <div className="mt-6 rounded-kudlz-card border border-kudlz-border bg-white p-4">
+        <div className="commerce-summary mt-6 rounded-kudlz-card border border-kudlz-border bg-white p-4">
           {/*
                 ROW ORDER IS DELIBERATE and must stay this way, because the
                 column has to be followable top to bottom:
 
-                  Items + Delivery - Discount + GST - Points - Wallet = Total
+                  Items + Delivery + Platform fee - Discount + GST - Points - Wallet = Total
 
-                Delivery sits above Discount so the two "what the goods and the
+                The platform fee sits with Delivery: it is charged per order,
+                with no GST and no discount on it. Delivery sits above Discount so the two "what the goods and the
                 shipping cost" lines are together and every reduction is below
                 them. GST sits under the discount because that is the order the
                 tax is actually computed in: a discounted line is taxed on the
@@ -1953,6 +2026,14 @@ export default function CheckoutPage() {
               </span>
             )}
           </div>
+          {platformFee > 0 && (
+            <div className="mb-2 flex justify-between">
+              <span className="text-sm text-[#8283ae]">Platform fee</span>
+              <span className="text-sm font-semibold text-kudlz-primary">
+                {formatCurrency(platformFee, cart?.currency_code)}
+              </span>
+            </div>
+          )}
           {itemDiscountTotal > 0 && (
             <div className="mb-2 flex justify-between">
               <span className="text-sm text-[#8283ae]">
@@ -2104,7 +2185,7 @@ export default function CheckoutPage() {
             )}
           </button>
 
-          <p className="mt-3 flex items-start justify-center gap-1.5 text-center text-[11px] text-[#9d9ec0]">
+          <p className="mt-3 flex items-start justify-center gap-1.5 text-center text-[12px] text-[#9d9ec0]">
             <Shield className="mt-px h-3 w-3 shrink-0" aria-hidden="true" />
             Secure checkout
           </p>
@@ -2118,23 +2199,20 @@ export default function CheckoutPage() {
 
   return (
     <div className="bg-kudlz-bg">
-      {/* The page's one h1 — present at every breakpoint, visually hidden.
-          A phone keeps the visible Back bar below (as h2, not a second h1);
-          on desktop the step strip is the visual way to see where you are. */}
-      <h1 className="sr-only">Checkout</h1>
-
-      <div className="md:hidden">
-        <ScreenHeader title="Checkout" fallbackHref="/cart" as="h2" />
-      </div>
+      <header className="commerce-header kudlz-container">
+        <p className="page-eyebrow">A little closer to their favourites</p>
+        <h1 className="mt-2">Checkout</h1>
+        <p className="max-w-[56ch] text-[16px] leading-relaxed text-[#4b4d70]">Your details, delivery and payment, all in one place.</p>
+      </header>
 
       {/* ======================================================
           STEP STRIP
          ====================================================== */}
 
-      <div className="border-b border-[#f2f3f8] bg-white">
+      <div className="commerce-steps border-b border-[#f2f3f8] bg-white">
         <div className="kudlz-container flex items-center justify-start gap-4 py-3.5 md:justify-end">
 
-          <ol className="no-scrollbar flex items-center gap-2 overflow-x-auto text-[12.5px] font-semibold md:gap-3">
+          <ol className="no-scrollbar flex items-center gap-2 overflow-x-auto text-[13.5px] font-semibold md:gap-3">
             {STEP_LABELS.map((label, index) => {
               /*
                * The cart is step 1 of the customer's journey but is a different
@@ -2189,12 +2267,16 @@ export default function CheckoutPage() {
               showAddressForm ? (
                 <div className="mt-3">
                   <AddressForm
-                    key={editingAddressId ?? "new"}
-                    title={editingAddressId ? "Edit Address" : "Add New Address"}
+                    key={`${formFor}-${editingAddressId ?? "new"}`}
+                    title={
+                      formFor === "billing"
+                        ? "Add Billing Address"
+                        : editingAddressId ? "Edit Address" : "Add New Address"
+                    }
                     values={form}
                     onChange={setForm}
                     onSubmit={handleSaveAddress}
-                    submitLabel="Save & Deliver Here"
+                    submitLabel={formFor === "billing" ? "Save Billing Address" : "Save & Deliver Here"}
                     onCancel={
                       addresses.length > 0
                         ? () => {
@@ -2206,15 +2288,15 @@ export default function CheckoutPage() {
                     isSaving={isLoading}
                   />
 
-                  <label className="mt-4 flex cursor-pointer items-start gap-2.5">
+                  <label className="mt-5 flex cursor-pointer items-center gap-3 rounded-xl border-2 border-kudlz-coral bg-[#fff4e8] px-4 py-3.5">
                     <input
                       type="checkbox"
                       checked={whatsappOptIn}
                       onChange={(e) => handleWhatsappOptInChange(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 shrink-0 accent-kudlz-coral"
+                      className="h-5 w-5 shrink-0 accent-kudlz-coral"
                     />
-                    <span className="text-[12.5px] leading-[1.6] text-[#454787]">
-                      Send me a WhatsApp reminder if I leave items in my cart.
+                    <span className="text-[16px] font-bold leading-snug text-[#00025a]">
+                      Send me a WhatsApp reminder
                     </span>
                   </label>
                 </div>
@@ -2255,25 +2337,25 @@ export default function CheckoutPage() {
                                 {/* The customer's own name for this address —
                                     the fastest way to tell two of them apart. */}
                                 {addr.address_name && (
-                                  <span className="rounded-full bg-kudlz-surface px-2.5 py-0.5 text-[11px] font-bold text-[#414284]">
+                                  <span className="rounded-full bg-kudlz-surface px-2.5 py-0.5 text-[12px] font-bold text-[#414284]">
                                     {addr.address_name}
                                   </span>
                                 )}
 
-                                <span className="text-[15px] font-semibold text-kudlz-primary">
+                                <span className="text-[16px] font-semibold text-kudlz-primary">
                                   {addr.first_name} {addr.last_name}
                                 </span>
                                 {addr.is_default_shipping && (
-                                  <span className="rounded bg-kudlz-surface px-1.5 py-0.5 text-[10px] font-extrabold text-kudlz-primary">
+                                  <span className="rounded bg-kudlz-surface px-1.5 py-0.5 text-[11px] font-extrabold text-kudlz-primary">
                                     DEFAULT
                                   </span>
                                 )}
                               </span>
-                              <span className="mt-0.5 block text-[13px] text-[#8283ae]">
+                              <span className="mt-0.5 block text-[14px] text-[#8283ae]">
                                 {addr.address_1}, {addr.city} -{" "}
                                 {addr.postal_code}
                               </span>
-                              <span className="block text-[13px] text-[#8283ae]">
+                              <span className="block text-[14px] text-[#8283ae]">
                                 {addr.phone}
                               </span>
                             </span>
@@ -2282,9 +2364,10 @@ export default function CheckoutPage() {
                               onClick={() => {
                                 setForm(addressToForm(addr))
                                 setEditingAddressId(addr.id)
+                                setFormFor("delivery")
                                 setShowAddressForm(true)
                               }}
-                              className="flex shrink-0 items-start gap-1.5 self-start text-[13px] font-semibold text-[#3c3e81] hover:text-kudlz-primary"
+                              className="flex shrink-0 items-start gap-1.5 self-start text-[14px] font-semibold text-[#3c3e81] hover:text-kudlz-primary"
                               aria-label={`Edit address ${addr.address_name || addr.address_1}`}
                             >
                               <Edit2 className="mt-0.5 h-3.5 w-3.5" aria-hidden="true" />
@@ -2301,32 +2384,121 @@ export default function CheckoutPage() {
                     onClick={() => {
                       setForm(emptyAddressForm)
                       setEditingAddressId(null)
+                      setFormFor("delivery")
                       prefillName()
                       setShowAddressForm(true)
                     }}
-                    className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-kudlz-primary bg-white text-[15px] font-semibold text-kudlz-primary transition-colors hover:bg-kudlz-surface"
+                    className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-kudlz-primary bg-white text-[16px] font-semibold text-kudlz-primary transition-colors hover:bg-kudlz-surface"
                   >
                     <Plus className="h-[18px] w-[18px]" aria-hidden="true" />
                     Add New Address
                   </button>
 
-                  <label className="mt-4 flex cursor-pointer items-start gap-2.5">
+                  {/* ==================================================
+                      BILLING ADDRESS
+
+                      The address the tax invoice is "Billed to". Ticked
+                      by default, so most shoppers never think about it;
+                      unticking lists their saved addresses again to pick
+                      the one to bill, with Add for a new one (saved to
+                      their address book like any other).
+                     ================================================== */}
+                  {addresses.length > 0 && (
+                    <div className="mt-5 border-t border-kudlz-border pt-4">
+                      <label className="flex cursor-pointer items-start gap-2.5">
+                        <input
+                          type="checkbox"
+                          checked={billingSame}
+                          onChange={(e) => setBillingSame(e.target.checked)}
+                          className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-kudlz-primary"
+                        />
+                        <span className="text-[14.5px] font-bold text-kudlz-primary">
+                          Billing address same as delivery address
+                        </span>
+                      </label>
+
+                      {!billingSame && (
+                        <div className="mt-4">
+                          <h2 className="mb-3 text-base font-bold text-kudlz-primary">
+                            Choose Billing Address
+                          </h2>
+                          <ul className="space-y-3">
+                            {addresses.map((addr) => (
+                              <li key={addr.id}>
+                                <label
+                                  className={`flex cursor-pointer gap-3 rounded-[14px] border p-4 transition-colors ${
+                                    billingAddressId === addr.id
+                                      ? "border-kudlz-coral bg-kudlz-coral-light"
+                                      : "border-kudlz-border bg-white"
+                                  }`}
+                                >
+                                  <input
+                                    type="radio"
+                                    name="billing-address"
+                                    className="sr-only"
+                                    checked={billingAddressId === addr.id}
+                                    onChange={() => setBillingAddressId(addr.id)}
+                                  />
+                                  <MapPin
+                                    className="mt-0.5 h-5 w-5 shrink-0 text-kudlz-primary"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="min-w-0 flex-1">
+                                    <span className="flex flex-wrap items-center gap-2">
+                                      {addr.address_name && (
+                                        <span className="rounded-full bg-kudlz-surface px-2.5 py-0.5 text-[12px] font-bold text-[#414284]">
+                                          {addr.address_name}
+                                        </span>
+                                      )}
+                                      <span className="text-[16px] font-semibold text-kudlz-primary">
+                                        {addr.first_name} {addr.last_name}
+                                      </span>
+                                    </span>
+                                    <span className="mt-0.5 block text-[14px] text-[#8283ae]">
+                                      {addr.address_1}, {addr.city} -{" "}
+                                      {addr.postal_code}
+                                    </span>
+                                  </span>
+                                </label>
+                              </li>
+                            ))}
+                          </ul>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setForm(emptyAddressForm)
+                              setEditingAddressId(null)
+                              setFormFor("billing")
+                              prefillName()
+                              setShowAddressForm(true)
+                            }}
+                            className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-kudlz-primary bg-white text-[16px] font-semibold text-kudlz-primary transition-colors hover:bg-kudlz-surface"
+                          >
+                            <Plus className="h-[18px] w-[18px]" aria-hidden="true" />
+                            Add New Billing Address
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <label className="mt-5 flex cursor-pointer items-center gap-3 rounded-xl border-2 border-kudlz-coral bg-[#fff4e8] px-4 py-3.5">
                     <input
                       type="checkbox"
                       checked={whatsappOptIn}
                       onChange={(e) => handleWhatsappOptInChange(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 shrink-0 accent-kudlz-coral"
+                      className="h-5 w-5 shrink-0 accent-kudlz-coral"
                     />
-                    <span className="text-[12.5px] leading-[1.6] text-[#454787]">
-                      Send me a WhatsApp reminder if I leave items in my cart.
+                    <span className="text-[16px] font-bold leading-snug text-[#00025a]">
+                      Send me a WhatsApp reminder
                     </span>
                   </label>
 
                   <button
                     type="button"
                     onClick={handleContinueWithSelected}
-                    disabled={isLoading || !selectedAddressId}
-                    className="mt-4 flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-kudlz-primary text-base font-bold text-white transition-colors hover:bg-kudlz-dark disabled:opacity-50"
+                    disabled={isLoading || !selectedAddressId || (!billingSame && !billingAddress)}
+                    className="checkout-actions mt-4 flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-kudlz-primary text-base font-bold text-white transition-colors hover:bg-kudlz-dark disabled:opacity-50"
                   >
                     {isLoading ? (
                       <Spinner className="h-5 w-5 text-white" />
@@ -2357,7 +2529,7 @@ export default function CheckoutPage() {
                 {selectedAddress && (
                   <div className="mb-3 flex items-start justify-between gap-4 rounded-[16px] border border-[#e2e2ec] bg-kudlz-coral-light px-4 py-3.5 md:px-5">
                     <div className="min-w-0">
-                      <p className="flex items-center gap-1.5 text-[12.5px] font-bold text-[#4f508d]">
+                      <p className="flex items-center gap-1.5 text-[13.5px] font-bold text-[#4f508d]">
                         <CheckCircle
                           className="h-4 w-4 shrink-0"
                           aria-hidden="true"
@@ -2366,13 +2538,13 @@ export default function CheckoutPage() {
                         {/* Which of their addresses this is, when they named
                             it — the confirming detail on a collapsed row. */}
                         {selectedAddress.address_name && (
-                          <span className="rounded-full bg-kudlz-surface px-2 py-0.5 text-[11px] font-bold text-[#414284]">
+                          <span className="rounded-full bg-kudlz-surface px-2 py-0.5 text-[12px] font-bold text-[#414284]">
                             {selectedAddress.address_name}
                           </span>
                         )}
                       </p>
 
-                      <p className="mt-1.5 text-[13px] leading-[1.6] text-[#414284]">
+                      <p className="mt-1.5 text-[14px] leading-[1.6] text-[#414284]">
                         <span className="font-semibold text-kudlz-primary">
                           {selectedAddress.first_name}{" "}
                           {selectedAddress.last_name}
@@ -2384,12 +2556,20 @@ export default function CheckoutPage() {
                         {selectedAddress.address_1}, {selectedAddress.city} -{" "}
                         {selectedAddress.postal_code}
                       </p>
+
+                      {/* Who the invoice is billed to, so it is checked before paying too. */}
+                      <p className="mt-2 text-[13.5px] leading-[1.6] text-[#414284]">
+                        <span className="font-bold text-[#4f508d]">Billing Address: </span>
+                        {billingSame || !billingAddress || billingAddress.id === selectedAddress.id
+                          ? "Same as delivery address"
+                          : `${billingAddress.first_name} ${billingAddress.last_name}, ${billingAddress.address_1}, ${billingAddress.city} - ${billingAddress.postal_code}`}
+                      </p>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => setStep(1)}
-                      className="shrink-0 text-[12.5px] font-bold text-[#7778a7] transition-opacity hover:opacity-75"
+                      className="shrink-0 text-[13.5px] font-bold text-[#7778a7] transition-opacity hover:opacity-75"
                     >
                       Change
                     </button>
@@ -2410,7 +2590,7 @@ export default function CheckoutPage() {
                 <GstInvoiceField
                   value={gstInvoice}
                   onChange={(details) => void applyGstInvoice(details)}
-                  deliveryStateCode={selectedAddress?.province ?? null}
+                  billingStateCode={billingAddress?.province ?? null}
                 />
 
                 {/* ==================================================
@@ -2453,11 +2633,11 @@ export default function CheckoutPage() {
                     />
 
                     <div className="min-w-0">
-                      <p className="text-[12.5px] font-bold text-[#4f508d]">
-                        Delivery Option
+                      <p className="text-[13.5px] font-bold text-[#4f508d]">
+                        Delivery Details
                       </p>
 
-                      <p className="mt-1.5 text-[13px] text-[#414284]">
+                      <p className="mt-1.5 text-[14px] text-[#414284]">
                         <span className="font-semibold text-kudlz-primary">
                           {selectedShipping.name}
                         </span>
@@ -2481,7 +2661,7 @@ export default function CheckoutPage() {
                     </div>
                   </div>
                 ) : (
-                  <p className="mb-3 rounded-kudlz-card border border-kudlz-border bg-white p-4 text-[13px] text-[#8283ae]">
+                  <p className="mb-3 rounded-kudlz-card border border-kudlz-border bg-white p-4 text-[14px] text-[#8283ae]">
                     {shippingOptions.length === 0
                       ? "No delivery is available for this address."
                       : "Working out delivery for this address…"}
@@ -2527,10 +2707,10 @@ export default function CheckoutPage() {
                   */}
                       {walletPaysInFull ? (
                         <>
-                          <span className="block text-[15px] font-semibold text-kudlz-primary">
+                          <span className="block text-[16px] font-semibold text-kudlz-primary">
                             Paying from your wallet
                           </span>
-                          <span className="block text-[13px] text-[#8283ae]">
+                          <span className="block text-[14px] text-[#8283ae]">
                             {formatCurrency(
                               walletPaymentAmount,
                               cart?.currency_code,
@@ -2550,10 +2730,10 @@ export default function CheckoutPage() {
                         </>
                       ) : (
                         <>
-                          <span className="block text-[15px] font-semibold text-kudlz-primary">
+                          <span className="block text-[16px] font-semibold text-kudlz-primary">
                             No payment needed
                           </span>
-                          <span className="block text-[13px] text-[#8283ae]">
+                          <span className="block text-[14px] text-[#8283ae]">
                             {loyaltyApplied
                               ? "This order is covered in full by your points. Just place the order."
                               : "Nothing to pay on this order. Just place the order."}
@@ -2568,7 +2748,7 @@ export default function CheckoutPage() {
                       className="h-4 w-4 text-[#9d9ec0]"
                       label="Loading payment methods"
                     />
-                    <span className="text-[13px] text-[#8283ae]">
+                    <span className="text-[14px] text-[#8283ae]">
                       Loading payment methods…
                     </span>
                   </div>
@@ -2583,14 +2763,14 @@ export default function CheckoutPage() {
                    * storefront will accept.
                    */
                   <div className="rounded-kudlz-card border border-[#d8d9e6] bg-[#f2f3f8] p-4">
-                    <p className="flex items-center gap-2 text-[14px] font-bold text-[#a64d43]">
+                    <p className="flex items-center gap-2 text-[15px] font-bold text-[#a64d43]">
                       <AlertCircle
                         className="h-[18px] w-[18px] shrink-0"
                         aria-hidden="true"
                       />
                       No payment method available
                     </p>
-                    <p className="mt-1.5 text-[13px] leading-[1.6] text-[#8283ae]">
+                    <p className="mt-1.5 text-[14px] leading-[1.6] text-[#8283ae]">
                       Online payment is not configured for this store yet, so
                       this order cannot be completed. Your cart is saved —
                       please try again later or contact us and we will help you
@@ -2598,7 +2778,7 @@ export default function CheckoutPage() {
                     </p>
                     <Link
                       href="/contact"
-                      className="mt-3 inline-flex text-[12.5px] font-bold text-[#7778a7] underline underline-offset-2"
+                      className="mt-3 inline-flex text-[13.5px] font-bold text-[#7778a7] underline underline-offset-2"
                     >
                       Contact support
                     </Link>
@@ -2650,10 +2830,10 @@ export default function CheckoutPage() {
                               aria-hidden="true"
                             />
                             <span className="min-w-0 flex-1">
-                              <span className="block text-[15px] font-semibold text-kudlz-primary">
+                              <span className="block text-[16px] font-semibold text-kudlz-primary">
                                 {label}
                               </span>
-                              <span className="block text-[13px] text-[#8283ae]">
+                              <span className="block text-[14px] text-[#8283ae]">
                                 {hint}
                               </span>
                             </span>
@@ -2667,12 +2847,12 @@ export default function CheckoutPage() {
                 {/* ---- Subscribe & Save: auto-pay for future deliveries ---- */}
                 {hasSubscription && subscriptionPlan && (
                   <div className="mt-5 rounded-[14px] border border-[#dcdce8] bg-[#f2f3f8] p-4">
-                    <p className="flex items-center gap-2 text-[15px] font-bold text-kudlz-primary">
+                    <p className="flex items-center gap-2 text-[16px] font-bold text-kudlz-primary">
                       <RefreshCw className="h-4 w-4 text-kudlz-coral" aria-hidden="true" />
                       Subscription order
                     </p>
 
-                    <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13px]">
+                    <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[14px]">
                       <dt className="text-[#8283ae]">Recurring charge</dt>
                       <dd className="font-semibold text-kudlz-primary">{frequencyLabel(subscriptionPlan.frequency_days)}</dd>
                       <dt className="text-[#8283ae]">Subscription discount</dt>
@@ -2685,7 +2865,7 @@ export default function CheckoutPage() {
 
                     {paymentNeeded ? (
                       <>
-                        <p className="mt-4 text-[13px] font-semibold text-kudlz-primary">
+                        <p className="mt-4 text-[14px] font-semibold text-kudlz-primary">
                           How should future deliveries be paid?
                         </p>
                         <div className="mt-2 grid gap-2.5 sm:grid-cols-2">
@@ -2715,8 +2895,8 @@ export default function CheckoutPage() {
                                   aria-hidden="true"
                                 />
                                 <span className="min-w-0">
-                                  <span className="block text-[14px] font-semibold text-kudlz-primary">{label}</span>
-                                  <span className="block text-[12px] text-[#8283ae]">{hint}</span>
+                                  <span className="block text-[15px] font-semibold text-kudlz-primary">{label}</span>
+                                  <span className="block text-[13px] text-[#8283ae]">{hint}</span>
                                 </span>
                               </label>
                             )
@@ -2724,7 +2904,7 @@ export default function CheckoutPage() {
                         </div>
 
                         {mandatePreview?.within_limit === false ? (
-                          <p className="mt-3 text-[12.5px] font-semibold text-[#a64d43]">
+                          <p className="mt-3 text-[13.5px] font-semibold text-[#a64d43]">
                             Each delivery would cost more than the auto-pay limit allows. Reduce the subscription
                             quantity, or buy some items as one-time purchases.
                           </p>
@@ -2737,10 +2917,10 @@ export default function CheckoutPage() {
                               disabled={!mandatePreview?.max_amount}
                               className="mt-0.5 h-4 w-4 shrink-0 accent-kudlz-coral"
                             />
-                            <span className="text-[12.5px] leading-[1.6] text-[#454787]">
+                            <span className="text-[13.5px] leading-[1.6] text-[#454787]">
                               {mandatePreview?.max_amount ? (
                                 <>
-                                  You authorise Kudlz to charge up to{" "}
+                                  You authorize Kudlz to charge up to{" "}
                                   <strong className="text-kudlz-primary">
                                     {formatCurrency(mandatePreview.max_amount, cart?.currency_code)}
                                   </strong>{" "}
@@ -2765,7 +2945,7 @@ export default function CheckoutPage() {
                 <ErrorBanner message={subscriptionHardBlocker} />
 
                 {paymentNeeded && selectedProvider?.includes("razorpay") && (
-                  <p className="mt-2 flex items-start gap-1.5 text-[11px] text-[#9d9ec0]">
+                  <p className="mt-2 flex items-start gap-1.5 text-[12px] text-[#9d9ec0]">
                     <Shield
                       className="mt-px h-3 w-3 shrink-0"
                       aria-hidden="true"
@@ -2790,7 +2970,7 @@ export default function CheckoutPage() {
                       <span className="block text-sm font-bold text-kudlz-primary">
                         {appliedCoupon}
                       </span>
-                      <span className="block text-[13px] text-[#8283ae]">
+                      <span className="block text-[14px] text-[#8283ae]">
                         {discountTotal > 0
                           ? `You saved ${formatCurrency(discountTotal, cart?.currency_code)}`
                           : "Coupon applied"}
@@ -2800,7 +2980,7 @@ export default function CheckoutPage() {
                       type="button"
                       onClick={handleRemoveCoupon}
                       disabled={couponLoading}
-                      className="shrink-0 text-[13px] font-semibold text-[#8283ae] underline"
+                      className="shrink-0 text-[14px] font-semibold text-[#8283ae] underline"
                     >
                       {couponLoading ? "Removing…" : "Remove"}
                     </button>
@@ -2826,7 +3006,7 @@ export default function CheckoutPage() {
                         type="button"
                         onClick={handleApplyCoupon}
                         disabled={!couponCode.trim() || couponLoading}
-                        className="h-[50px] shrink-0 rounded-xl bg-kudlz-primary px-6 text-[15px] font-bold text-white transition-colors hover:bg-kudlz-dark disabled:opacity-50"
+                        className="h-[50px] shrink-0 rounded-xl bg-kudlz-primary px-6 text-[16px] font-bold text-white transition-colors hover:bg-kudlz-dark disabled:opacity-50"
                       >
                         {couponLoading ? (
                           <Spinner className="h-5 w-5 text-white" />
@@ -2850,10 +3030,10 @@ export default function CheckoutPage() {
                     aria-hidden="true"
                   />
                   <span className="flex-1">
-                    <span className="block text-[13px] font-bold text-kudlz-primary">
+                    <span className="block text-[14px] font-bold text-kudlz-primary">
                       View all coupons
                     </span>
-                    <span className="block text-[11px] text-[#8283ae]">
+                    <span className="block text-[12px] text-[#8283ae]">
                       See every offer you can use on this order
                     </span>
                   </span>
@@ -2874,7 +3054,7 @@ export default function CheckoutPage() {
                       className="mt-px h-4 w-4 shrink-0 text-[#4f508d]"
                       aria-hidden="true"
                     />
-                    <p className="text-[12px] text-[#8283ae]">
+                    <p className="text-[13px] text-[#8283ae]">
                       <span className="font-semibold text-kudlz-primary">
                         {autoPromotions.map((p) => p.code).join(", ")}
                       </span>{" "}
@@ -2925,7 +3105,7 @@ export default function CheckoutPage() {
             */}
                 {wallet && (
                   <>
-                    <p className="mb-3 -mt-2 text-[12.5px] text-[#8283ae]">
+                    <p className="mb-3 -mt-2 text-[13.5px] text-[#8283ae]">
                       KUDLZ Wallet
                     </p>
 
@@ -2954,7 +3134,7 @@ export default function CheckoutPage() {
                             names what the wallet is for, since a customer
                             meeting it here may never have seen one.
                           */}
-                          <span className="block text-[13px] text-[#8283ae]">
+                          <span className="block text-[14px] text-[#8283ae]">
                             {wallet.balance_paise <= 0 && !walletApplied
                               ? "No money in your wallet yet, top it up and pay in one tap next time"
                               : walletApplied
@@ -3010,7 +3190,7 @@ export default function CheckoutPage() {
                       </div>
 
                       {walletBusy && (
-                        <p className="mt-3 flex items-center gap-2 text-[12px] text-[#8283ae]">
+                        <p className="mt-3 flex items-center gap-2 text-[13px] text-[#8283ae]">
                           <Spinner className="h-3.5 w-3.5 text-kudlz-primary" />
                           Updating your total…
                         </p>
@@ -3035,7 +3215,7 @@ export default function CheckoutPage() {
                           href="/profile/wallet"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-bold text-[#7778a7] transition-opacity hover:opacity-75"
+                          className="mt-3 inline-flex items-center gap-1.5 text-[13.5px] font-bold text-[#7778a7] transition-opacity hover:opacity-75"
                         >
                           Add money to your wallet
                           <ArrowRight
@@ -3046,7 +3226,7 @@ export default function CheckoutPage() {
                       )}
 
                       {!walletApplied && wallet.reserved_paise > 0 && (
-                        <p className="mt-3 text-[12px] text-[#8283ae]">
+                        <p className="mt-3 text-[13px] text-[#8283ae]">
                           {formatCurrency(wallet.reserved, cart?.currency_code)}{" "}
                           of your balance is being used for another order you
                           have open.
@@ -3063,12 +3243,12 @@ export default function CheckoutPage() {
               Hidden entirely for a customer with no points and none applied:
               a switch that cannot be moved is noise on the busiest screen in
               the app. A customer who HAS points but not enough still sees it,
-              disabled, with the shortfall spelled out — knowing the programme
+              disabled, with the shortfall spelled out — knowing the program
               exists is the point.
             */}
                 {loyalty && (loyalty.balance > 0 || loyaltyApplied) && (
                   <>
-                    <p className="mb-3 mt-5 text-[12.5px] text-[#8283ae]">
+                    <p className="mb-3 mt-5 text-[13.5px] text-[#8283ae]">
                       KUDLZ Points
                     </p>
 
@@ -3091,7 +3271,7 @@ export default function CheckoutPage() {
                           <span className="block text-sm font-bold text-kudlz-primary">
                             Use my {loyalty.balance} points
                           </span>
-                          <span className="block text-[13px] text-[#8283ae]">
+                          <span className="block text-[14px] text-[#8283ae]">
                             {loyaltyApplied
                               ? loyaltyPointsUsed > 0
                                 ? `${loyaltyPointsUsed} points off this order, you save ${formatCurrency(loyaltyAmount, cart?.currency_code)}`
@@ -3135,7 +3315,7 @@ export default function CheckoutPage() {
                       </div>
 
                       {loyaltyBusy && (
-                        <p className="mt-3 flex items-center gap-2 text-[12px] text-[#8283ae]">
+                        <p className="mt-3 flex items-center gap-2 text-[13px] text-[#8283ae]">
                           <Spinner className="h-3.5 w-3.5 text-kudlz-primary" />
                           Updating your total…
                         </p>
@@ -3146,7 +3326,7 @@ export default function CheckoutPage() {
                     move — otherwise it invites a question nobody asked.
                   */}
                       {!loyaltyApplied && loyalty.reserved_points > 0 && (
-                        <p className="mt-3 text-[12px] text-[#8283ae]">
+                        <p className="mt-3 text-[13px] text-[#8283ae]">
                           {loyalty.reserved_points} of your points are applied
                           to another order you have open.
                         </p>
@@ -3177,7 +3357,7 @@ export default function CheckoutPage() {
               page had before the sidebar existed.
              ================================================== */}
 
-          <aside className="pb-4 pt-5 md:sticky md:top-6 md:pt-8">
+          <aside className="pb-4 pt-5 md:sticky md:top-[180px] md:pt-8">
             {orderSummary}
             <TrustStrip className="mt-4 justify-center px-1" />
           </aside>

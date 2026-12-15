@@ -16,11 +16,11 @@
  * conditional: KUDLZ currently publishes an email only, so the phone and
  * WhatsApp tiles stay hidden until those fields are filled in Strapi Admin.
  *
- * The form has no backend. Rather than the old version's dead Submit button —
- * which cleared nothing, said nothing and sent nothing — it composes the
- * enquiry into whichever channel the brand actually has: a prefilled WhatsApp
- * chat when a number is published, otherwise a prefilled email. That keeps the
- * page honest at every stage of setup.
+ * The form posts to the backend's POST /store/grievances, which emails the
+ * message to the support inbox (CONTACT_ALERT_EMAIL, support@kudlz.pet) and
+ * sends the customer an acknowledgement. The thank-you only shows once the
+ * backend has accepted it; a failed send shows an error and keeps what the
+ * customer typed so they can try again.
  */
 
 import Link from "next/link"
@@ -28,11 +28,13 @@ import { useEffect, useMemo, useState } from "react"
 
 import { useSiteContent } from "@/components/SiteContentProvider"
 import { getContactPage, type StrapiContactPage } from "@/lib/strapi"
+import { sendContactMessage } from "@/lib/api"
 import { EmailLink, gmailComposeUrl } from "@/lib/emailLinks"
 import JsonLd from "@/components/seo/JsonLd"
 import FaqSection from "@/components/seo/FaqSection"
 import { breadcrumbListSchema, faqPageSchema } from "@/lib/seo/schema"
 import {
+  CheckCircle,
   ChevronRight,
   Clock,
   Headphones,
@@ -44,6 +46,8 @@ import {
   Settings,
   Shield,
 } from "@/components/icons"
+import { usePageCopy } from "@/lib/useSiteContent"
+import { localize } from "@/lib/pageText"
 
 /**
  * Keeps /contact readable when Strapi is unreachable or its entry belongs to
@@ -74,7 +78,8 @@ const FALLBACK_CONTACT: StrapiContactPage = {
     },
     {
       question: "How do I contact support?",
-      answer: "Use the form on this page or email support@kudlz.pet.",
+      answer:
+        "Use the form on this page or email support@kudlz.pet. For an existing order, you can also [raise a support ticket](/support) or file a [grievance](/grievance-redressal).",
     },
   ],
 }
@@ -118,19 +123,22 @@ const QUICK_ANSWERS = [
     title: "Is it right for my pet?",
     body: "Browse vet-reviewed guidance on food, health and everyday care.",
     href: "/kudlz-care",
-    action: "Kudlz & Care",
+    action: "KUDLZ Care",
   },
 ]
 
 const FIELD_CLASS =
-  "w-full rounded-xl border border-kudlz-border bg-white px-4 py-3 text-[14px] text-[#252672] outline-none transition-colors placeholder:text-[#9c9dbf] focus:border-kudlz-primary focus:ring-2 focus:ring-kudlz-primary/10"
+  "w-full rounded-xl border border-kudlz-border bg-white px-4 py-3 text-[15px] text-[#252672] outline-none transition-colors placeholder:text-[#9c9dbf] focus:border-kudlz-primary focus:ring-2 focus:ring-kudlz-primary/10"
 
 const LABEL_CLASS =
-  "mb-1.5 block text-[12px] font-semibold uppercase tracking-[0.08em] text-[#5c5d96]"
+  "mb-1.5 block text-[13px] font-semibold uppercase tracking-[0.08em] text-[#5c5d96]"
 
 type Errors = Partial<Record<"name" | "email" | "message", string>>
 
 export default function ContactPage() {
+  const t = usePageCopy("contact")
+  const topics = localize(TOPICS, t, null, "contact.topics")
+  const quickAnswers = localize(QUICK_ANSWERS, t, null, "contact.quick")
   const { store } = useSiteContent()
 
   const [data, setData] = useState<StrapiContactPage | null>(null)
@@ -139,10 +147,12 @@ export default function ContactPage() {
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [phone, setPhone] = useState("")
-  const [topic, setTopic] = useState(TOPICS[0])
+  const [topic, setTopic] = useState(topics[0])
   const [message, setMessage] = useState("")
   const [errors, setErrors] = useState<Errors>({})
   const [sent, setSent] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -180,58 +190,60 @@ export default function ContactPage() {
   const supportPhone = page.phone || store?.contactPhone
   const supportWhatsapp = page.whatsappNumber || store?.whatsappNumber
 
-  if (loading) return null
+  if (loading) return <div className="page-loading" role="status">{t("contact.loading-contact-information", "Loading contact information...")}</div>
 
   function validate(): Errors {
     const next: Errors = {}
 
-    if (!name.trim()) next.name = "Please tell us your name."
-    if (!email.trim()) next.email = "We need an email to reply to."
+    if (!name.trim()) next.name = t("contact.error-name", "Please tell us your name.")
+    if (!email.trim()) next.email = t("contact.error-email", "We need an email to reply to.")
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
-      next.email = "That email doesn't look right."
+      next.email = t("contact.error-email-invalid", "That email doesn't look right.")
     if (message.trim().length < 10)
-      next.message = "Please add a little more detail (at least 10 characters)."
+      next.message = t("contact.error-message", "Please add a little more detail (at least 10 characters).")
 
     return next
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (sending) return
 
     const found = validate()
     setErrors(found)
     if (Object.keys(found).length > 0) return
 
-    const body = [
-      `Topic: ${topic}`,
-      `Name: ${name.trim()}`,
-      `Email: ${email.trim()}`,
-      phone.trim() ? `Phone: ${phone.trim()}` : null,
-      "",
-      message.trim(),
-    ]
-      .filter(Boolean)
-      .join("\n")
-
-    /*
-     * WhatsApp first when the brand publishes a number, because it gives the
-     * customer a thread they can follow up in; mail is the fallback so the
-     * button is never inert.
-     */
-    if (supportWhatsapp) {
-      const digits = supportWhatsapp.replace(/\D/g, "")
-      window.open(
-        `https://wa.me/${digits}?text=${encodeURIComponent(body)}`,
-        "_blank",
-        "noopener,noreferrer"
+    setSending(true)
+    setSendError(null)
+    try {
+      await sendContactMessage({
+        name: name.trim(),
+        email: email.trim(),
+        ...(phone.trim() ? { phone: phone.trim() } : {}),
+        subject: topic,
+        message: message.trim(),
+      })
+      setSent(true)
+    } catch (error) {
+      const status = (error as { status?: number }).status
+      setSendError(
+        status === 429
+          ? t("contact.error-rate-limited", "You've sent several messages recently. Please try again in a little while.")
+          : t("contact.error-send", "We couldn't send your message. Please try again in a moment.")
       )
-    } else if (supportEmail) {
-      window.location.href = `mailto:${supportEmail}?subject=${encodeURIComponent(
-        `${topic}: enquiry from ${name.trim()}`
-      )}&body=${encodeURIComponent(body)}`
+    } finally {
+      setSending(false)
     }
+  }
 
-    setSent(true)
+  function startAnother() {
+    setName("")
+    setEmail("")
+    setPhone("")
+    setTopic(topics[0])
+    setMessage("")
+    setErrors({})
+    setSent(false)
   }
 
   return (
@@ -250,21 +262,21 @@ export default function ContactPage() {
       {/* ======================================================
           HERO
          ====================================================== */}
-      <section className="border-b border-[#e6e7ef] bg-kudlz-bg">
+      <section className="page-intro border-b border-[#e6e7ef] bg-kudlz-bg">
         <div className="kudlz-container py-7 md:py-10">
           <nav
             aria-label="Breadcrumb"
-            className="mb-3 flex items-center gap-1.5 text-[11px] text-[#7e7fab]"
+            className="mb-3 flex items-center gap-1.5 text-[12px] text-[#7e7fab]"
           >
-            <Link href="/" className="transition-colors hover:text-kudlz-primary">
-              Home
+            <Link href="/" className="inline-block py-1 transition-colors hover:text-kudlz-primary">
+              {t("contact.home", "Home")}
             </Link>
             <ChevronRight className="h-3 w-3" aria-hidden="true" />
-            <span className="text-[#3c3e81]">Contact</span>
+            <span className="text-[#3c3e81]">{t("contact.contact", "Contact")}</span>
           </nav>
 
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7475a5]">
-            Contact Us
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7475a5]">
+            {t("contact.eyebrow", "Contact Us")}
           </p>
 
           <h1 className="kudlz-heading mt-2 max-w-[620px] text-[34px] leading-[1.04] sm:text-[42px] md:text-[48px]">
@@ -272,7 +284,7 @@ export default function ContactPage() {
           </h1>
 
           {page.description && (
-            <p className="mt-4 max-w-[560px] text-[14px] leading-7 text-[#444586] md:text-[15px]">
+            <p className="mt-4 max-w-[560px] text-[15px] leading-7 text-[#444586] md:text-[16px]">
               {page.description}
             </p>
           )}
@@ -290,39 +302,31 @@ export default function ContactPage() {
               {page.formHeading}
             </h2>
             {page.formIntro && (
-              <p className="mt-2 text-[13.5px] leading-6 text-[#5c5d96]">
+              <p className="mt-2 text-[14.5px] leading-6 text-[#5c5d96]">
                 {page.formIntro}
               </p>
             )}
 
             {sent ? (
-              /*
-               * The old page gave no feedback at all on submit. Because the
-               * message leaves through the customer's own mail or WhatsApp
-               * client, this says the draft was opened rather than claiming a
-               * delivery this page cannot verify.
-               */
               <div
                 role="status"
                 className="mt-6 rounded-2xl border border-[#d6d6e4] bg-[#f2f3f8] p-6 text-center"
               >
                 <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#e3e3ed] text-[#414384]">
-                  <Send className="h-5 w-5" aria-hidden="true" />
+                  <CheckCircle className="h-6 w-6" aria-hidden="true" />
                 </span>
-                <p className="mt-3 text-[15px] font-bold text-[#252672]">
-                  Your message is ready to send
+                <p className="mt-3 text-[16px] font-bold text-[#252672]">
+                  {t("contact.thank-you-title", "Thank you for contacting us!")}
                 </p>
-                <p className="mx-auto mt-1.5 max-w-sm text-[13px] leading-6 text-[#5d5e96]">
-                  We&apos;ve opened {supportWhatsapp ? "WhatsApp" : "your email app"}{" "}
-                  with the details filled in. Press send there and we&apos;ll reply
-                  within one working day.
+                <p className="mx-auto mt-1.5 max-w-sm text-[14px] leading-6 text-[#5d5e96]">
+                  {t("contact.thank-you-line", "We've received your message and our team will get back to you shortly.")}
                 </p>
                 <button
                   type="button"
-                  onClick={() => setSent(false)}
-                  className="mt-4 text-[13px] font-bold text-kudlz-primary underline underline-offset-4"
+                  onClick={startAnother}
+                  className="mt-4 text-[14px] font-bold text-kudlz-primary underline underline-offset-4"
                 >
-                  Write another message
+                  {t("contact.send-another", "Send another message")}
                 </button>
               </div>
             ) : (
@@ -330,12 +334,12 @@ export default function ContactPage() {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label className={LABEL_CLASS} htmlFor="contact-name">
-                      Your name
+                      {t("contact.label-name", "Your name")}
                     </label>
                     <input
                       id="contact-name"
                       className={FIELD_CLASS}
-                      placeholder="Priya Sharma"
+                      placeholder={t("contact.priya-sharma", "Priya Sharma")}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       aria-invalid={Boolean(errors.name)}
@@ -345,13 +349,13 @@ export default function ContactPage() {
 
                   <div>
                     <label className={LABEL_CLASS} htmlFor="contact-email">
-                      Email
+                      {t("contact.label-email", "Email")}
                     </label>
                     <input
                       id="contact-email"
                       type="email"
                       className={FIELD_CLASS}
-                      placeholder="you@example.com"
+                      placeholder={t("contact.placeholder-email", "you@example.com")}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       aria-invalid={Boolean(errors.email)}
@@ -363,13 +367,13 @@ export default function ContactPage() {
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label className={LABEL_CLASS} htmlFor="contact-phone">
-                      Phone <span className="normal-case opacity-70">(optional)</span>
+                      {t("contact.label-phone", "Phone")} <span className="normal-case opacity-70">{t("contact.optional", "(optional)")}</span>
                     </label>
                     <input
                       id="contact-phone"
                       type="tel"
                       className={FIELD_CLASS}
-                      placeholder="+91 90000 00000"
+                      placeholder={t("contact.placeholder-phone", "+91 90000 00000")}
                       value={phone}
                       inputMode="tel"
                       onChange={(e) => setPhone(e.target.value.replace(/[^\d\s+]/g, ""))}
@@ -378,7 +382,7 @@ export default function ContactPage() {
 
                   <div>
                     <label className={LABEL_CLASS} htmlFor="contact-topic">
-                      What&apos;s it about?
+                      {t("contact.label-topic", "What's it about?")}
                     </label>
                     <select
                       id="contact-topic"
@@ -386,7 +390,7 @@ export default function ContactPage() {
                       value={topic}
                       onChange={(e) => setTopic(e.target.value)}
                     >
-                      {TOPICS.map((t) => (
+                      {topics.map((t) => (
                         <option key={t} value={t}>
                           {t}
                         </option>
@@ -397,13 +401,13 @@ export default function ContactPage() {
 
                 <div>
                   <label className={LABEL_CLASS} htmlFor="contact-message">
-                    How can we help you and your pet?
+                    {t("contact.label-message", "How can we help you and your pet?")}
                   </label>
                   <textarea
                     id="contact-message"
                     className={FIELD_CLASS}
                     rows={5}
-                    placeholder="Tell us a little about your pet and what you need..."
+                    placeholder={t("contact.tell-us-a-little-about-your", "Tell us a little about your pet and what you need...")}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     aria-invalid={Boolean(errors.message)}
@@ -414,15 +418,23 @@ export default function ContactPage() {
                 <div className="flex flex-wrap items-center gap-4 pt-1">
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 rounded-full bg-kudlz-primary px-7 py-3 text-[13px] font-bold uppercase tracking-wide text-white transition-colors hover:bg-kudlz-dark"
+                    disabled={sending}
+                    aria-busy={sending}
+                    className="inline-flex items-center gap-2 rounded-full bg-kudlz-primary px-7 py-3 text-[14px] font-bold uppercase tracking-wide text-white transition-colors hover:bg-kudlz-dark disabled:cursor-wait disabled:opacity-70"
                   >
                     <Send className="h-4 w-4" aria-hidden="true" />
-                    Send message
+                    {sending ? t("contact.sending", "Sending…") : t("contact.send", "Submit")}
                   </button>
-                  <p className="text-[12px] leading-5 text-[#7e7fab]">
-                    We reply within one working day.
+                  <p className="text-[13px] leading-5 text-[#7e7fab]">
+                    {t("contact.reply-time", "We reply within one working day.")}
                   </p>
                 </div>
+
+                {sendError && (
+                  <p role="alert" className="text-[13.5px] font-medium text-[#c0392b]">
+                    {sendError}
+                  </p>
+                )}
               </form>
             )}
           </section>
@@ -434,7 +446,7 @@ export default function ContactPage() {
                 {page.serviceHeading}
               </h2>
               {page.serviceSubtitle && (
-                <p className="mt-2 text-[13px] leading-6 text-white/70">
+                <p className="mt-2 text-[14px] leading-6 text-white/70">
                   {page.serviceSubtitle}
                 </p>
               )}
@@ -443,7 +455,7 @@ export default function ContactPage() {
                 {supportWhatsapp && (
                   <ChannelRow
                     icon={MessageCircle}
-                    label="WhatsApp"
+                    label={t("contact.whatsapp", "WhatsApp")}
                     value={supportWhatsapp}
                     href={`https://wa.me/${supportWhatsapp.replace(/\D/g, "")}`}
                     external
@@ -452,7 +464,7 @@ export default function ContactPage() {
                 {supportPhone && (
                   <ChannelRow
                     icon={Headphones}
-                    label="Call us"
+                    label={t("contact.call-us", "Call us")}
                     value={supportPhone}
                     href={`tel:${supportPhone.replace(/\s/g, "")}`}
                   />
@@ -460,7 +472,7 @@ export default function ContactPage() {
                 {supportEmail && (
                   <ChannelRow
                     icon={Mail}
-                    label="Email"
+                    label={t("contact.email-2", "Email")}
                     value={supportEmail}
                     href={gmailComposeUrl(supportEmail)}
                     external
@@ -475,13 +487,13 @@ export default function ContactPage() {
                   <Clock className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-[14px] font-bold text-kudlz-primary">
-                    Support hours
+                  <p className="text-[15px] font-bold text-kudlz-primary">
+                    {t("contact.support-hours", "Support hours")}
                   </p>
-                  <p className="mt-1 text-[13px] leading-6 text-[#5c5d96]">
-                    Monday to Saturday, 10:00 AM – 7:00 PM IST.
+                  <p className="mt-1 text-[14px] leading-6 text-[#5c5d96]">
+                    {t("contact.support-hours-days", "Monday to Saturday, 10:00 AM – 7:00 PM IST.")}
                     <br />
-                    Messages sent on Sunday are answered the next working day.
+                    {t("contact.support-hours-sunday", "Messages sent on Sunday are answered the next working day.")}
                   </p>
                 </div>
               </div>
@@ -492,10 +504,10 @@ export default function ContactPage() {
                     <MapPin className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div>
-                    <p className="text-[14px] font-bold text-kudlz-primary">
-                      Our address
+                    <p className="text-[15px] font-bold text-kudlz-primary">
+                      {t("contact.our-address", "Our address")}
                     </p>
-                    <p className="mt-1 whitespace-pre-line text-[13px] leading-6 text-[#5c5d96]">
+                    <p className="mt-1 whitespace-pre-line text-[14px] leading-6 text-[#5c5d96]">
                       {page.address}
                     </p>
                   </div>
@@ -510,14 +522,14 @@ export default function ContactPage() {
            ====================================================== */}
         <section className="mt-8 md:mt-10">
           <h2 className="font-display text-[22px] font-semibold tracking-[-0.02em] text-kudlz-primary md:text-[27px]">
-            Answers you might need right now
+            {t("contact.quick-title", "Answers you might need right now")}
           </h2>
-          <p className="mt-2 max-w-xl text-[13.5px] leading-6 text-[#5c5d96]">
-            The quickest reply is often the one you don&apos;t have to wait for.
+          <p className="mt-2 max-w-xl text-[14.5px] leading-6 text-[#5c5d96]">
+            {t("contact.quick-line", "The quickest reply is often the one you don't have to wait for.")}
           </p>
 
           <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
-            {QUICK_ANSWERS.map(({ icon: Icon, title, body, href, action }) => (
+            {quickAnswers.map(({ icon: Icon, title, body, href, action }) => (
               <Link
                 key={title}
                 href={href}
@@ -526,13 +538,13 @@ export default function ContactPage() {
                 <span className="flex h-11 w-11 items-center justify-center rounded-full bg-kudlz-surface text-[#5f6097]">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <p className="mt-4 text-[15px] font-bold text-kudlz-primary">
+                <p className="mt-4 text-[16px] font-bold text-kudlz-primary">
                   {title}
                 </p>
-                <p className="mt-1.5 flex-1 text-[13px] leading-6 text-[#5c5d96]">
+                <p className="mt-1.5 flex-1 text-[14px] leading-6 text-[#5c5d96]">
                   {body}
                 </p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-bold text-kudlz-primary">
+                <span className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-bold text-kudlz-primary">
                   {action}
                   <ChevronRight
                     className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
@@ -551,48 +563,46 @@ export default function ContactPage() {
            ====================================================== */}
         <section className="mt-8 grid grid-cols-1 gap-5 md:mt-10 md:grid-cols-3">
           <div className="rounded-2xl border border-kudlz-border bg-white p-6">
-            <p className="text-[14px] font-bold text-kudlz-primary">Grievances</p>
-            <dl className="mt-2 space-y-1 text-[13px] leading-6 text-[#5c5d96]">
+            <p className="text-[15px] font-bold text-kudlz-primary">{t("contact.grievances", "Grievances")}</p>
+            <dl className="mt-2 space-y-1 text-[14px] leading-6 text-[#5c5d96]">
               <div>
-                <dt className="inline font-semibold text-kudlz-primary">Grievance Officer: </dt>
-                <dd className="inline">Mahesh Tripathi, Founder</dd>
+                <dt className="inline font-semibold text-kudlz-primary">{t("contact.grievance-officer", "Grievance Officer:")} </dt>
+                <dd className="inline">{t("contact.mahesh-tripathi-founder", "Mahesh Tripathi, Founder")}</dd>
               </div>
               <div>
-                <dt className="inline font-semibold text-kudlz-primary">Email: </dt>
-                <dd className="inline"><EmailLink email="grievance@kudlz.pet" /></dd>
+                <dt className="inline font-semibold text-kudlz-primary">{t("contact.email", "Email:")} </dt>
+                <dd className="inline"><EmailLink email={t("contact.grievance-email", "grievance@kudlz.pet")} /></dd>
               </div>
               <div>
-                <dt className="inline font-semibold text-kudlz-primary">Postal address: </dt>
+                <dt className="inline font-semibold text-kudlz-primary">{t("contact.postal-address", "Postal address:")} </dt>
                 <dd className="inline">
-                  15, Evershine Millennium Paradise Sector 1, Thakur Village Road, Thakur Village, Kandivali,
-                  Mumbai, Maharashtra 400101
+                  {t("contact.grievance-address", "15, Evershine Millennium Paradise Sector 1, Thakur Village Road, Thakur Village, Kandivali, Mumbai, Maharashtra 400101")}
                 </dd>
               </div>
             </dl>
             <Link
               href="/grievance-redressal"
-              className="mt-3 inline-block text-[12.5px] font-bold text-kudlz-primary underline underline-offset-2"
+              className="mt-3 inline-block text-[13.5px] font-bold text-kudlz-primary underline underline-offset-2"
             >
-              Grievance Redressal Policy
+              {t("contact.grievance-policy", "Grievance Redressal Policy")}
             </Link>
           </div>
 
           <div className="rounded-2xl border border-kudlz-border bg-white p-6">
-            <p className="text-[14px] font-bold text-kudlz-primary">Business / Partnership Enquiries</p>
-            <p className="mt-2 text-[13px] leading-6 text-[#5c5d96]"><EmailLink email="support@kudlz.pet" /></p>
+            <p className="text-[15px] font-bold text-kudlz-primary">{t("contact.business-partnership-enquiries", "Business / Partnership Enquiries")}</p>
+            <p className="mt-2 text-[14px] leading-6 text-[#5c5d96]"><EmailLink email={t("contact.business-email", "support@kudlz.pet")} /></p>
           </div>
 
           <div className="rounded-2xl border border-kudlz-border bg-white p-6">
-            <p className="text-[14px] font-bold text-kudlz-primary">Security</p>
-            <p className="mt-2 text-[13px] leading-6 text-[#5c5d96]">
-              Never send passwords, OTPs, full card numbers or other authentication credentials by email or
-              WhatsApp.
+            <p className="text-[15px] font-bold text-kudlz-primary">{t("contact.security", "Security")}</p>
+            <p className="mt-2 text-[14px] leading-6 text-[#5c5d96]">
+              {t("contact.security-line", "Never send passwords, OTPs, full card numbers or other authentication credentials by email or WhatsApp.")}
             </p>
           </div>
         </section>
 
-        <p className="mt-5 text-[12px] leading-5 text-[#7e7fab]">
-          Legal entity: BNK NANOTECH | GSTIN: 27ABEFB4077F1ZI
+        <p className="mt-5 text-[13px] leading-5 text-[#7e7fab]">
+          {t("contact.legal-entity", "Legal entity: BNK NANOTECH | GSTIN: 27ABEFB4077F1ZI")}
         </p>
 
         <FaqSection title={page.faqSectionTitle} faqs={page.faqs} />
@@ -603,7 +613,7 @@ export default function ContactPage() {
 
 function FieldError({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mt-1.5 text-[12px] font-medium text-[#c0392b]">{children}</p>
+    <p className="mt-1.5 text-[13px] font-medium text-[#c0392b]">{children}</p>
   )
 }
 
@@ -632,10 +642,10 @@ function ChannelRow({
         <Icon className="h-4 w-4" aria-hidden="true" />
       </span>
       <span className="min-w-0">
-        <span className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-white/55">
+        <span className="block text-[12px] font-semibold uppercase tracking-[0.1em] text-white/55">
           {label}
         </span>
-        <span className="block truncate text-[14px] font-bold text-white">
+        <span className="block truncate text-[15px] font-bold text-white">
           {value}
         </span>
       </span>

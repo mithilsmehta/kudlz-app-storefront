@@ -1,7 +1,7 @@
 "use client"
 
 /**
- * Which of the customer's pets the storefront is currently personalising for.
+ * Which of the customer's pets the storefront is currently personalizing for.
  *
  * Pet CRUD already existed (lib/api.ts `getPets`, the onboarding flow, the
  * profile page), but nothing tracked a *selected* pet — every pet was equally
@@ -40,11 +40,13 @@ const STORAGE_KEY = "kudlz_active_pet_id"
  * follows the active pet's species.
  */
 const VIEW_KEY = "kudlz_pet_view"
+/** The homepage hero's Dog / Cat pick: which species the homepage shows, without touching the vision theme. */
+const SPECIES_KEY = "kudlz_home_species"
 
 interface ActivePetContextValue {
   /** Every pet on the account, in the order the API returned them. */
   pets: Pet[]
-  /** The pet being personalised for, or null when there are none. */
+  /** The pet being personalized for, or null when there are none. */
   activePet: Pet | null
   /** True until the first pet fetch settles — lets callers show a skeleton. */
   isLoading: boolean
@@ -55,8 +57,10 @@ interface ActivePetContextValue {
   petView: PetView | null
   /** The vision theme: only an explicit Dog / Cat pick, never inferred from the pet. null = Parent mode. */
   petVision: PetView | null
-  /** null shows both, and is remembered as a choice rather than a reset. */
+  /** Sets the vision theme; Dog / Cat also picks that species, null (Parent) keeps the species. */
   setPetView: (view: PetView | null) => void
+  /** Picks the homepage species only; the vision theme stays as it is. */
+  setPetSpecies: (view: PetView) => void
 }
 
 const ActivePetContext = createContext<ActivePetContextValue>({
@@ -68,6 +72,7 @@ const ActivePetContext = createContext<ActivePetContextValue>({
   petView: null,
   petVision: null,
   setPetView: () => {},
+  setPetSpecies: () => {},
 })
 
 const readStoredId = (key = STORAGE_KEY): string | null => {
@@ -99,6 +104,7 @@ export const ActivePetProvider: React.FC<{ children: React.ReactNode }> = ({
   const [activeId, setActiveId] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [storedView, setStoredView] = useState<string | null>(null)
+  const [storedSpecies, setStoredSpecies] = useState<string | null>(null)
   // Until storage is read, petView is a placeholder null; don't let it wipe the
   // data-pet that the layout's inline script already set before paint.
   const [viewRead, setViewRead] = useState(false)
@@ -113,6 +119,7 @@ export const ActivePetProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     setActiveId(readStoredId())
     setStoredView(readStoredId(VIEW_KEY))
+    setStoredSpecies(readStoredId(SPECIES_KEY))
     setViewRead(true)
   }, [])
 
@@ -152,7 +159,7 @@ export const ActivePetProvider: React.FC<{ children: React.ReactNode }> = ({
   /*
    * The stored id is a hint, not the truth. If it names a pet that has since
    * been deleted — or one belonging to a previously signed-in account — fall
-   * back to the first pet rather than showing an empty personalised section.
+   * back to the first pet rather than showing an empty personalized section.
    */
   const activePet = useMemo(() => {
     if (pets.length === 0) return null
@@ -168,6 +175,15 @@ export const ActivePetProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, [activePet, activeId])
 
+  const setPetSpecies = useCallback((view: PetView) => {
+    setStoredSpecies(view)
+    try {
+      window.localStorage.setItem(SPECIES_KEY, view)
+    } catch {
+      // Same trade as writeStoredId: the choice lasts this visit only.
+    }
+  }, [])
+
   const setPetView = useCallback((view: PetView | null) => {
     const next = view ?? "all"
     setStoredView(next)
@@ -176,18 +192,22 @@ export const ActivePetProvider: React.FC<{ children: React.ReactNode }> = ({
     } catch {
       // Same trade as writeStoredId: the choice lasts this visit only.
     }
-  }, [])
+    if (view) setPetSpecies(view)
+  }, [setPetSpecies])
 
+  // An explicit species pick wins; Parent mode no longer resets it to both.
   const petView: PetView | null =
-    storedView === "dogs" || storedView === "cats"
-      ? storedView
-      : storedView === "all"
-        ? null
-        : activePet?.type === "dog"
-          ? "dogs"
-          : activePet?.type === "cat"
-            ? "cats"
-            : null
+    storedSpecies === "dogs" || storedSpecies === "cats"
+      ? storedSpecies
+      : storedView === "dogs" || storedView === "cats"
+        ? storedView
+        : storedView === "all"
+          ? null
+          : activePet?.type === "dog"
+            ? "dogs"
+            : activePet?.type === "cat"
+              ? "cats"
+              : null
 
   const petVision: PetView | null = storedView === "dogs" || storedView === "cats" ? storedView : null
 
@@ -208,8 +228,9 @@ export const ActivePetProvider: React.FC<{ children: React.ReactNode }> = ({
       petView,
       petVision,
       setPetView,
+      setPetSpecies,
     }),
-    [pets, activePet, isLoading, authLoading, setActivePetId, loadPets, petView, petVision, setPetView]
+    [pets, activePet, isLoading, authLoading, setActivePetId, loadPets, petView, petVision, setPetView, setPetSpecies]
   )
 
   return (

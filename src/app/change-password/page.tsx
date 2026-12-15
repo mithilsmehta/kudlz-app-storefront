@@ -42,7 +42,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 function Rule({ met, children }: { met: boolean; children: React.ReactNode }) {
   return (
     <li
-      className={`flex items-center gap-2 text-[12.5px] ${
+      className={`flex items-center gap-2 text-[13.5px] ${
         met ? "font-medium text-kudlz-primary" : "text-[#7e7fab]"
       }`}
     >
@@ -122,7 +122,7 @@ export default function ChangePasswordPage() {
             <h2 className="kudlz-heading mt-4 text-[21px] leading-tight">
               Password changed
             </h2>
-            <p className="mx-auto mt-2 max-w-[38ch] text-[13.5px] leading-relaxed text-[#7374a4]">
+            <p className="mx-auto mt-2 max-w-[38ch] text-[14.5px] leading-relaxed text-[#7374a4]">
               Use your new password next time you sign in. Taking you back to your
               account settings&hellip;
             </p>
@@ -149,7 +149,7 @@ export default function ChangePasswordPage() {
               <h3 className="kudlz-heading text-[17px] leading-tight md:text-[19px]">
                 Change password
               </h3>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#7374a4]">
+              <p className="mt-1 text-[14px] leading-relaxed text-[#7374a4]">
                 Enter your current password to confirm it&apos;s you, then pick a new
                 one.
               </p>
@@ -199,7 +199,7 @@ export default function ChangePasswordPage() {
             aria-pressed={reveal}
             className="
               mt-4 inline-flex items-center gap-1.5 rounded-full border border-kudlz-border
-              bg-white px-3 py-1.5 text-[12px] font-semibold text-kudlz-primary
+              bg-white px-3 py-1.5 text-[13px] font-semibold text-kudlz-primary
               transition-colors hover:border-[#4a4b8a] hover:bg-[#f2f3f8]
               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary
               focus-visible:ring-offset-2 focus-visible:ring-offset-white
@@ -220,7 +220,7 @@ export default function ChangePasswordPage() {
             disabled={isBusy}
             className="
               mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-kudlz-primary
-              text-[15px] font-bold text-white transition-colors hover:bg-kudlz-dark
+              text-[16px] font-bold text-white transition-colors hover:bg-kudlz-dark
               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary
               focus-visible:ring-offset-2 focus-visible:ring-offset-white
               disabled:cursor-not-allowed disabled:bg-kudlz-primary/40
@@ -236,16 +236,15 @@ export default function ChangePasswordPage() {
         </form>
 
         {/*
-          Said out loud because the opposite is the common assumption. Medusa's
-          customer tokens are stateless JWTs, so there is no server-side session
-          to revoke and a password change cannot sign other devices out.
+          PWD-006: the backend refuses sign-ins made before the change
+          (backend src/lib/session-revocation.ts); this browser gets a fresh one.
 
           Outside the card, in the same muted note style /account-settings uses
           under its fields — it is a caveat about the action, not a field.
         */}
         <p className="mb-6 mt-3 px-1 text-xs leading-relaxed text-[#7e7fab]">
-          Changing your password does not sign you out on other devices. Tokens
-          already issued stay valid until they expire.
+          Changing your password signs you out on your other devices. You stay
+          signed in here.
         </p>
       </div>
     </AccountSubPage>

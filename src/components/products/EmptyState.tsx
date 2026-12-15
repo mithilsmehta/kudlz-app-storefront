@@ -1,4 +1,5 @@
 import { SearchX } from "@/components/icons"
+import { usePageCopy } from "@/lib/useSiteContent"
 import SuggestProductButton from "@/components/product-suggestion/SuggestProductButton"
 
 export default function EmptyState({
@@ -9,6 +10,7 @@ export default function EmptyState({
   /** The listing's search box text; pre-fills the suggestion form. */
   searchTerm?: string
 }) {
+  const t = usePageCopy("shop")
   return (
     <div
       className="
@@ -59,7 +61,7 @@ export default function EmptyState({
           text-kudlz-primary
         "
       >
-        No products found
+        {t("shop.list.none-found", "No products found")}
       </p>
 
       <p
@@ -67,13 +69,13 @@ export default function EmptyState({
           mt-2
           max-w-[300px]
 
-          text-[11px]
+          text-[12px]
           leading-5
 
           text-[#7576a6]
         "
       >
-        Try adjusting your filters or search term to discover more products.
+        {t("shop.list.none-found-line", "Try adjusting your filters or search term to discover more products.")}
       </p>
 
       <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row">
@@ -90,7 +92,7 @@ export default function EmptyState({
             px-5
             py-2.5
 
-            text-[11px]
+            text-[12px]
             font-semibold
 
             text-white
@@ -100,7 +102,7 @@ export default function EmptyState({
             hover:bg-kudlz-dark
           "
         >
-          Clear All Filters
+          {t("shop.list.clear-all-filters", "Clear All Filters")}
         </button>
         <SuggestProductButton source="products_page" searchTerm={searchTerm} />
       </div>

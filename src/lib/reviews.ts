@@ -51,3 +51,12 @@ export function formatReviewDate(iso?: string): string {
   // Fixed to IST so the server (UTC) and the browser render the same day — no hydration mismatch.
   return date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })
 }
+
+/** Same rule as the backend: "Priya S.", or a neutral fallback. */
+export function reviewerDisplayName(first?: string | null, last?: string | null): string {
+  const f = (first || "").trim()
+  const l = (last || "").trim()
+  if (!f && !l) return "KUDLZ customer"
+  if (!f) return `${l.charAt(0).toUpperCase()}.`
+  return l ? `${f} ${l.charAt(0).toUpperCase()}.` : f
+}

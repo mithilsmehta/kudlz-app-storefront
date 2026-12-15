@@ -12,11 +12,14 @@
  * - Show Results simply closes the drawer
  */
 
+import { usePageCopy } from "@/lib/useSiteContent"
 import { X } from "@/components/icons"
+import { useEffect, useRef } from "react"
+import { useFocusTrap } from "@/lib/useFocusTrap"
 
 import {
   EMPTY_FILTERS,
-  FacetProducts,
+  FacetCounts,
   Filters,
   hasActiveFilters,
 } from "@/components/products/filterTypes"
@@ -26,18 +29,41 @@ import FilterPanel from "@/components/products/FilterPanel"
 export default function FilterDrawer({
   open,
   onClose,
-  facetProducts,
+  counts,
   filters,
   onChange,
   resultCount,
 }: {
   open: boolean
   onClose: () => void
-  facetProducts: FacetProducts
+  counts: FacetCounts
   filters: Filters
   onChange: (next: Filters) => void
   resultCount: number
 }) {
+  const t = usePageCopy("shop")
+  const drawer = useRef<HTMLDivElement>(null)
+  const close = useRef(onClose)
+  close.current = onClose
+  useFocusTrap(drawer, open)
+  useEffect(() => {
+    if (!open) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    drawer.current?.querySelector<HTMLButtonElement>("button")?.focus()
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close.current()
+    }
+    const desktop = window.matchMedia("(min-width: 1280px)")
+    const onDesktop = () => { if (desktop.matches) close.current() }
+    document.addEventListener("keydown", onKeyDown)
+    desktop.addEventListener("change", onDesktop)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener("keydown", onKeyDown)
+      desktop.removeEventListener("change", onDesktop)
+    }
+  }, [open])
   if (!open) return null
 
   return (
@@ -72,7 +98,12 @@ export default function FilterDrawer({
       {/* DRAWER */}
 
       <div
+        ref={drawer}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="filter-drawer-title"
         className="
+          catalog-drawer
           relative
 
           flex
@@ -108,7 +139,7 @@ export default function FilterDrawer({
           <div>
             <p
               className="
-                text-[8px]
+                text-[9px]
                 font-bold
                 uppercase
                 tracking-[0.14em]
@@ -116,10 +147,11 @@ export default function FilterDrawer({
                 text-[#8889b2]
               "
             >
-              Refine your search
+              {t("shop.list.refine", "Refine your search")}
             </p>
 
             <h2
+              id="filter-drawer-title"
               className="
                 mt-0.5
 
@@ -130,14 +162,14 @@ export default function FilterDrawer({
                 text-kudlz-primary
               "
             >
-              Filters
+              {t("shop.list.filters", "Filters")}
             </h2>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close filters"
+            aria-label={t("shop.list.close-filters", "Close filters")}
             className="
               flex
               h-9
@@ -179,7 +211,7 @@ export default function FilterDrawer({
           "
         >
           <FilterPanel
-            facetProducts={facetProducts}
+            counts={counts}
             filters={filters}
             onChange={onChange}
           />
@@ -219,7 +251,7 @@ export default function FilterDrawer({
 
               px-4
 
-              text-[11px]
+              text-[12px]
               font-semibold
 
               text-[#535490]
@@ -249,7 +281,7 @@ export default function FilterDrawer({
 
               px-4
 
-              text-[11px]
+              text-[12px]
               font-semibold
 
               text-white
@@ -259,7 +291,7 @@ export default function FilterDrawer({
               hover:bg-kudlz-dark
             "
           >
-            Show {resultCount} {resultCount === 1 ? "Result" : "Results"}
+            {t("shop.list.show-results", "Show {n} {results}").replace("{n}", String(resultCount)).replace("{results}", resultCount === 1 ? t("shop.list.result", "Result") : t("shop.list.results", "Results"))}
           </button>
         </div>
       </div>

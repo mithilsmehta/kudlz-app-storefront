@@ -15,6 +15,6 @@ export const STORE_FALLBACK = {
   socialLinks: [
     { platform: "instagram", url: "https://www.instagram.com/kudlzofficial/" },
     { platform: "youtube", url: "https://www.youtube.com/@kudlzofficial" },
-    { platform: "facebook", url: "https://www.facebook.com/Kudlzofficial" },
+    { platform: "facebook", url: "https://www.facebook.com/profile.php?id=61594620931735" },
   ],
 }

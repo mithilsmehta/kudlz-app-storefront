@@ -7,7 +7,7 @@
  *
  * Reuses the listing page's own building blocks rather than restating them:
  * ProductGrid (and therefore ProductCard, with its wishlist and add-to-cart
- * behaviour) and QuickViewModal. The only things this page owns are the query
+ * behavior) and QuickViewModal. The only things this page owns are the query
  * and the refinement.
  *
  * ── THE CHIPS NOW COME FROM THE SEARCH ENGINE ──────────────────────────────
@@ -32,6 +32,7 @@
  * and renders the rail from that, so the chips stay put and stay clickable.
  */
 
+import { usePageCopy } from "@/lib/useSiteContent"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useMemo, useState } from "react"
@@ -81,6 +82,7 @@ const titleCase = (slug: string) =>
 const byCountDesc = (a: Chip, b: Chip) => b.count - a.count
 
 export default function SearchResults() {
+  const t = usePageCopy("shop")
   const router = useRouter()
   const searchParams = useSearchParams()
 
@@ -282,15 +284,15 @@ export default function SearchResults() {
           shows the current term above these results.
          ================================================== */}
 
-      <div className="kudlz-container pb-10 pt-4 md:pt-6">
+      <div className="catalog-header kudlz-container pb-10 pt-4 md:pt-6">
         <h1 className="kudlz-heading text-[24px] md:text-[28px]">
-          {trimmed ? <>Results for &ldquo;{trimmed}&rdquo;</> : "Search"}
+          {trimmed ? <>{t("shop.search.results-for", "Results for")} &ldquo;{trimmed}&rdquo;</> : t("shop.search.search", "Search")}
         </h1>
 
         {trimmed && !isLoading && !error && (
-          <p className="mt-1.5 text-[13px] text-[#8283ae]">
-            {count} {count === 1 ? "product" : "products"} found
-            {activeChip && <> · refined by {activeChip.label}</>}
+          <p className="mt-1.5 text-[14px] text-[#8283ae]">
+            {count} {count === 1 ? t("shop.list.product", "product") : t("shop.list.products-lower", "products")} {t("shop.search.found", "found")}
+            {activeChip && <> · {t("shop.search.refined-by", "refined by")} {activeChip.label}</>}
           </p>
         )}
 
@@ -305,7 +307,7 @@ export default function SearchResults() {
               onClick={() => setActiveChip(null)}
               aria-pressed={activeChip === null}
               className={`
-                shrink-0 rounded-full border px-4 py-2 text-[12.5px] font-semibold transition-colors
+                shrink-0 rounded-full border px-4 py-2 text-[13.5px] font-semibold transition-colors
                 ${
                   activeChip === null
                     ? "border-[var(--kudlz-coral)] bg-kudlz-coral-light text-kudlz-coral-ink"
@@ -328,7 +330,7 @@ export default function SearchResults() {
                   onClick={() => setActiveChip(active ? null : chip)}
                   aria-pressed={active}
                   className={`
-                    shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-[12.5px] font-semibold transition-colors
+                    shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-[13.5px] font-semibold transition-colors
                     ${
                       active
                         ? "border-[var(--kudlz-coral)] bg-kudlz-coral-light text-kudlz-coral-ink"
@@ -357,33 +359,35 @@ export default function SearchResults() {
                 />
               </span>
               <p className="kudlz-heading mt-4 text-[18px]">
-                What are you looking for?
+                {t("shop.search.empty-title", "What are you looking for?")}
               </p>
-              <p className="mt-1.5 text-[13px] text-[#8283ae]">
-                Search for a brand, a food type, or your pet&rsquo;s name for
-                it.
+              <p className="mt-1.5 text-[14px] text-[#8283ae]">
+                {t("shop.search.empty-line", "Search for a brand, a food type, or your pet’s name for it.")}
               </p>
             </div>
           ) : isLoading ? (
             <div className="flex min-h-[300px] items-center justify-center">
               <Spinner
                 className="h-8 w-8 text-[var(--kudlz-green)]"
-                label="Searching products"
+                label={t("shop.search.searching", "Searching products")}
               />
             </div>
           ) : error ? (
             <div className="flex min-h-[300px] flex-col items-center justify-center text-center">
-              <p className="kudlz-heading text-[18px]">Search is unavailable</p>
-              <p className="mt-1.5 max-w-[380px] text-[13px] text-[#8283ae]">
-                {error}
+              <p className="kudlz-heading text-[18px]">{t("shop.search.unavailable", "Search is unavailable")}</p>
+              <p className="mt-1.5 max-w-[380px] text-[14px] text-[#8283ae]">
+                {t("shop.search.error-line", error)}
               </p>
               <button
                 type="button"
                 onClick={() => router.refresh()}
-                className="mt-5 rounded-full bg-[var(--kudlz-green)] px-5 py-2.5 text-[12px] font-semibold text-white transition-colors hover:bg-[var(--kudlz-green-hover)]"
+                className="mt-5 rounded-full bg-[var(--kudlz-green)] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--kudlz-green-hover)]"
               >
-                Try again
+                {t("shop.search.try-again", "Try again")}
               </button>
+              <div className="mt-4">
+                <SuggestProductButton source="search_page" searchTerm={trimmed} />
+              </div>
             </div>
           ) : products.length === 0 ? (
             <div className="flex min-h-[300px] flex-col items-center justify-center text-center">
@@ -394,18 +398,17 @@ export default function SearchResults() {
                 />
               </span>
               <p className="kudlz-heading mt-4 text-[18px]">
-                No matches for &ldquo;{trimmed}&rdquo;
+                {t("shop.search.no-matches", "No matches for")} &ldquo;{trimmed}&rdquo;
               </p>
-              <p className="mt-1.5 max-w-[400px] text-[13px] text-[#8283ae]">
-                Check the spelling, try a broader word, or browse the full
-                catalogue instead.
+              <p className="mt-1.5 max-w-[400px] text-[14px] text-[#8283ae]">
+                {t("shop.search.no-matches-line", "Check the spelling, try a broader word, or browse the full catalogue instead.")}
               </p>
               <div className="mt-5 flex flex-col items-center gap-3 sm:flex-row">
                 <Link
                   href="/products"
-                  className="inline-flex min-h-[40px] items-center rounded-full bg-[var(--kudlz-green)] px-5 py-2.5 text-[12px] font-semibold text-white transition-colors hover:bg-[var(--kudlz-green-hover)]"
+                  className="inline-flex min-h-[40px] items-center rounded-full bg-[var(--kudlz-green)] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--kudlz-green-hover)]"
                 >
-                  Browse all products
+                  {t("shop.search.browse-all", "Browse all products")}
                 </Link>
                 <SuggestProductButton source="search_page" searchTerm={trimmed} />
               </div>
@@ -415,7 +418,7 @@ export default function SearchResults() {
               <ProductGrid
                 products={products}
                 onQuickView={setQuickView}
-                variant="search"
+                variant="reference"
                 columns={5}
               />
 
@@ -438,7 +441,7 @@ export default function SearchResults() {
                             inline-block rounded-full
                             border border-[var(--kudlz-border)] bg-white
                             px-4 py-2
-                            text-[12.5px] text-[#51528e]
+                            text-[13.5px] text-[#51528e]
                             transition-colors hover:border-[#babbd2]
                           "
                         >
@@ -455,7 +458,7 @@ export default function SearchResults() {
               <div className="mt-8">
                 <Link
                   href={`/products?q=${encodeURIComponent(trimmed)}`}
-                  className="text-[12.5px] font-semibold text-[var(--kudlz-orange)] transition-opacity hover:opacity-75"
+                  className="text-[13.5px] font-semibold text-[var(--kudlz-orange)] transition-opacity hover:opacity-75"
                 >
                   Filter these results in the full catalogue →
                 </Link>

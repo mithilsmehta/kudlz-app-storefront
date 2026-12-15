@@ -2,6 +2,7 @@ import { marked } from "marked"
 import sanitizeHtml from "sanitize-html"
 
 import SectionHead from "@/components/pet-department/SectionHead"
+import { getPageCopy } from "@/lib/strapi"
 import { ChevronDown } from "@/components/icons"
 import { markdownToSafeHtml, PROSE_CLASS } from "@/components/seo/SeoContent"
 
@@ -55,19 +56,16 @@ function Chevron() {
  * server-rendered HTML (and so to crawlers and the FAQPage JSON-LD) whether
  * or not a visitor opens it. The guide's first section starts open.
  */
-export default function BreedGuide({
+export default async function BreedGuide({
   breedName,
   content,
   faqs,
-  guideIndex,
-  faqIndex,
 }: {
   breedName: string
   content?: string | null
   faqs: GuideFaq[]
-  guideIndex: number
-  faqIndex: number
 }) {
+  const t = await getPageCopy("shop-by-need")
   const guide = content?.trim() ? splitGuide(content) : null
 
   return (
@@ -77,18 +75,17 @@ export default function BreedGuide({
           <div className="kudlz-container grid gap-8 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-14">
             <div className="lg:sticky lg:top-28 lg:self-start">
               <SectionHead
-                index={guideIndex}
                 id="breed-guide"
-                eyebrow="Breed guide"
+                eyebrow={t("shop-by-need.breed-guide", "Breed guide")}
                 title={
                   <>
-                    Know your <span className="text-[var(--dept-highlight)]">{breedName}</span>
+                    {t("shop-by-need.know-your", "Know your")} <span className="text-[var(--dept-highlight)]">{breedName}</span>
                   </>
                 }
               />
               {guide.sections.length > 0 && (
-                <p className="mt-2 text-[12.5px] text-[#8283ae]">
-                  {guide.sections.length} sections · tap any one to open it
+                <p className="mt-2 text-[13.5px] text-[#8283ae]">
+                  {t("shop-by-need.n-sections", "{n} sections · tap any one to open it").replace("{n}", String(guide.sections.length))}
                 </p>
               )}
             </div>
@@ -96,7 +93,7 @@ export default function BreedGuide({
             <div className="min-w-0">
               {guide.intro && (
                 <div
-                  className={`rounded-[22px] border border-[var(--dept-line)] bg-white p-5 md:p-7 md:text-[15px] ${PROSE_CLASS}`}
+                  className={`rounded-[22px] border border-[var(--dept-line)] bg-white p-5 md:p-7 md:text-[16px] ${PROSE_CLASS}`}
                   dangerouslySetInnerHTML={{ __html: markdownToSafeHtml(guide.intro) }}
                 />
               )}
@@ -110,17 +107,14 @@ export default function BreedGuide({
                       className="group overflow-hidden rounded-[18px] border border-[var(--dept-line)] bg-white transition-shadow open:shadow-[0_18px_40px_-28px_rgba(0,2,90,0.45)]"
                     >
                       <summary className={SUMMARY}>
-                        <span className="dept-display w-8 shrink-0 text-[20px] tabular-nums !text-[var(--dept-highlight)] md:text-[22px]">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        <h3 className="text-[15px] font-semibold leading-snug text-[var(--dept-ink)] md:text-[16.5px]">
+                        <h3 className="text-[16px] font-semibold leading-snug text-[var(--dept-ink)] md:text-[16.5px]">
                           {section.title}
                         </h3>
                         <Chevron />
                       </summary>
                       {section.body && (
                         <div
-                          className={`border-t border-[var(--dept-line)] px-5 pb-6 pt-4 md:pl-[4.5rem] md:pr-8 md:text-[15px] ${PROSE_CLASS}`}
+                          className={`border-t border-[var(--dept-line)] px-5 pb-6 pt-4 md:pl-[4.5rem] md:pr-8 md:text-[16px] ${PROSE_CLASS}`}
                           dangerouslySetInnerHTML={{ __html: markdownToSafeHtml(section.body) }}
                         />
                       )}
@@ -138,15 +132,14 @@ export default function BreedGuide({
           <div className="kudlz-container grid gap-8 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-14">
             <div className="lg:sticky lg:top-28 lg:self-start">
               <SectionHead
-                index={faqIndex}
                 id="breed-faqs"
-                eyebrow="FAQs"
+                eyebrow={t("shop-by-need.faqs", "FAQs")}
                 title={
                   <>
-                    Questions, <span className="text-[var(--dept-highlight)]">answered</span>
+                    {t("shop-by-need.questions", "Questions,")} <span className="text-[var(--dept-highlight)]">{t("shop-by-need.answered", "answered")}</span>
                   </>
                 }
-                intro={`What pet parents most often ask about the ${breedName}.`}
+                intro={t("shop-by-need.faq-intro", "What pet parents most often ask about the {name}.").replace("{name}", breedName)}
               />
             </div>
 
@@ -154,13 +147,13 @@ export default function BreedGuide({
               {faqs.map((faq, i) => (
                 <details key={`${faq.question}-${i}`} className="group">
                   <summary className={SUMMARY}>
-                    <h3 className="text-[14.5px] font-semibold leading-snug text-[var(--dept-ink)] md:text-[15.5px]">
+                    <h3 className="text-[15.5px] font-semibold leading-snug text-[var(--dept-ink)] md:text-[16.5px]">
                       {faq.question}
                     </h3>
                     <Chevron />
                   </summary>
                   <div
-                    className="px-5 pb-5 text-[14px] leading-relaxed text-[#5e5f97] md:px-6"
+                    className="px-5 pb-5 text-[15px] leading-relaxed text-[#5e5f97] md:px-6"
                     dangerouslySetInnerHTML={{
                       __html: sanitizeHtml(marked.parseInline(faq.answer, { async: false }) as string),
                     }}

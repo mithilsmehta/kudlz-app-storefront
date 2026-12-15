@@ -102,7 +102,7 @@ export {
   Waves,
   Sprout,
   WheatOff,
-  /* Kudlz & Care (src/app/kudlz-care) */
+  /* KUDLZ Care (src/app/kudlz-care) */
   Brain,
   /* Contact (src/app/contact) */
   MessageCircle,
@@ -122,6 +122,11 @@ export {
   /* Product reviews (src/components/product/reviews) */
   Play,
   BadgeCheck,
+  /* Wellness Book sections (src/components/petopedia/WellnessSections.tsx) */
+  Syringe,
+  Stethoscope,
+  Video,
+  History,
 } from "lucide-react"
 
 

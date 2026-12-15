@@ -11,11 +11,10 @@
  *
  * Only the words differ per pet, and they live in STORES below.
  *
- * Editorial content — the Dogs/Cats entry in Strapi, plus the life stages and
- * guides it borrows from Kudlz & Care — is resolved here on the server, so it
- * is in the first HTML. Products are the live Medusa catalogue's and load in
- * the browser. lib/petDepartment.ts says which CMS field feeds which section
- * and what each falls back to.
+ * The page's words and pictures are Strapi's Page Text "Dog and Cat pages"
+ * (read in PetStore through usePageCopy / usePageImage, with the built-in
+ * text as the fallback). Products are the live Medusa catalogue's and load in
+ * the browser.
  *
  * The fonts are scoped to this page via CSS variables on the wrapper below;
  * the rest of the storefront keeps its own pairing.
@@ -24,9 +23,9 @@
 import type { Metadata } from "next"
 
 import { bodyFont as body, displayFont as display } from "@/lib/fonts"
-import PetStorePage from "@/components/zip-reference/PetStore"
+import PetStorePage from "@/components/pet-department/PetStore"
 import JsonLd from "@/components/seo/JsonLd"
-import type { DepartmentPet } from "@/lib/petDepartment"
+import type { DepartmentPet } from "@/lib/petMenu"
 import { breadcrumbListSchema, faqPageSchema } from "@/lib/seo/schema"
 import { getCategorySeo } from "@/lib/strapi"
 
@@ -52,7 +51,7 @@ export async function petDepartmentMetadata(pet: DepartmentPet): Promise<Metadat
   const seo = (await getCategorySeo(store.seoHandle))?.seo
 
   return {
-    title: seo?.metaTitle || store.title,
+    title: seo?.metaTitle ? { absolute: seo.metaTitle } : store.title,
     description: seo?.metaDescription || store.description,
     keywords: seo?.keywords,
     robots: seo?.noIndex ? { index: false, follow: false } : undefined,

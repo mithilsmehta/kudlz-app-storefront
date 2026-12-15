@@ -8,17 +8,19 @@
 
 import { Cookie } from "@/components/icons"
 import { useConsent } from "@/context/ConsentContext"
+import { usePageCopy } from "@/lib/useSiteContent"
 
 export default function CookieSettingsLink() {
   const { openPreferences } = useConsent()
+  const t = usePageCopy("site")
 
   return (
     <button
       type="button"
       onClick={() => openPreferences(true)}
-      className="hover:underline"
+      className="py-0.5 hover:underline"
     >
-      Cookie Settings
+      {t("site.legal-cookies", "Cookie Settings")}
     </button>
   )
 }

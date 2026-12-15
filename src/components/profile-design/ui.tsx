@@ -111,7 +111,7 @@ export function Rail({ children }: { children: ReactNode }) {
   );
 }
 
-const BREED_IMG: Record<string, string> = { "Golden Retriever": "golden-retriever", "Labrador Retriever": "labrador-retriever", "German Shepherd": "german-shepherd", Beagle: "beagle", "Shih Tzu": "shih-tzu", Rottweiler: "rottweiler", Boxer: "boxer", "Indie / Desi": "indie-desi", Persian: "persian", "Persian Cat": "persian", "British Shorthair": "british-shorthair", "Maine Coon": "maine-coon", Bengal: "bengal" };
+const BREED_IMG: Record<string, string> = { "Golden Retriever": "golden-retriever", "Labrador": "labrador-retriever", "Labrador Retriever": "labrador-retriever", "German Shepherd": "german-shepherd", Beagle: "beagle", "Shih Tzu": "shih-tzu", Rottweiler: "rottweiler", Boxer: "boxer", "Indie / Desi": "indie-desi", Persian: "persian", "Persian Cat": "persian", "British Shorthair": "british-shorthair", "Maine Coon": "maine-coon", Bengal: "bengal", "Indie Cat": "indie-cat" };
 export function BreedIcon({ name, className = "", size = 72 }: { name: string; className?: string; size?: number }) {
   const f = BREED_IMG[name];
   if (!f) return null;

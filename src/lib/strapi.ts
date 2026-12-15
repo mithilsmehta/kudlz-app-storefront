@@ -1,5 +1,6 @@
 // CI/CD pipeline test - safe to remove after confirming auto-deploy works.
 import { slugify } from "./slugify"
+import { STRAPI_TAG } from "./revalidate"
 import { BUY_2_GET_1_TAG } from "./productTags"
 import { BREED_PROFILES, type BreedProfile } from "./breeds"
 import { brands as BRAND_REGISTRY, type Brand } from "./brands"
@@ -92,7 +93,8 @@ async function strapiFetch(path: string) {
     isDraft
       ? { cache: "no-store", headers: draftHeaders(true) }
       : {
-          next: { revalidate: STRAPI_REVALIDATE_SECONDS },
+          // Strapi's webhook refreshes this tag at once (app/api/revalidate).
+          next: { revalidate: STRAPI_REVALIDATE_SECONDS, tags: [STRAPI_TAG] },
           signal: AbortSignal.timeout(STRAPI_TIMEOUT_MS),
         }
   )
@@ -235,6 +237,42 @@ export interface StrapiHomePage {
   heroSlides: StrapiHeroSlide[]
   heroFeatures: StrapiIconLabel[]
 
+  playHomeAnimations?: boolean
+  /** Page text lines by key (Home Page > Page text), see useHomeCopy. */
+  copy?: Record<string, string>
+  /** Page pictures by key (Home Page > Page pictures), see useHomeImage. */
+  copyImages?: Record<string, { url: string; alt?: string }>
+  welcomeTitleLead?: string
+  welcomeTitleTrail?: string
+  welcomeSubtitle?: string
+  welcomeNamePrompt?: string
+  welcomePrimaryCtaLabel?: string
+  welcomeSecondaryCtaLabel?: string
+  dogCardEyebrow?: string
+  dogCardTitle?: string
+  dogCardLinkLabel?: string
+  catCardEyebrow?: string
+  catCardTitle?: string
+  catCardLinkLabel?: string
+  offersTitle?: string
+  offersSubtitle?: string
+  helpTitle?: string
+  helpSubtitle?: string
+
+  dayTitle?: string
+  dayLede?: string
+  breakfastTitle?: string
+  lunchTitle?: string
+  lunchLede?: string
+  sunsetTitle?: string
+  duskTitle?: string
+  welcomeSceneDogImageUrl?: string
+  welcomeSceneCatImageUrl?: string
+  dogCardImageUrl?: string
+  catCardImageUrl?: string
+  helpImageDogUrl?: string
+  helpImageCatUrl?: string
+
   shopByPetEyebrow?: string
   shopByPetTitle?: string
   shopByPetSubtitle?: string
@@ -264,7 +302,7 @@ export interface StrapiHomePage {
    * That is not a bug: each component pairs its read with a hardcoded
    * fallback, so the page renders its designed copy either way. Declaring the
    * fields here is what lets TypeScript see that, instead of failing the
-   * build on names it cannot find — the site's behaviour is identical with or
+   * build on names it cannot find — the site's behavior is identical with or
    * without this block. None of these components are currently rendered (see
    * components/home/HomeClient.tsx's own note on this) but the fields stay
    * typed so that compiling the repo doesn't depend on whether they're wired
@@ -366,10 +404,67 @@ const HOME_PAGE_POPULATE = [
   "populate[heroSlides][populate][image]=true",
   "populate[heroSlides][populate][mobileImage]=true",
   "populate[heroFeatures]=true",
+  "populate[copyLines]=true",
+  "populate[copyImages][populate][image]=true",
+  "populate[welcomeSceneDogImage]=true",
+  "populate[welcomeSceneCatImage]=true",
+  "populate[dogCardImage]=true",
+  "populate[catCardImage]=true",
+  "populate[helpImageDog]=true",
+  "populate[helpImageCat]=true",
   "populate[ecosystemVerticals]=true",
   "populate[faqs]=true",
   "populate[seo][populate][metaImage]=true",
 ].join("&")
+
+/** One page's text lines and pictures by key (Strapi: Page Text). */
+export interface StrapiPageText {
+  copy: Record<string, string>
+  images: Record<string, { url: string; alt?: string }>
+}
+
+/** One entry's text lines and pictures, by key. */
+const toPageText = (lines: any[] | undefined, pictures: any[] | undefined): StrapiPageText => ({
+  copy: Object.fromEntries((lines ?? []).filter((l: any) => l?.key && typeof l.text === "string" && l.text.trim()).map((l: any) => [l.key, l.text.trim()])),
+  images: Object.fromEntries((pictures ?? []).map((i: any) => [i?.key, { url: mediaUrl(i?.image), alt: i?.alt || undefined }]).filter(([k, v]: any) => k && v.url)),
+})
+
+const PET_PAGE_TEXT_POPULATE = "?populate[copyLines]=true&populate[copyImages][populate][image]=true"
+
+/**
+ * Every Page Text entry of this store, by page ("offers", "kudlz-care", ...), plus Strapi's Dogs page and Cats page
+ * (the words and pictures of /dog and /cat, KUDLZ only) as "dog-page" and "cat-page". Empty when Strapi is unreachable.
+ */
+export async function getPageTexts(): Promise<Record<string, StrapiPageText>> {
+  return dedupe("page-texts", async () => {
+    const kudlz = STORE_SLUG === "kudlz"
+    const [list, dogPage, catPage] = await Promise.all([
+      fetchStrapiList<any>(
+        `page-texts?filters[store][slug][$eq]=${STORE_SLUG}&populate[lines]=true&populate[pictures][populate][image]=true&pagination[pageSize]=100`
+      ),
+      kudlz ? fetchSingleType<any>("dog-page" + PET_PAGE_TEXT_POPULATE) : null,
+      kudlz ? fetchSingleType<any>("cat-page" + PET_PAGE_TEXT_POPULATE) : null,
+    ])
+    const texts: Record<string, StrapiPageText> = Object.fromEntries(
+      list.filter((p: any) => p?.page).map((p: any) => [p.page, toPageText(p.lines, p.pictures)])
+    )
+    if (dogPage) texts["dog-page"] = toPageText(dogPage.copyLines, dogPage.copyImages)
+    if (catPage) texts["cat-page"] = toPageText(catPage.copyLines, catPage.copyImages)
+    return texts
+  })
+}
+
+/** Server components: `const t = await getPageCopy("faq")`, then `t("faq.still-need-help", "Still need help?")`. */
+export async function getPageCopy(page: string): Promise<(key: string, fallback: string) => string> {
+  const copy = (await getPageTexts())[page]?.copy
+  return (key, fallback) => copy?.[key] || fallback
+}
+
+/** Server components: `const img = await getPageImage("faq")`, then `img("faq.img-dog", "/images/dog.webp")`. */
+export async function getPageImage(page: string): Promise<(key: string, fallback: string) => string> {
+  const images = (await getPageTexts())[page]?.images
+  return (key, fallback) => images?.[key]?.url || fallback
+}
 
 /**
  * A collectionType now (one entry per brand, matching About/Contact Page) —
@@ -403,6 +498,40 @@ export async function getHomePage(): Promise<StrapiHomePage | null> {
         secondaryCtaLink: s.secondaryCtaLink,
       })),
       heroFeatures: (data.heroFeatures ?? []).map((f: any) => ({ icon: f.icon, label: f.label, sub: f.sub })),
+
+      playHomeAnimations: data.playHomeAnimations,
+      copy: Object.fromEntries((data.copyLines ?? []).filter((l: any) => l?.key && typeof l.text === "string" && l.text.trim()).map((l: any) => [l.key, l.text.trim()])),
+      copyImages: Object.fromEntries((data.copyImages ?? []).map((i: any) => [i?.key, { url: mediaUrl(i?.image), alt: i?.alt || undefined }]).filter(([k, v]: any) => k && v.url)),
+      welcomeTitleLead: data.welcomeTitleLead,
+      welcomeTitleTrail: data.welcomeTitleTrail,
+      welcomeSubtitle: data.welcomeSubtitle,
+      welcomeNamePrompt: data.welcomeNamePrompt,
+      welcomePrimaryCtaLabel: data.welcomePrimaryCtaLabel,
+      welcomeSecondaryCtaLabel: data.welcomeSecondaryCtaLabel,
+      dogCardEyebrow: data.dogCardEyebrow,
+      dogCardTitle: data.dogCardTitle,
+      dogCardLinkLabel: data.dogCardLinkLabel,
+      catCardEyebrow: data.catCardEyebrow,
+      catCardTitle: data.catCardTitle,
+      catCardLinkLabel: data.catCardLinkLabel,
+      offersTitle: data.offersTitle,
+      offersSubtitle: data.offersSubtitle,
+      helpTitle: data.helpTitle,
+      helpSubtitle: data.helpSubtitle,
+
+      dayTitle: data.dayTitle,
+      dayLede: data.dayLede,
+      breakfastTitle: data.breakfastTitle,
+      lunchTitle: data.lunchTitle,
+      lunchLede: data.lunchLede,
+      sunsetTitle: data.sunsetTitle,
+      duskTitle: data.duskTitle,
+      welcomeSceneDogImageUrl: mediaUrl(data.welcomeSceneDogImage),
+      welcomeSceneCatImageUrl: mediaUrl(data.welcomeSceneCatImage),
+      dogCardImageUrl: mediaUrl(data.dogCardImage),
+      catCardImageUrl: mediaUrl(data.catCardImage),
+      helpImageDogUrl: mediaUrl(data.helpImageDog),
+      helpImageCatUrl: mediaUrl(data.helpImageCat),
 
       shopByPetEyebrow: data.shopByPetEyebrow,
       shopByPetTitle: data.shopByPetTitle,
@@ -466,44 +595,17 @@ export interface StrapiExpertNote {
 }
 
 /**
- * The part of the Dogs/Cats entry every page needs: the mega menu renders on
- * every route, so the root layout loads this. Kept deliberately small — the
- * page-only sections are StrapiPetDepartment below, fetched by /dog and /cat
- * alone, so the menu does not carry the whole page into every page's HTML.
+ * The Dogs / Cats menu in the header (Strapi: "Dogs menu" / "Cats menu"). The mega menu renders on every route,
+ * so the root layout loads this. The /dog and /cat pages themselves read Page Text "Dog and Cat pages".
  */
 export interface StrapiPetPage {
-  heroEyebrow?: string
-  heroTitle?: string
-  heroSubtitle?: string
   heroImageUrl?: string
-  heroCtaLabel?: string
-  heroCtaLink?: string
-  categorySectionTitle?: string
-  megaMenuCategories: StrapiNavCategory[]
-  popularBrandsTitle?: string
   popularBrands: { label: string; url: string }[]
-  breedGridTitle?: string
   breedGrid: StrapiBreed[]
   megaMenuFeature?: StrapiPromoCard
-  /** The first collection, so the menu can fall back to it without loading them all. */
-  firstCollection?: StrapiPromoCard
 }
 
-/** Everything the /dog and /cat pages read, on top of StrapiPetPage. */
-export interface StrapiPetDepartment extends StrapiPetPage {
-  lifeStagesTitle?: string
-  needsTitle?: string
-  needs: StrapiNeedTag[]
-  collectionsTitle?: string
-  collections: StrapiPromoCard[]
-  expertNote?: StrapiExpertNote
-  guidesTitle?: string
-}
-
-const PET_PAGE_POPULATE =
-  "heroImage,megaMenuCategories.items,popularBrands,breedGrid.image,megaMenuFeature.image,collections.image"
-
-const PET_DEPARTMENT_POPULATE = `${PET_PAGE_POPULATE},needs,expertNote.image`
+const PET_PAGE_POPULATE = "heroImage,popularBrands,breedGrid.image,megaMenuFeature.image"
 
 const toPromoCard = (d: any): StrapiPromoCard | undefined =>
   d?.title
@@ -518,49 +620,11 @@ const toPromoCard = (d: any): StrapiPromoCard | undefined =>
     : undefined
 
 const toPetPage = (data: any): StrapiPetPage => ({
-  heroEyebrow: data.heroEyebrow,
-  heroTitle: data.heroTitle,
-  heroSubtitle: data.heroSubtitle,
   heroImageUrl: mediaUrl(data.heroImage),
-  heroCtaLabel: data.heroCtaLabel,
-  heroCtaLink: data.heroCtaLink,
-  categorySectionTitle: data.categorySectionTitle,
-  megaMenuCategories: (data.megaMenuCategories ?? []).map((c: any) => ({
-    label: c.label,
-    link: c.link,
-    items: (c.items ?? []).map(toLink),
-  })),
-  popularBrandsTitle: data.popularBrandsTitle,
   popularBrands: (data.popularBrands ?? []).map(toLink),
-  breedGridTitle: data.breedGridTitle,
   // /shop-by-breed only redirects to /shop-by-need; link the final URL (QA BUG-025).
   breedGrid: (data.breedGrid ?? []).map((b: any) => ({ name: b.name, imageUrl: mediaUrl(b.image), link: b.link?.replace(/^\/shop-by-breed(?=\/|$)/, "/shop-by-need") })),
   megaMenuFeature: toPromoCard(data.megaMenuFeature),
-  firstCollection: toPromoCard(data.collections?.[0]),
-})
-
-const toPetDepartment = (data: any): StrapiPetDepartment => ({
-  ...toPetPage(data),
-  lifeStagesTitle: data.lifeStagesTitle,
-  needsTitle: data.needsTitle,
-  needs: (data.needs ?? [])
-    .filter((n: any) => n?.needId && n?.label)
-    .map((n: any) => ({ needId: n.needId, label: n.label, description: n.description })),
-  collectionsTitle: data.collectionsTitle,
-  collections: (data.collections ?? [])
-    .map(toPromoCard)
-    .filter((c: StrapiPromoCard | undefined): c is StrapiPromoCard => !!c),
-  expertNote: data.expertNote?.quote
-    ? {
-        quote: data.expertNote.quote,
-        name: data.expertNote.name,
-        credentials: data.expertNote.credentials,
-        imageUrl: mediaUrl(data.expertNote.image),
-        ctaLabel: data.expertNote.ctaLabel,
-        ctaLink: data.expertNote.ctaLink,
-      }
-    : undefined,
-  guidesTitle: data.guidesTitle,
 })
 
 export async function getDogsPage(): Promise<StrapiPetPage | null> {
@@ -574,18 +638,6 @@ export async function getCatsPage(): Promise<StrapiPetPage | null> {
   return dedupe("cats-page", async () => {
     const data = await fetchSingleType<any>(`cats-page?populate=${PET_PAGE_POPULATE}`)
     return data ? toPetPage(data) : null
-  })
-}
-
-/** The full Dogs or Cats entry, for the /dog and /cat pages themselves. */
-export async function getPetDepartment(
-  pet: "dogs" | "cats",
-): Promise<StrapiPetDepartment | null> {
-  const type = pet === "dogs" ? "dogs-page" : "cats-page"
-
-  return dedupe(`${type}-department`, async () => {
-    const data = await fetchSingleType<any>(`${type}?populate=${PET_DEPARTMENT_POPULATE}`)
-    return data ? toPetDepartment(data) : null
   })
 }
 
@@ -827,6 +879,17 @@ export interface StrapiOfferCampaign {
 
 export interface StrapiOffersPage {
   seo?: StrapiSeo
+  pageKicker?: string
+  pageHeadline?: string
+  pageLede?: string
+  primaryCtaLabel?: string
+  secondaryCtaLabel?: string
+  waysTitle?: string
+  buyTwoTitle?: string
+  buyTwoSubtitle?: string
+  codesTitle?: string
+  codesIntro?: string
+  flashTitle?: string
   heroEyebrow?: string
   heroTitle?: string
   heroSubtitle?: string
@@ -926,6 +989,17 @@ export async function getOffersPage(): Promise<StrapiOffersPage | null> {
       heroEyebrow: data.heroEyebrow,
       heroTitle: data.heroTitle,
       heroSubtitle: data.heroSubtitle,
+      pageKicker: data.pageKicker || undefined,
+      pageHeadline: data.pageHeadline || undefined,
+      pageLede: data.pageLede || undefined,
+      primaryCtaLabel: data.primaryCtaLabel || undefined,
+      secondaryCtaLabel: data.secondaryCtaLabel || undefined,
+      waysTitle: data.waysTitle || undefined,
+      buyTwoTitle: data.buyTwoTitle || undefined,
+      buyTwoSubtitle: data.buyTwoSubtitle || undefined,
+      codesTitle: data.codesTitle || undefined,
+      codesIntro: data.codesIntro || undefined,
+      flashTitle: data.flashTitle || undefined,
       heroCtaLabel: data.heroCtaLabel,
       heroImageUrl: mediaUrl(data.heroImage),
       heroCouponCode: data.heroCouponCode,
@@ -1230,6 +1304,8 @@ export interface StrapiArticle {
   category?: string
   coverImageUrl?: string
   order: number
+  /** Strapi Blog Post SEO block; the content team's built-in guides have none. */
+  seo?: StrapiSeo
 }
 
 export interface StrapiLifeStageCard {
@@ -1282,13 +1358,13 @@ export interface StrapiLearnPage {
 export async function getBlogPosts(): Promise<StrapiArticle[]> {
   return dedupe("blog-posts", async () => {
     const data = await fetchStrapiList<any>(
-      `blog-posts?sort=order:asc&pagination[pageSize]=100&filters[store][slug][$eq]=${STORE_SLUG}&populate=coverImage`,
+      `blog-posts?sort=order:asc&pagination[pageSize]=100&filters[store][slug][$eq]=${STORE_SLUG}&populate[coverImage]=true&populate[seo]=true`,
     )
     return data.map(toArticle)
   })
 }
 
-/** The Kudlz & Care text fields that are plain strings on the Strapi entry. */
+/** The KUDLZ Care text fields that are plain strings on the Strapi entry. */
 const CARE_COPY_KEYS = Object.keys(CARE_COPY) as (keyof CareCopy)[]
 
 const toArticle = (d: any): StrapiArticle => ({
@@ -1299,6 +1375,7 @@ const toArticle = (d: any): StrapiArticle => ({
   category: d.category,
   coverImageUrl: mediaUrl(d.coverImage),
   order: d.order ?? 0,
+  seo: toSeo(d.seo),
 })
 
 const linesOf = (text?: string): string[] =>
@@ -1309,7 +1386,7 @@ const linesOf = (text?: string): string[] =>
 
 export async function getLearnPage(): Promise<StrapiLearnPage | null> {
   /*
-   * The section is called Kudlz & Care now, but the Strapi content type is still
+   * The section is called KUDLZ Care now, but the Strapi content type is still
    * `health-wellness-page`. The UID is deliberately left alone: entries are
    * keyed to it, so renaming it would orphan the existing content rather than
    * move it. Treat the name here as the CMS's internal id, not as a label.
@@ -1379,7 +1456,7 @@ export interface StrapiBlogPage {
 
 const BLOG_COPY_KEYS = Object.keys(BLOG_COPY) as (keyof BlogCopy)[]
 
-/** The words around the journal's guides. The guides are the Kudlz & Care articles (see getLearnPage). */
+/** The words around the journal's guides. The guides are the KUDLZ Care articles (see getLearnPage). */
 export async function getBlogPage(): Promise<StrapiBlogPage | null> {
   return dedupe("blog-page", async () => {
     const data = await fetchSingleType<any>(`blog-page?populate=ctaLinks,seo.metaImage`)
@@ -1416,8 +1493,6 @@ export interface StrapiStore {
   whatsappNumber?: string
   websiteUrl?: string
   logoUrl?: string
-  primaryColor?: string
-  secondaryColor?: string
   seo?: {
     metaTitle?: string
     metaDescription?: string
@@ -1433,7 +1508,6 @@ export interface StrapiStore {
   legalEntity?: StrapiLegalEntity
   cookieBanner?: StrapiCookieBanner
   /** The reassurance strip (Authentic Products, Fast Delivery, ...) reused across category, breed and account pages. */
-  trustBadges?: StrapiIconLabel[]
 }
 
 /** Registered-business details shown at the foot of the legal pages. One set per brand, edited on Store. */
@@ -1467,7 +1541,7 @@ export interface StrapiCookieBanner {
 export async function getStore(): Promise<StrapiStore | null> {
   const data = await dedupe("store", () =>
     fetchStrapiSingle<any>(
-      `stores?filters[slug][$eq]=${STORE_SLUG}&populate=socialLinks&populate=logo&populate=seo&populate=legalEntity&populate=cookieBanner&populate=trustBadges`
+      `stores?filters[slug][$eq]=${STORE_SLUG}&populate=socialLinks&populate=logo&populate=seo&populate=legalEntity&populate=cookieBanner`
     )
   )
 
@@ -1496,15 +1570,12 @@ export async function getStore(): Promise<StrapiStore | null> {
     websiteUrl: data?.websiteUrl || fallback?.websiteUrl,
     logoUrl: mediaUrl(data?.logo),
     seo: data?.seo ?? undefined,
-    primaryColor: data?.primaryColor,
-    secondaryColor: data?.secondaryColor,
     socialLinks,
     socialInstagram: byPlatform("instagram"),
     socialFacebook: byPlatform("facebook"),
     socialYoutube: byPlatform("youtube"),
     legalEntity: data?.legalEntity ?? undefined,
     cookieBanner: data?.cookieBanner ?? undefined,
-    trustBadges: (data?.trustBadges ?? []).map((f: any) => ({ icon: f.icon, label: f.label, sub: f.sub })),
   }
 }
 
@@ -1725,6 +1796,13 @@ export async function getHeader(): Promise<StrapiHeader | null> {
  * hero copy changes exactly what they expected to change.
  */
 export interface StrapiBreedPage {
+  kicker?: string
+  dogSectionHeading?: string
+  dogSectionBlurb?: string
+  catSectionHeading?: string
+  catSectionBlurb?: string
+  missingBreedHeading?: string
+  missingBreedText?: string
   pageTitle?: string
   pageIntro?: string
   breeds: BreedProfile[]
@@ -1789,13 +1867,22 @@ export async function getShopByBreedPage(): Promise<StrapiBreedPage> {
       )
       return override ? mergeBreed(profile, override) : profile
     })
+    // a breed's photo can be swapped in Page Text "Shop by need" (picture shop-by-need.breed-photo.<slug>)
+    const img = await getPageImage("shop-by-need")
 
     return {
+      kicker: usable?.kicker || undefined,
+      dogSectionHeading: usable?.dogSectionHeading || undefined,
+      dogSectionBlurb: usable?.dogSectionBlurb || undefined,
+      catSectionHeading: usable?.catSectionHeading || undefined,
+      catSectionBlurb: usable?.catSectionBlurb || undefined,
+      missingBreedHeading: usable?.missingBreedHeading || undefined,
+      missingBreedText: usable?.missingBreedText || undefined,
       pageTitle: usable?.pageTitle || "Shop by need",
       pageIntro:
         usable?.pageIntro ||
-        "Every breed comes with its own quirks: a coat that mats, a nose that never stops, a build that needs the weight watched. Pick yours and we'll show what that actually means for the shelf.",
-      breeds,
+        "Every breed has its own little quirks, from coats that tangle to noses that lead the way. Choose yours to find products suited to their everyday needs.",
+      breeds: breeds.map((b) => ({ ...b, imageUrl: img(`shop-by-need.breed-photo.${b.slug}`, b.imageUrl ?? "") || undefined })),
       isFallback: overrides.length === 0,
       faqSectionTitle: usable?.faqSectionTitle,
       faqs: (usable?.faqs ?? []).map((f: any) => ({ question: f.question, answer: f.answer })),
@@ -1812,8 +1899,17 @@ export async function getBreedPage(slug: string): Promise<BreedProfile | null> {
 // SHOP BY BRAND PAGE
 // =========================
 
+export interface StrapiHelpLink {
+  title: string
+  text?: string
+  url: string
+}
+
 export interface StrapiBrandPage {
   seo?: StrapiSeo
+  kicker?: string
+  helpHeading?: string
+  helpLinks?: StrapiHelpLink[]
   pageTitle?: string
   pageIntro?: string
   brands: Brand[]
@@ -1853,26 +1949,41 @@ const mergeBrand = (base: Brand, override: Partial<Brand>): Brand => ({
 export async function getShopByBrandPage(): Promise<StrapiBrandPage> {
   return dedupe("shop-by-brand-page", async () => {
     const data = await fetchSingleType<any>(
-      `shop-by-brand-page?populate[brands][populate][logo]=true&populate[faqs]=true&populate[seo]=true`
+      `shop-by-brand-page?populate[brands][populate][logo]=true&populate[helpLinks]=true&populate[faqs]=true&populate[seo]=true`
     )
 
     const usable = data && belongsToThisStore(data) ? data : null
     const overrides = (usable?.brands ?? []).map(toBrandOverride)
 
     /*
-     * The registry drives the ORDER, the membership of the directory, and the
-     * pets/categories used for filtering — the CMS only layers words and
-     * pictures onto it. A CMS brand with no registry entry is skipped rather
-     * than rendered: it would have no pets/categories, so it could never
-     * match a filter chip or a "shop other brands" strip.
+     * The registry's brands first, with the CMS words and pictures layered on.
+     * A brand added in Strapi that the registry does not know is listed too,
+     * after them: its pets and categories come from the live catalogue
+     * (lib/liveBrands.ts), and it shows only once products carrying its name
+     * are listed, so a brand can be added from Strapi without a code change.
      */
     const brandsList = BRAND_REGISTRY.map((profile) => {
       const override = overrides.find((o: { slug: string }) => o.slug === profile.slug)
       return override ? mergeBrand(profile, override) : profile
     })
+    for (const o of overrides) {
+      if (!o.slug || !o.name || brandsList.some((b) => b.slug === o.slug)) continue
+      brandsList.push({
+        ...o,
+        name: o.name,
+        pets: [],
+        categories: [],
+        tagline: o.tagline ?? "",
+        description: o.description ?? "",
+        specialty: o.specialty ?? o.tagline ?? "",
+      })
+    }
 
     return {
       seo: toSeo(usable?.seo),
+      kicker: usable?.kicker || undefined,
+      helpHeading: usable?.helpHeading || undefined,
+      helpLinks: (usable?.helpLinks ?? []).map((l: any) => ({ title: l.title, text: l.text, url: l.url })),
       pageTitle: usable?.pageTitle || "Shop by Brand",
       pageIntro:
         usable?.pageIntro ||

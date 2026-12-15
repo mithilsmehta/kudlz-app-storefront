@@ -6,10 +6,10 @@
  * is already stamped on `product.metadata` by the backend's seed
  * (see lib/productFacets.ts) — petType, category, subcategory, breeds, rating —
  * so no backend endpoint, no model and no extra round trip is involved. It is a
- * merchandising heuristic, not the behavioural recommendation engine in
+ * merchandising heuristic, not the behavioral recommendation engine in
  * lib/recommendations.ts, which learns from what a visitor actually did. The two
  * are complementary: this one has an answer on a customer's very first visit,
- * which the behavioural engine by definition does not.
+ * which the behavioral engine by definition does not.
  *
  * Ordering is a *score*, not a filter, with one exception — species. A cat's
  * homepage must never lead with dog food, so a product for the wrong species is
@@ -126,7 +126,7 @@ export const effectiveLifeStage = (pet: Pet): string | null => {
  *
  * So a match is: identical slugs, or one slug fully containing the other as a
  * hyphen-delimited prefix or suffix. The delimiter check is what keeps
- * "terrier" from matching "bull-terrier"'s neighbours by mere substring.
+ * "terrier" from matching "bull-terrier"'s neighbors by mere substring.
  */
 const breedMatches = (petBreed: string, productBreeds: string[]): boolean => {
   const pet = slugify(petBreed)
@@ -134,7 +134,7 @@ const breedMatches = (petBreed: string, productBreeds: string[]): boolean => {
 
   return productBreeds.map(slugify).some((tag) => {
     if (!tag) return false
-    if (tag === pet) return true
+    if (tag === pet || tag.replace(/-/g, "") === pet.replace(/-/g, "")) return true // "shih-tzu" = "shihtzu"
 
     const [longer, shorter] = tag.length >= pet.length ? [tag, pet] : [pet, tag]
 
@@ -242,7 +242,7 @@ export const scoreProductForPet = (product: Product, pet: Pet): number => {
 }
 
 /**
- * The personalised list for a pet: products for that species, best match first.
+ * The personalized list for a pet: products for that species, best match first.
  *
  * Returns an empty array — never a partial or a fallback — when the catalogue
  * has nothing for the pet's species. Deciding what to show instead is the
@@ -271,7 +271,7 @@ export const recommendForPet = (
 
 /**
  * A short, human explanation of why these products were chosen, shown under the
- * section heading. Personalisation that cannot explain itself reads as random.
+ * section heading. Personalization that cannot explain itself reads as random.
  */
 export const recommendationReason = (pet: Pet): string => {
   const parts: string[] = []

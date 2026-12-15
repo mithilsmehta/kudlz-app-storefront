@@ -5,12 +5,12 @@ import Spinner from "@/components/Spinner"
 import { useRequireAuth } from "@/lib/useRequireAuth"
 
 const descriptions: Record<string, string> = {
-  "My Orders": "Happy deliveries, on their way. Track, return, or revisit your pet's favourites.",
-  "Subscriptions": "Their favourites, right on time. Manage deliveries around your pet's routine.",
+  "My Orders": "Happy deliveries, on their way. Track, return, or revisit your pet's favorites.",
+  "Subscriptions": "Their favorites, right on time. Manage deliveries around your pet's routine.",
   "My Pets": "Every little detail that makes them, them. Keep your pet's profile up to date.",
-  "Wallet": "A little extra for their next favourite thing. Your credit, top-ups, and transactions.",
+  "Wallet": "A little extra for their next favorite thing. Your credit, top-ups, and transactions.",
   "KUDLZ Points": "Little rewards for all that love. See your points and what they can do.",
-  "My Addresses": "Where the happy deliveries happen. Keep your favourite places close.",
+  "My Addresses": "Where the happy deliveries happen. Keep your favorite places close.",
   "Account Settings": "The details behind every delivery. Make yourself at home.",
   "Privacy & Security": "Your account, in safe hands. Manage your preferences and personal information.",
 }

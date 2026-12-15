@@ -28,7 +28,7 @@ const FALLBACK_SECTIONS: StrapiLegalSection[] = [
       "Essential operation: login, cart, checkout and security.",
       "Preferences: settings and choices.",
       "Analytics: traffic and performance measurement.",
-      "Personalisation: improving discovery and remembering preferences where enabled.",
+      "Personalization: improving discovery and remembering preferences where enabled.",
       "Marketing: campaign measurement/advertising where permitted.",
       "Fraud and security.",
     ],
@@ -45,7 +45,7 @@ const FALLBACK_SECTIONS: StrapiLegalSection[] = [
   },
   {
     heading: "5. Consent",
-    body: "Where required, KUDLZ should provide a consent banner/preferences centre allowing users to accept, reject or manage non-essential categories and later change or withdraw choices.",
+    body: "Where required, KUDLZ should provide a consent banner/preferences center allowing users to accept, reject or manage non-essential categories and later change or withdraw choices.",
     listItems: [],
   },
   {

@@ -1,14 +1,14 @@
 "use client"
 
 /**
- * The six-box one-time-code input, and the editing behaviour behind it.
+ * The six-box one-time-code input, and the editing behavior behind it.
  *
  * Used by the phone step of registration and by the email step at the end. They
  * were separate copies while both codes were typed on one screen; now that they
  * sit on different screens, one implementation is the only way they stay the
  * same input.
  *
- * The behaviour that matters is the small stuff: pasting a whole code fills every
+ * The behavior that matters is the small stuff: pasting a whole code fills every
  * box from wherever the cursor was, backspace in an empty box clears the one
  * before it, and the arrows move without editing. Getting these wrong is what
  * makes a code input feel broken even though it technically works.

@@ -4,14 +4,14 @@
  * ============================================================
  *
  * The section has been renamed twice (Health & Wellness, then Petopedia) and
- * is now Kudlz & Care. This module and components/petopedia/ keep their
+ * is now KUDLZ Care. This module and components/petopedia/ keep their
  * original filenames on purpose: the name on screen is a marketing decision
  * that has changed three times, and renaming a dozen files with it each time
  * churns the import graph without making anything clearer.
  * ============================================================
  *
- * The built-in copy for Kudlz & Care and the dog/cat department pages. Every
- * item here is the fallback for a field of the Strapi Kudlz & Care entry
+ * The built-in copy for KUDLZ Care and the dog/cat department pages. Every
+ * item here is the fallback for a field of the Strapi KUDLZ Care entry
  * (api::health-wellness-page): the page copy, videos, FAQs and dog-vs-cat rows,
  * plus the life stages and care questions the dog and cat pages read. Strapi
  * wins field by field; this module only fills what Strapi leaves empty. The
@@ -28,7 +28,7 @@ export type WellnessCategory =
   | "skin-coat"
   | "digestive-health"
   | "weight-fitness"
-  | "behaviour"
+  | "behavior"
   | "preventive-care"
 
 /* ============================================================
@@ -349,11 +349,11 @@ export const QUESTION_TOPICS: QuestionTopic[] = [
     description:
       "Scratching can mean boredom, stress or a skin issue: how to tell the difference and what helps.",
     species: "cat",
-    category: "behaviour",
+    category: "behavior",
     readingTime: "5 min read",
     image: "/images/breeds/bengal.webp",
     imageAlt: "Bengal cat walking indoors",
-    href: "/kudlz-care?category=behaviour&species=cat#guides",
+    href: "/kudlz-care?category=behavior&species=cat#guides",
   },
   {
     title: "How Can I Keep My Indoor Cat Healthy?",
@@ -421,7 +421,7 @@ export const FAQS: CareFaq[] = [
   {
     question: "How can I tell if pet food is genuine?",
     answer:
-      "Buy from authorised sellers, check that the seal and batch details are intact, and read the manufacturer and best-before dates on the pack. Be wary of prices far below the market rate or packs that look tampered with. If you have doubts, contact the brand's customer care with the batch number.",
+      "Buy from authorized sellers, check that the seal and batch details are intact, and read the manufacturer and best-before dates on the pack. Be wary of prices far below the market rate or packs that look tampered with. If you have doubts, contact the brand's customer care with the batch number.",
   },
   {
     question: "How often should my pet see a vet?",
@@ -429,7 +429,7 @@ export const FAQS: CareFaq[] = [
       "Healthy adult dogs and cats should have a check-up at least once a year, and puppies, kittens and seniors usually need more frequent visits. Keep vaccinations, deworming and tick and flea prevention up to date, and see a vet promptly if your pet stops eating, is lethargic or has vomiting or diarrhoea that lasts.",
   },
   {
-    question: "Can the Kudlz & Care guides replace a vet's advice?",
+    question: "Can the KUDLZ Care guides replace a vet's advice?",
     answer:
       "No. The guides are general information to help you make everyday care decisions. They are not a diagnosis or treatment plan. If your pet is unwell or you are unsure about a symptom, speak to a qualified veterinarian.",
   },
@@ -440,7 +440,7 @@ export const FAQS: CareFaq[] = [
    ============================================================
  *
  * Every heading, paragraph, button and video on /kudlz-care. Each field is
- * overridden one by one by the Strapi Kudlz & Care entry when it is filled in;
+ * overridden one by one by the Strapi KUDLZ Care entry when it is filled in;
  * an empty Strapi field keeps the text below.
  */
 
@@ -491,7 +491,7 @@ export interface CareCopy {
 }
 
 export const CARE_COPY: CareCopy = {
-  heroEyebrow: "Kudlz & Care · Pet care guides",
+  heroEyebrow: "KUDLZ Care · Pet care guides",
   heroTitle: "A happier,\nhealthier life\nfor your pet.",
   heroSubtitle:
     "Practical guides on nutrition, buying pet food and everyday health — plus the essentials that go with them — for dog and cat parents in India.",
@@ -530,7 +530,7 @@ export const CARE_SHORTS: CareShort[] = [
 ]
 
 export const CARE_SEO = {
-  title: "Kudlz & Care | Pet Health, Nutrition & Wellness Guides",
+  title: "KUDLZ Care | Pet Health, Nutrition & Wellness Guides",
   description:
     "Practical pet-care guides for dogs and cats in India: food by age, breed and size, buying genuine pet food, indoor cat nutrition and common dog diseases.",
 }

@@ -1,0 +1,85 @@
+/* Charwaha ecosystem: copy on the left; on the right four business circles around a navy Charwaha hub, with the
+   three shared services underneath. Circle and hub positions are percentages of the 790×714 map, the same box
+   the connector lines are drawn in (see BUSINESSES / HUB in Ecosystem.tsx). */
+.eco { --navy: #00025A; --orange: #FF7B00; --soft: #4B4D70; --edge: #E6E7F1; --link: #C9CBE0;
+  display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; gap: clamp(28px, 4vw, 64px);
+  margin-top: 40px; padding: clamp(24px, 4vw, 56px); border-radius: var(--r-xl, 32px); background: #fff; color: var(--navy); }
+
+.copy { display: grid; justify-items: start; min-width: 0; }
+.logo { display: block; height: 58px; width: auto; max-width: 100%; object-fit: contain; object-position: left; margin-bottom: 26px; }
+.badge { display: inline-flex; padding: 7px 16px; border-radius: 999px; background: #FDEBD8; color: var(--navy); font-size: 15px; font-weight: 800; }
+.title { margin: 18px 0 0; overflow-wrap: anywhere; font-size: clamp(28px, 3vw, 42px); font-weight: 800; line-height: 1.08; letter-spacing: -.03em; }
+.body { max-width: 46ch; margin: 16px 0 0; color: var(--soft); font-size: clamp(16px, 1.35vw, 19px); line-height: 1.6; }
+.visit { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; color: #B85300; font-size: 17px; font-weight: 700; }
+.visit svg { width: 17px; height: 17px; transition: translate .25s; }
+.visit:hover svg { translate: 3px 0; }
+
+.side { display: grid; justify-items: center; min-width: 0; text-align: center; }
+.mapBox { width: 100%; max-width: 640px; container-type: inline-size; }
+.map { position: relative; aspect-ratio: 790 / 714; }
+.lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lines line { stroke: var(--link); stroke-width: 2; vector-effect: non-scaling-stroke; transition: stroke .3s, stroke-width .3s; }
+.lines line.lit { stroke: var(--orange); stroke-width: 3; }
+
+.hub { position: absolute; left: 49.9%; top: 76.2%; width: 64.6%; height: 47.3%; translate: -50% -50%; z-index: 1;
+  display: grid; place-content: center; gap: 2.4cqw; padding: 0 9cqw; overflow: hidden; border-radius: 50%; background: var(--navy); color: #fff;
+  box-shadow: 0 0 0 0 transparent; transition: box-shadow .3s; }
+.hub b { font-size: clamp(22px, 4.6cqw, 38px); font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.hub small { font-size: clamp(12px, 2.1cqw, 16px); line-height: 1.55; color: rgba(255, 255, 255, .9); }
+
+.node { position: absolute; width: 27.2%; aspect-ratio: 1; translate: -50% -50%; z-index: 2;
+  display: grid; place-content: center; justify-items: center; gap: .6cqw; min-width: 0; padding: 0 2.5cqw; overflow: hidden; border: 1px solid var(--edge); border-radius: 50%;
+  background: #fff; color: var(--navy); font: inherit; text-align: center; text-decoration: none; cursor: pointer;
+  box-shadow: 0 14px 36px rgba(0, 2, 90, .08); transition: box-shadow .3s, scale .35s cubic-bezier(.34, 1.4, .64, 1); }
+.node:hover { scale: 1.04; }
+.node:focus-visible { outline: 3px solid var(--orange); outline-offset: 4px; }
+.node.on { box-shadow: 0 0 0 3px var(--orange), 0 14px 36px rgba(0, 2, 90, .1); }
+.node b, .node small, .hub small { max-width: 100%; overflow-wrap: anywhere; text-wrap: balance; }
+.node b { font-size: clamp(14px, 2.6cqw, 21px); font-weight: 800; line-height: 1.15; }
+.node small { font-size: clamp(11.5px, 1.95cqw, 15.5px); line-height: 1.3; color: var(--soft); }
+.nodeIcon { width: clamp(22px, 4.2cqw, 34px); height: clamp(22px, 4.2cqw, 34px); margin-bottom: 1.2cqw; color: var(--orange); stroke-width: 1.8; }
+.kudlz { left: 35.3%; top: 15.4%; border-color: var(--navy); background: var(--navy); color: #fff; }
+.kudlz small { color: rgba(255, 255, 255, .85); }
+.kudlz .nodeIcon { color: #fff; fill: #fff; }
+.here { margin-top: 1.4cqw; padding: .7cqw 1.8cqw; border-radius: 999px; background: rgba(255, 255, 255, .14); font-size: clamp(11px, 1.8cqw, 14.5px); font-weight: 600; }
+.aquatics { left: 64.6%; top: 15.4%; }
+.cattle { left: 14.2%; top: 45.7%; }
+.poultry { left: 85.7%; top: 45.7%; }
+
+.shared { display: inline-flex; flex-wrap: wrap; max-width: 100%; justify-content: center; gap: 4px 8px; margin-top: 12px; padding: 6px 10px;
+  border: 1px solid var(--edge); border-radius: 28px; background: #fff; box-shadow: 0 8px 24px rgba(0, 2, 90, .06); }
+.shared a, .shared button { text-decoration: none; display: inline-flex; align-items: center; gap: 9px; padding: 8px 14px; border: 0; border-radius: 999px; background: none; color: var(--navy); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; transition: background .25s, color .25s; }
+.shared a svg, .shared button svg { width: 20px; height: 20px; color: var(--orange); stroke-width: 1.8; }
+.shared a:hover, .shared button:hover { background: #FFF3E6; }
+.shared button.on { background: var(--navy); color: #fff; }
+.shared a:focus-visible, .shared button:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.sharedLabel { margin: clamp(20px, 3vw, 34px) 0 0; max-width: 100%; font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--soft); }
+.hint { margin: 10px 0 0; font-size: 16px; color: var(--soft); }
+
+/* Tablets and phones: copy above the diagram. */
+@media (max-width: 900px) {
+  .eco { grid-template-columns: 1fr; }
+}
+
+/* Too narrow for circles to hold their text: the hub becomes a wide card on top and the businesses a 2×2 grid. */
+@container (max-width: 600px) {
+  .map { aspect-ratio: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .lines { display: none; }
+  .hub, .node { position: static; translate: none; width: auto; height: auto; }
+  .hub { grid-column: 1 / -1; gap: 8px; padding: 22px 20px; border-radius: 28px; }
+  .hub b { font-size: 24px; }
+  .hub small { font-size: 14px; }
+  .node { aspect-ratio: auto; gap: 4px; padding: 16px 10px; overflow: visible; border-radius: 22px; }
+  .hub { overflow: visible; }
+  .node b { font-size: 15px; }
+  .node small { font-size: 13px; }
+  .nodeIcon { width: 24px; height: 24px; margin-bottom: 4px; }
+  .here { margin-top: 6px; padding: 3px 10px; font-size: 12px; }
+}
+@media (max-width: 520px) {
+  .shared a, .shared button { padding: 7px 10px; font-size: 14.5px; gap: 6px; }
+  .hint { font-size: 14.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .node, .visit svg { transition: none; }
+}

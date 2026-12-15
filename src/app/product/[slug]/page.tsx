@@ -50,11 +50,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const seo = productSeo?.seo
 
   return {
-    title: seo?.metaTitle || product.title,
+    title: seo?.metaTitle ? { absolute: seo.metaTitle } : product.title,
     description:
       seo?.metaDescription ||
       product.description?.slice(0, 155) ||
-      `Buy ${product.title} at KUDLZ Pet Store.`,
+      `Buy ${product.title} at KUDLZ Pets.`,
     keywords: seo?.keywords,
     robots: seo?.noIndex ? { index: false, follow: false } : undefined,
     alternates: { canonical: seo?.canonicalUrl || `/product/${slug}` },

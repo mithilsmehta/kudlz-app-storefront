@@ -12,8 +12,9 @@
  *     account's list, and the merged list replaces the local one;
  *   - each save/remove is sent as a change, so two open devices do not
  *     overwrite each other;
- *   - the list is re-read when the tab becomes visible and every 30s while it
- *     is, so a second device open at the same time catches up;
+ *   - the list is re-read when the tab becomes visible again, so a second
+ *     device catches up when the shopper comes back to it (no timer: an idle
+ *     tab makes no requests);
  *   - on sign-out the local copy is cleared, so the next person on a shared
  *     device does not see it.
  *
@@ -37,7 +38,6 @@ import { useAuth } from "@/context/AuthContext"
 import { changeAccountWishlist, getAccountWishlist } from "@/lib/api"
 
 const STORAGE_KEY = "kudl_wishlist"
-const ACCOUNT_REFRESH_MS = 30_000
 
 interface WishlistContextValue {
   /** Saved product ids, most recently saved first. */
@@ -184,12 +184,8 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
     const onVisible = () => {
       if (document.visibilityState === "visible") void pull()
     }
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") void pull()
-    }, ACCOUNT_REFRESH_MS)
     document.addEventListener("visibilitychange", onVisible)
     return () => {
-      window.clearInterval(timer)
       document.removeEventListener("visibilitychange", onVisible)
     }
   }, [userId, pull])

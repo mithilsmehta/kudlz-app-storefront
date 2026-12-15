@@ -21,6 +21,7 @@
  * filled button and the answer on a line of its own below it.
  */
 
+import { usePageCopy } from "@/lib/useSiteContent"
 import { useEffect, useState } from "react"
 
 import {
@@ -40,14 +41,27 @@ import Spinner from "@/components/Spinner"
  * days". Runs only after a lookup resolves — that is, on the client, well after
  * hydration — so today's date never differs between server and client render.
  */
-const etaDate = (days: number): string =>
-  new Date(Date.now() + days * 86_400_000).toLocaleDateString("en-IN", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  })
+/**
+ * The delivery promise is 5–6 days. The courier zone's own SLA (eta_days) can be shorter (even 1–2 days), which
+ * overstated how soon an order lands, so the shown window never starts before day 5 and is always a day wide.
+ */
+const etaWindow = (days: number): { min: number; max: number } => {
+  const min = Math.max(Math.ceil(days), 5)
+  return { min, max: min + 1 }
+}
+const dayLabel = (offset: number): string =>
+  new Date(Date.now() + offset * 86_400_000).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })
+const etaDate = (days: number): string => {
+  const { min, max } = etaWindow(days)
+  return `${dayLabel(min)} – ${dayLabel(max)}`
+}
+const etaRange = (days: number): string => {
+  const { min, max } = etaWindow(days)
+  return `${min}–${max}`
+}
 
 export default function PincodeCheck({ className = "" }: { className?: string }) {
+  const t = usePageCopy("shop")
   const [pincode, setPincode] = useState("")
   const [result, setResult] = useState<ServiceabilityResult | null>(null)
   const [isChecking, setIsChecking] = useState(false)
@@ -56,7 +70,7 @@ export default function PincodeCheck({ className = "" }: { className?: string })
   /*
    * Prefill and resolve whatever the header widget already detected, so a
    * visitor who has used it sees their delivery date immediately rather than
-   * being asked for a pincode the site already knows. This is the behaviour
+   * being asked for a pincode the site already knows. This is the behavior
    * ProductDeliveryEta used to provide on its own; folding it in here means the
    * buy box has one delivery row instead of two that can disagree.
    */
@@ -101,7 +115,7 @@ export default function PincodeCheck({ className = "" }: { className?: string })
         setStoredDeliveryLocation({ pincode: res.pincode, city: res.city ?? null })
       }
     } catch {
-      setError("Could not check this pincode. Please try again.")
+      setError(t("shop.product.pincode-error", "Could not check this pincode. Please try again."))
     } finally {
       setIsChecking(false)
     }
@@ -126,8 +140,8 @@ export default function PincodeCheck({ className = "" }: { className?: string })
           onKeyDown={(e) => {
             if (e.key === "Enter") handleCheck()
           }}
-          aria-label="Delivery pincode"
-          placeholder="Pincode"
+          aria-label={t("shop.product.pincode-label", "Delivery pincode")}
+          placeholder={t("shop.product.pincode", "Pincode")}
           className="
             h-[42px]
             w-[120px]
@@ -141,7 +155,7 @@ export default function PincodeCheck({ className = "" }: { className?: string })
 
             px-3.5
 
-            text-[12.5px]
+            text-[13.5px]
             tracking-[0.04em]
 
             text-kudlz-primary
@@ -178,7 +192,7 @@ export default function PincodeCheck({ className = "" }: { className?: string })
 
             px-4
 
-            text-[12px]
+            text-[13px]
             font-bold
 
             text-kudlz-coral-ink
@@ -192,28 +206,28 @@ export default function PincodeCheck({ className = "" }: { className?: string })
           "
         >
           {isChecking ? (
-            <Spinner className="h-4 w-4 text-kudlz-coral-ink" label="Checking pincode" />
+            <Spinner className="h-4 w-4 text-kudlz-coral-ink" label={t("shop.product.checking-pincode", "Checking pincode")} />
           ) : (
-            "Check delivery"
+            t("shop.product.check-delivery", "Check delivery")
           )}
         </button>
 
         {/* The answer sits on the same row on a wide screen and wraps under the
             field on a narrow one, rather than always taking a line of its own. */}
         {result && (
-          <p className="flex items-center gap-1.5 text-[12px] font-medium">
+          <p className="flex items-center gap-1.5 text-[13px] font-medium">
             <Truck className="h-4 w-4 shrink-0 text-[#5f6097]" aria-hidden="true" />
 
             {result.serviceable ? (
               <span className="text-[#303279]">
                 {result.eta_days != null
-                  ? `Delivers by ${etaDate(result.eta_days)}`
-                  : `Delivers to ${result.pincode}`}
+                  ? t("shop.product.delivers-in", "Delivers in {days} days ({date})").replace("{days}", etaRange(result.eta_days)).replace("{date}", etaDate(result.eta_days))
+                  : t("shop.product.delivers-to", "Delivers to {pincode}").replace("{pincode}", String(result.pincode))}
               </span>
             ) : (
               <span className="text-[#5f6097]">
                 {result.message ||
-                  `Not deliverable to ${result.pincode ?? "this pincode"}`}
+                  t("shop.product.not-deliverable-to", "Not deliverable to {pincode}").replace("{pincode}", result.pincode ?? t("shop.product.this-pincode", "this pincode"))}
               </span>
             )}
           </p>
@@ -221,7 +235,7 @@ export default function PincodeCheck({ className = "" }: { className?: string })
       </div>
 
       {error && (
-        <p className="mt-2 text-[11.5px] font-medium text-[#b4482f]">{error}</p>
+        <p className="mt-2 text-[12.5px] font-medium text-[#b4482f]">{error}</p>
       )}
     </div>
   )

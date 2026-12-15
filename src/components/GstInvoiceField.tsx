@@ -82,14 +82,14 @@ const STATE_CODE_BY_NUMBER: Record<string, string> = {
 export default function GstInvoiceField({
   value,
   onChange,
-  deliveryStateCode,
+  billingStateCode,
 }: {
   /** The details currently on the cart, or null when GST invoicing is off. */
   value: GstInvoiceDetails | null
   /** Called with the new details, or null to take them off the cart. */
   onChange: (details: GstInvoiceDetails | null) => void
-  /** Two-letter delivery state, e.g. "GJ". Only used for the mismatch note. */
-  deliveryStateCode?: string | null
+  /** Two-letter billing-address state, e.g. "GJ". Only used for the mismatch note. */
+  billingStateCode?: string | null
 }) {
   const [editing, setEditing] = useState(false)
   const [gstin, setGstin] = useState("")
@@ -162,9 +162,9 @@ export default function GstInvoiceField({
     active &&
     !editing &&
     stateOfGstin !== null &&
-    deliveryStateCode != null &&
+    billingStateCode != null &&
     STATE_CODE_BY_NUMBER[stateOfGstin] !== undefined &&
-    STATE_CODE_BY_NUMBER[stateOfGstin] !== deliveryStateCode.toUpperCase()
+    STATE_CODE_BY_NUMBER[stateOfGstin] !== billingStateCode.toUpperCase()
 
   return (
     <div className="mb-3 rounded-[16px] border border-kudlz-border bg-white px-4 py-3.5 md:px-5">
@@ -178,7 +178,7 @@ export default function GstInvoiceField({
           />
 
           <span className="min-w-0">
-            <span className="block text-[13.5px] font-bold text-kudlz-primary">
+            <span className="block text-[14.5px] font-bold text-kudlz-primary">
               Use GST Invoice
             </span>
 
@@ -186,13 +186,13 @@ export default function GstInvoiceField({
                 the shopper can see what ticking it would apply. */}
             {!editing &&
               (shown ? (
-                <span className="mt-1 block truncate text-[12.5px] leading-[1.6] text-[#8283ae]">
+                <span className="mt-1 block truncate text-[13.5px] leading-[1.6] text-[#8283ae]">
                   {shown.gstin}
                   <br />
                   {shown.legal_name}
                 </span>
               ) : (
-                <span className="mt-1 block text-[12.5px] leading-[1.6] text-[#8283ae]">
+                <span className="mt-1 block text-[13.5px] leading-[1.6] text-[#8283ae]">
                   Add your GSTIN to claim input tax credit on this order.
                 </span>
               ))}
@@ -203,7 +203,7 @@ export default function GstInvoiceField({
           <button
             type="button"
             onClick={openEditor}
-            className="shrink-0 text-[12.5px] font-bold text-[#7778a7] transition-opacity hover:opacity-75"
+            className="shrink-0 text-[13.5px] font-bold text-[#7778a7] transition-opacity hover:opacity-75"
           >
             Change
           </button>
@@ -211,17 +211,17 @@ export default function GstInvoiceField({
       </div>
 
       {mismatch && (
-        <p className="mt-2.5 rounded-[10px] bg-kudlz-coral-light px-3 py-2 text-[11.5px] leading-4 text-[#5e6097]">
-          This GSTIN is registered in a different state from the delivery
-          address, so the invoice will be raised as IGST. That is correct for an
-          inter-state supply — check it is what your accounts expect.
+        <p className="mt-2.5 rounded-[10px] bg-kudlz-coral-light px-3 py-2 text-[12.5px] leading-4 text-[#5e6097]">
+          This GSTIN is registered in a different state from the billing
+          address. A business is normally billed at its registered address —
+          check the GSTIN and billing address are what your accounts expect.
         </p>
       )}
 
       {editing && (
         <div className="mt-3.5 space-y-3">
           <label className="block">
-            <span className="mb-1.5 block text-[10px] font-semibold text-[#52538f]">
+            <span className="mb-1.5 block text-[11px] font-semibold text-[#52538f]">
               GSTIN
             </span>
             <input
@@ -240,7 +240,7 @@ export default function GstInvoiceField({
           </label>
 
           <label className="block">
-            <span className="mb-1.5 block text-[10px] font-semibold text-[#52538f]">
+            <span className="mb-1.5 block text-[11px] font-semibold text-[#52538f]">
               Company name
             </span>
             <input
@@ -253,14 +253,14 @@ export default function GstInvoiceField({
           </label>
 
           {error && (
-            <p className="text-[12px] font-semibold text-[#b4482f]">{error}</p>
+            <p className="text-[13px] font-semibold text-[#b4482f]">{error}</p>
           )}
 
           <div className="flex gap-2.5">
             <button
               type="button"
               onClick={save}
-              className="rounded-full bg-kudlz-primary px-5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-kudlz-dark"
+              className="rounded-full bg-kudlz-primary px-5 py-2 text-[14px] font-semibold text-white transition-colors hover:bg-kudlz-dark"
             >
               Save
             </button>
@@ -273,7 +273,7 @@ export default function GstInvoiceField({
                    the UI never shows GST invoicing on with no GSTIN behind it. */
                 if (!value) onChange(null)
               }}
-              className="rounded-full border border-kudlz-border px-5 py-2 text-[13px] font-semibold text-[#5c5d96] transition-colors hover:bg-[#f2f3f8]"
+              className="rounded-full border border-kudlz-border px-5 py-2 text-[14px] font-semibold text-[#5c5d96] transition-colors hover:bg-[#f2f3f8]"
             >
               Cancel
             </button>

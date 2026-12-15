@@ -1,22 +1,22 @@
 .menu { --menu-ink: #00025a; --menu-soft: #4b4d70; --menu-line: #00025a17; display: grid; grid-template-columns: 260px minmax(0, 1fr) 300px; gap: 36px; width: var(--kudlz-content); margin-inline: auto; padding: 26px 0 30px; max-height: calc(100dvh - var(--menu-top, 190px)); overflow-y: auto; overscroll-behavior: contain; color: var(--menu-ink); background: #fff; }
 .left { min-width: 0; }
 .store { position: relative; display: block; height: 230px; padding: 30px 22px 22px; border-radius: 22px; background: #fff3e6; overflow: hidden; }
-.eyebrow { position: relative; z-index: 1; color: #e56a00; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; }
+.eyebrow { position: relative; z-index: 1; color: #e56a00; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; }
 .store h3 { position: relative; z-index: 1; max-width: 8ch; font-size: 25px; line-height: 1.05; letter-spacing: -.03em; font-weight: 800; margin: 12px 0 18px; }
-.link { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; }
+.link { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 700; }
 .link svg { width: 16px; height: 16px; }
 .store > .link { position: relative; z-index: 1; }
 .storeArt { position: absolute; right: -16px; bottom: -22px; width: 150px; height: auto; transition: transform .6s cubic-bezier(.34,1.4,.64,1); }
 .store:hover .storeArt { transform: rotate(-6deg) translateY(-6px); }
-.label { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: #8a8ca8; font-weight: 700; }
+.label { font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: #8a8ca8; font-weight: 700; }
 .left .label { margin: 24px 0 12px; }
 .stages a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 10px; border-radius: 12px; transition: background .2s; }
 .stages a:hover { background: #fff3e6; }
 .stages b { display: block; font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
-.stages small { display: block; color: var(--menu-soft); font-size: 13px; margin-top: 2px; }
+.stages small { display: block; color: var(--menu-soft); font-size: 14px; margin-top: 2px; }
 .stages svg { width: 18px; height: 18px; color: #8a8ca8; }
 .brands { display: flex; flex-wrap: wrap; gap: 7px; }
-.brands a { display: inline-flex; align-items: center; min-height: 34px; padding: 5px 13px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--menu-line); font-size: 14px; font-weight: 600; }
+.brands a { display: inline-flex; align-items: center; min-height: 34px; padding: 5px 13px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--menu-line); font-size: 15px; font-weight: 600; }
 .brands a:hover { background: #f2f3f8; box-shadow: inset 0 0 0 1.5px var(--menu-ink); }
 .middle { min-width: 0; border-inline: 1px solid var(--menu-line); padding-inline: 36px; }
 .middle > .label { margin: 6px 0 14px; }
@@ -24,14 +24,14 @@
 .category { min-width: 0; }
 .category h3 { font-size: 17px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 10px; }
 .category h3 a:hover { color: #e56a00; }
-.category li a { display: inline-block; padding: 5px 0; color: var(--menu-soft); font-size: 15px; line-height: 1.45; transition: color .2s, transform .2s; }
+.category li a { display: inline-block; padding: 5px 0; color: var(--menu-soft); font-size: 16px; line-height: 1.45; transition: color .2s, transform .2s; }
 .category li a:hover { color: var(--menu-ink); transform: translateX(2px); }
-.badge { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 999px; background: #fff3e6; color: #a74d00; font-size: 10px; font-weight: 700; }
+.badge { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 999px; background: #fff3e6; color: #a74d00; font-size: 11px; font-weight: 700; }
 .breedSection { border-top: 1px solid var(--menu-line); margin-top: 24px; padding-top: 24px; }
 .breedHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.breedHeading > a { color: #e56a00; font-size: 13.5px; font-weight: 700; }
+.breedHeading > a { color: #e56a00; font-size: 14.5px; font-weight: 700; }
 .breeds { display: flex; gap: 14px; overflow-x: auto; scrollbar-width: thin; padding: 3px 2px 7px; }
-.breed { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 80px; font-size: 12.5px; font-weight: 600; text-align: center; line-height: 1.15; }
+.breed { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 80px; font-size: 13.5px; font-weight: 600; text-align: center; line-height: 1.15; }
 .breedImage { position: relative; display: block; width: 72px; height: 72px; overflow: hidden; border-radius: 18px; background: #fff7ed; transition: transform .3s; }
 .breedImage img { object-fit: cover; }
 .breed:hover .breedImage { transform: translateY(-3px) rotate(-3deg); }
@@ -44,14 +44,14 @@
 .seasonImage img { object-fit: cover; object-position: top center; transition: transform .4s; }
 .season:hover img { transform: scale(1.03); }
 .seasonCopy { display: block; padding: 24px 20px; }
-.seasonCopy small { color: #ffb870; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; }
+.seasonCopy small { color: #ffb870; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; }
 .seasonCopy h3 { margin: 8px 0 16px; font-size: 21px; font-weight: 800; line-height: 1.45; letter-spacing: -.02em; }
 .offer { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 14px; background: #fff3e6; box-shadow: inset 0 0 0 1.5px #ffd8b0; }
 .offerBadge { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 8px; background: #ff7b00; font-size: 20px; font-weight: 800; }
-.offer b { display: block; font-size: 14px; line-height: 1.4; }
-.offer small { display: block; margin-top: 8px; color: var(--menu-soft); font-size: 12.5px; }
+.offer b { display: block; font-size: 15px; line-height: 1.4; }
+.offer small { display: block; margin-top: 8px; color: var(--menu-soft); font-size: 13.5px; }
 .menu a:focus-visible { outline: 3px solid #ff7b00; outline-offset: 3px; border-radius: 10px; }
-@media (max-width: 1279px) { .menu { grid-template-columns: 210px minmax(0, 1fr) 240px; gap: 22px; } .middle { padding-inline: 22px; } .store { padding-left: 16px; } .storeArt { right: -30px; width: 135px; } .store h3 { max-width: 7ch; font-size: 23px; } .categories { gap: 22px 18px; } .category li a { font-size: 14px; } .category h3 { font-size: 16px; } .breed { width: 70px; font-size: 11.5px; } .breedImage { width: 64px; height: 64px; } }
+@media (max-width: 1279px) { .menu { grid-template-columns: 210px minmax(0, 1fr) 240px; gap: 22px; } .middle { padding-inline: 22px; } .store { padding-left: 16px; } .storeArt { right: -30px; width: 135px; } .store h3 { max-width: 7ch; font-size: 23px; } .categories { gap: 22px 18px; } .category li a { font-size: 15px; } .category h3 { font-size: 16px; } .breed { width: 70px; font-size: 12.5px; } .breedImage { width: 64px; height: 64px; } }
 @media (max-width: 1023px) { .menu { grid-template-columns: 190px minmax(0, 1fr); max-height: calc(100dvh - var(--menu-top, 178px)); } .right { display: none; } .middle { border-right: 0; padding-right: 0; } .categories { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-height: 480px) { .menu { max-height: 75dvh; } }
 @media (prefers-reduced-motion: reduce) { .storeArt, .stages a, .category li a, .breedImage, .season, .seasonImage img { transition: none; } .store:hover .storeArt, .breed:hover .breedImage, .season:hover, .season:hover img, .category li a:hover { transform: none; } }

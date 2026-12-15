@@ -1,9 +1,9 @@
 "use client"
 
 /**
- * Step 4: vaccinations and deworming already given. Optional. Rows left
+ * Step 5: vaccinations and deworming already given. Optional. Rows left
  * untouched are skipped, and the doses are saved with the pet on Save, so they
- * open its Wellness Book on Kudlz & Care.
+ * open its Wellness Book on KUDLZ Care.
  */
 
 import { CalendarDays } from "@/components/icons"
@@ -33,7 +33,7 @@ export default function StepHealth({
 
       <VaccineDoseFields rows={form.doses} onChange={(doses) => patch({ doses })} options={options} />
 
-      <p className="pt-1 text-[12px] leading-5 text-[#7e7fab]">
+      <p className="pt-1 text-[13px] leading-5 text-[#7e7fab]">
         Next dates are suggestions from a common schedule. Always follow your vet&apos;s advice.
       </p>
     </div>

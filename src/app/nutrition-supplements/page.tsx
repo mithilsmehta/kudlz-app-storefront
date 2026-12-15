@@ -41,6 +41,7 @@ import {
   PawPrint,
 } from "@/components/icons"
 import { SERVICES_ENABLED, isServicesHref } from "@/lib/services"
+import { usePageCopy, usePageImage } from "@/lib/useSiteContent"
 
 /* ============================================================
    FOCUS AREAS
@@ -90,9 +91,6 @@ interface CuratedProduct {
   badge?: string
 }
 
-/** Used when a Strapi sample card has no photo of its own. */
-const SAMPLE_IMAGE_FALLBACK = "/images/hero/dog-cat-1.webp"
-
 const ASSURANCES = [
   {
     Icon: Shield,
@@ -134,6 +132,15 @@ const FAQS = [
 ]
 
 export default function NutritionSupplementsPage() {
+  const t = usePageCopy("nutrition-supplements")
+  const img = usePageImage("nutrition-supplements")
+  // the built-in pictures, swappable in Page Text; Strapi's Nutrition Page pictures still come first
+  const heroImage = img("nutrition-supplements.img-hero", "/images/hero/dog-cat-1.webp")
+  const focusImage: Record<string, string> = {
+    "joint-care": img("nutrition-supplements.img-joint-care", "/images/breeds/german-shepherd.webp"),
+    digestion: img("nutrition-supplements.img-digestion", "/images/blog/nutrition-guide.webp"),
+    "coat-skin": img("nutrition-supplements.img-coat-skin", "/images/blog/grooming-guide.webp"),
+  }
   const [products, setProducts] = useState<Product[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [nutritionPage, setNutritionPage] = useState<StrapiNutritionPage | null>(
@@ -182,11 +189,11 @@ export default function NutritionSupplementsPage() {
           title: area.title,
           tagline: area.eyebrow || FOCUS_AREAS[index]?.tagline || "",
           description: area.description || FOCUS_AREAS[index]?.description || "",
-          image: area.imageUrl || FOCUS_AREAS[index]?.image,
+          image: area.imageUrl || (FOCUS_AREAS[index] && focusImage[FOCUS_AREAS[index].id]) || FOCUS_AREAS[index]?.image,
           accent: FOCUS_AREAS[index]?.accent ?? "#f2f3f8",
           href: area.link || FOCUS_AREAS[index]?.href || "/products",
         }))
-      : FOCUS_AREAS
+      : FOCUS_AREAS.map((area) => ({ ...area, image: focusImage[area.id] ?? area.image }))
 
   const assurances =
     nutritionPage?.assurances && nutritionPage.assurances.length > 0
@@ -229,19 +236,19 @@ export default function NutritionSupplementsPage() {
     (p, index) => ({
       id: `${index}-${p.name}`,
       name: p.name,
-      brand: p.brand || "Kudlz Wellness",
+      brand: p.brand || t("nutrition-supplements.sample-brand", "Kudlz Wellness"),
       focus: p.focus || "",
       price: p.price,
-      image: p.imageUrl || SAMPLE_IMAGE_FALLBACK,
+      image: p.imageUrl || heroImage,
       badge: p.badge,
     })
   )
 
   const sampleProductsNote =
     displayCurated.length === 0
-      ? "The supplements range is being added to the catalogue. Live, orderable products appear here automatically once they are published in the store."
+      ? t("nutrition-supplements.range-coming", "The supplements range is being added to the catalogue. Live, orderable products appear here automatically once they are published in the store.")
       : nutritionPage?.sampleProductsNote ||
-        "These are sample listings shown while the supplements range is being added to the catalogue. Live, orderable products appear here automatically once they are published in the store."
+        t("nutrition-supplements.sample-note", "These are sample listings shown while the supplements range is being added to the catalogue. Live, orderable products appear here automatically once they are published in the store.")
 
   return (
     <div className="bg-kudlz-bg text-[#252672]">
@@ -253,17 +260,17 @@ export default function NutritionSupplementsPage() {
         <div className="kudlz-container grid grid-cols-1 items-center gap-6 py-7 md:grid-cols-[1fr_0.9fr] md:py-10">
           <div>
             <nav
-              aria-label="Breadcrumb"
-              className="mb-4 flex items-center gap-1.5 text-[11px] text-[#7e7fab]"
+              aria-label={t("nutrition-supplements.breadcrumb", "Breadcrumb")}
+              className="mb-4 flex items-center gap-1.5 text-[12px] text-[#7e7fab]"
             >
               <Link href="/" className="transition-colors hover:text-kudlz-primary">
-                Home
+                {t("nutrition-supplements.home", "Home")}
               </Link>
               <ChevronRight className="h-3 w-3" aria-hidden="true" />
-              <span className="text-[#3c3e81]">Nutrition &amp; Supplements</span>
+              <span className="text-[#3c3e81]">{t("nutrition-supplements.nutrition-supplements", "Nutrition & Supplements")}</span>
             </nav>
 
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7475a5]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7475a5]">
               {nutritionPage?.heroEyebrow || "Nutrition & Supplements"}
             </p>
 
@@ -273,13 +280,13 @@ export default function NutritionSupplementsPage() {
               </h1>
             ) : (
               <h1 className="kudlz-heading mt-2 max-w-[560px] text-[36px] leading-[1.02] sm:text-[44px] md:text-[50px]">
-                Support that works
+                {t("nutrition-supplements.hero-title-1", "Support that works")}
                 <br />
-                from the inside out
+                {t("nutrition-supplements.hero-title-2", "from the inside out")}
               </h1>
             )}
 
-            <p className="mt-5 max-w-[520px] text-[14px] leading-6 text-[#444586] md:text-[15px] md:leading-7">
+            <p className="mt-5 max-w-[520px] text-[15px] leading-6 text-[#444586] md:text-[16px] md:leading-7">
               {nutritionPage?.heroSubtitle ||
                 "Joints, digestion, coat and everyday immunity: vet-reviewed supplements matched to your pet's age, breed and appetite. No miracle claims, just the things that actually move the needle."}
             </p>
@@ -308,7 +315,7 @@ export default function NutritionSupplementsPage() {
 
             {/* Editor-entered only: no hardcoded rating or review count. */}
             {(nutritionPage?.trustLine || nutritionPage?.trustSubline) && (
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] text-[#5d5e96]">
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] text-[#5d5e96]">
                 {nutritionPage?.trustLine && (
                   <span className="flex items-center gap-1.5">
                     <Star className="h-3.5 w-3.5 text-[#ff7b00]" aria-hidden="true" />
@@ -327,7 +334,8 @@ export default function NutritionSupplementsPage() {
 
           <div className="relative flex min-h-[240px] items-end justify-center md:min-h-[340px]">
             <Image
-              src={nutritionPage?.heroImageUrl || "/images/hero/dog-cat-1.webp"}
+              src={nutritionPage?.heroImageUrl || heroImage}
+              unoptimized={(nutritionPage?.heroImageUrl || heroImage).startsWith("http")}
               alt=""
               width={900}
               height={760}
@@ -346,13 +354,13 @@ export default function NutritionSupplementsPage() {
 
         <section className="mt-7 md:mt-10">
           <div className="mb-6">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7475a5]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7475a5]">
               {nutritionPage?.focusAreasEyebrow || "Shop by concern"}
             </p>
             <h2 className="mt-1 font-display text-[23px] font-semibold tracking-[-0.025em] text-kudlz-primary md:text-[29px]">
               {nutritionPage?.focusAreasTitle || "Featured supplement categories"}
             </h2>
-            <p className="mt-1.5 max-w-[540px] text-[12px] leading-5 text-[#616299] md:text-[13px]">
+            <p className="mt-1.5 max-w-[540px] text-[13px] leading-5 text-[#616299] md:text-[14px]">
               {nutritionPage?.focusAreasIntro ||
                 "Start with what you've noticed: stiffness on the stairs, a dull coat, a stomach that never quite settles."}
             </p>
@@ -370,7 +378,8 @@ export default function NutritionSupplementsPage() {
                   style={{ backgroundColor: area.accent }}
                 >
                   <Image
-                    src={area.image ?? "/images/blog/nutrition-guide.webp"}
+                    src={area.image ?? focusImage.digestion}
+                    unoptimized={(area.image ?? focusImage.digestion).startsWith("http")}
                     alt=""
                     fill
                     loading="lazy"
@@ -380,7 +389,7 @@ export default function NutritionSupplementsPage() {
                 </div>
 
                 <div className="flex flex-1 flex-col p-5">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#8081ad]">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8081ad]">
                     {area.tagline}
                   </p>
 
@@ -388,12 +397,12 @@ export default function NutritionSupplementsPage() {
                     {area.title}
                   </h3>
 
-                  <p className="mt-2 flex-1 text-[12.5px] leading-5 text-[#5f6097]">
+                  <p className="mt-2 flex-1 text-[13.5px] leading-5 text-[#5f6097]">
                     {area.description}
                   </p>
 
-                  <span className="mt-4 inline-flex items-center gap-1 text-[12px] font-semibold text-kudlz-primary">
-                    Shop {area.title}
+                  <span className="mt-4 inline-flex items-center gap-1 text-[13px] font-semibold text-kudlz-primary">
+                    {t("nutrition-supplements.shop-area", "Shop {name}").replace("{name}", area.title)}
                     <ChevronRight
                       className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
                       aria-hidden="true"
@@ -412,7 +421,7 @@ export default function NutritionSupplementsPage() {
         <section id="shop" className="mt-7 scroll-mt-24 md:mt-10">
           <div className="mb-6 flex items-end justify-between gap-4">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7475a5]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7475a5]">
                 {nutritionPage?.rangeSectionEyebrow || "The range"}
               </p>
               <h2 className="mt-1 font-display text-[23px] font-semibold tracking-[-0.025em] text-kudlz-primary md:text-[29px]">
@@ -423,9 +432,9 @@ export default function NutritionSupplementsPage() {
 
             <Link
               href="/products?cat=grooming-health"
-              className="hidden shrink-0 items-center gap-1 text-[12px] font-semibold text-kudlz-primary transition-opacity hover:opacity-70 sm:inline-flex"
+              className="hidden shrink-0 items-center gap-1 text-[13px] font-semibold text-kudlz-primary transition-opacity hover:opacity-70 sm:inline-flex"
             >
-              View all
+              {t("nutrition-supplements.view-all", "View all")}
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -452,6 +461,7 @@ export default function NutritionSupplementsPage() {
                       <div className="relative h-[104px] w-[104px] shrink-0 overflow-hidden rounded-[14px] bg-[#f2f3f8]">
                         <Image
                           src={item.image}
+                          unoptimized={item.image.startsWith("http")}
                           alt={item.name}
                           fill
                           loading="lazy"
@@ -462,22 +472,22 @@ export default function NutritionSupplementsPage() {
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8081ad]">
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#8081ad]">
                             {item.brand}
                           </p>
 
                           {item.badge && (
-                            <span className="shrink-0 rounded-full bg-[#f2f3f8] px-2 py-[2px] text-[9px] font-semibold text-[#4c4d8b]">
+                            <span className="shrink-0 rounded-full bg-[#f2f3f8] px-2 py-[2px] text-[10px] font-semibold text-[#4c4d8b]">
                               {item.badge}
                             </span>
                           )}
                         </div>
 
-                        <h3 className="mt-1 text-[14px] font-semibold leading-5 text-kudlz-primary">
+                        <h3 className="mt-1 text-[15px] font-semibold leading-5 text-kudlz-primary">
                           {item.name}
                         </h3>
 
-                        <p className="mt-0.5 text-[11px] text-[#6e6fa1]">
+                        <p className="mt-0.5 text-[12px] text-[#6e6fa1]">
                           {item.focus}
                         </p>
 
@@ -498,14 +508,14 @@ export default function NutritionSupplementsPage() {
                 not orderable stock. Presenting them as buyable would put a
                 customer through a checkout that cannot fulfil.
               */}
-              <p className="mt-4 rounded-[12px] border border-dashed border-[#cecedf] bg-[#f2f3f8] px-4 py-3 text-[11.5px] leading-5 text-[#6e6fa1]">
+              <p className="mt-4 rounded-[12px] border border-dashed border-[#cecedf] bg-[#f2f3f8] px-4 py-3 text-[12.5px] leading-5 text-[#6e6fa1]">
                 {sampleProductsNote}
               </p>
             </>
           ) : (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5 xl:grid-cols-6">
               {realSupplements.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard variant="reference" key={product.id} product={product} />
               ))}
             </div>
           )}
@@ -527,7 +537,7 @@ export default function NutritionSupplementsPage() {
                   {title}
                 </h3>
 
-                <p className="text-[12px] leading-5 text-[#5f6097]">{body}</p>
+                <p className="text-[13px] leading-5 text-[#5f6097]">{body}</p>
               </div>
             ))}
           </div>
@@ -548,7 +558,7 @@ export default function NutritionSupplementsPage() {
                 key={faq.q}
                 className="group rounded-[16px] border border-kudlz-border bg-white px-5 py-4 transition-colors open:border-[#c6c7da]"
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[13.5px] font-semibold text-kudlz-primary marker:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[14.5px] font-semibold text-kudlz-primary marker:hidden">
                   {faq.q}
                   <ChevronRight
                     className="h-4 w-4 shrink-0 text-[#7d7eab] transition-transform duration-200 group-open:rotate-90"
@@ -556,7 +566,7 @@ export default function NutritionSupplementsPage() {
                   />
                 </summary>
 
-                <p className="mt-3 text-[12.5px] leading-6 text-[#5f6097]">
+                <p className="mt-3 text-[13.5px] leading-6 text-[#5f6097]">
                   {faq.a}
                 </p>
               </details>

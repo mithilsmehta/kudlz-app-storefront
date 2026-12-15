@@ -26,13 +26,13 @@ import {
   X,
 } from "@/components/icons"
 import { useConsent, type ConsentPreferences } from "@/context/ConsentContext"
-import { useCookieBanner } from "@/lib/useSiteContent"
+import { useCookieBanner, usePageCopy } from "@/lib/useSiteContent"
 
 type OptionalKey = keyof Omit<ConsentPreferences, "necessary">
 type OptionalPrefs = Record<OptionalKey, boolean>
 
 /**
- * The four categories are fixed here — each key gates real behaviour
+ * The four categories are fixed here — each key gates real behavior
  * (ConsentContext, the analytics/ads scripts). Only the title/description
  * text is CMS-editable, via useCookieBanner(); cb below reads with the
  * matching hardcoded default when Strapi has nothing for that field.
@@ -49,6 +49,7 @@ export default function CookieBanner() {
     closePreferences,
   } = useConsent()
   const cb = useCookieBanner()
+  const t = usePageCopy("site")
 
   const CATEGORIES: {
     key: OptionalKey
@@ -119,7 +120,7 @@ export default function CookieBanner() {
       <div className="ml-auto max-w-[360px] rounded-[22px] bg-white p-4 shadow-[0_12px_32px_-8px_rgba(0,2,90,0.22),0_2px_6px_rgba(0,2,90,0.06)] md:mx-0 md:w-[360px]">
         <div className="flex items-start gap-2">
           {/* One sentence, as the design sets it: bold lead-in, body, then the Settings link. */}
-          <p className="min-w-0 flex-1 text-[13px] leading-[1.45] text-kudlz-muted">
+          <p className="min-w-0 flex-1 text-[14px] leading-[1.45] text-kudlz-muted">
             <strong className="font-bold text-kudlz-primary">{cb?.title || "Just a few crumbs."}</strong>{" "}
             {cb?.body ||
               "Your bag stays on this device. Analytics and ads cookies only if you say yes."}{" "}
@@ -129,13 +130,13 @@ export default function CookieBanner() {
               aria-expanded={detailsOpen}
               className="font-bold text-kudlz-coral hover:underline"
             >
-              {detailsOpen ? "Hide settings" : cb?.manageLabel || "Settings"}
+              {detailsOpen ? t("site.cookie-hide-settings", "Hide settings") : cb?.manageLabel || "Settings"}
             </button>
           </p>
           <button
             type="button"
             onClick={closePreferences}
-            aria-label="Close"
+            aria-label={t("site.cookie-close", "Close")}
             className="-mr-1 -mt-1 shrink-0 rounded-full p-1 text-kudlz-faint hover:bg-kudlz-surface"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -166,7 +167,7 @@ export default function CookieBanner() {
                 }
               />
             ))}
-            <p className="pt-3 text-[12px] text-[#8283ae]">
+            <p className="pt-3 text-[13px] text-[#8283ae]">
               For the full list of cookies and how we use them, read our{" "}
               <a
                 href="/cookie-policy"
@@ -185,7 +186,7 @@ export default function CookieBanner() {
           <button
             type="button"
             onClick={handlePrimaryAction}
-            className="h-9 rounded-full bg-kudlz-coral px-5 text-[13px] font-bold text-kudlz-primary transition-colors hover:bg-kudlz-coral/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary focus-visible:ring-offset-2"
+            className="h-9 rounded-full bg-kudlz-coral px-5 text-[14px] font-bold text-kudlz-primary transition-colors hover:bg-kudlz-coral/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary focus-visible:ring-offset-2"
           >
             {detailsOpen ? cb?.saveLabel || "Save choices" : cb?.acceptAllLabel || "Accept"}
           </button>
@@ -193,7 +194,7 @@ export default function CookieBanner() {
           <button
             type="button"
             onClick={rejectOptional}
-            className="text-[12.5px] font-semibold text-kudlz-muted hover:text-kudlz-primary hover:underline"
+            className="text-[13.5px] font-semibold text-kudlz-muted hover:text-kudlz-primary hover:underline"
           >
             {cb?.rejectLabel || "Only essentials"}
           </button>
@@ -226,14 +227,14 @@ function CategoryRow({
           aria-hidden="true"
         />
         <div>
-          <p className="text-[13px] font-semibold text-kudlz-primary">{title}</p>
-          <p className="mt-0.5 text-[12.5px] leading-relaxed text-[#8283ae]">
+          <p className="text-[14px] font-semibold text-kudlz-primary">{title}</p>
+          <p className="mt-0.5 text-[13.5px] leading-relaxed text-[#8283ae]">
             {description}
           </p>
         </div>
       </div>
       {locked ? (
-        <span className="mt-0.5 shrink-0 rounded-full bg-kudlz-surface px-2.5 py-1 text-[11px] font-semibold text-[#5f6097]">
+        <span className="mt-0.5 shrink-0 rounded-full bg-kudlz-surface px-2.5 py-1 text-[12px] font-semibold text-[#5f6097]">
           Always Active
         </span>
       ) : (

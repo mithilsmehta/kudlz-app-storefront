@@ -12,6 +12,8 @@
 import { Pet, PetDraft } from "@/lib/api"
 import {
   ApproxAge,
+  CoatColour,
+  CoatType,
   LifeStage,
   PetGender,
   PetSize,
@@ -40,10 +42,12 @@ export interface PetForm {
   lifeStage: LifeStage | null
   approxAge: ApproxAge | null
   size: PetSize | null
+  coatType: CoatType | null
+  coatColour: CoatColour | null
   allergies: string[]
   spayedNeutered: boolean | null
   personality: string[]
-  /** Onboarding step 4 only. Edits go through PetVaccinations, so petToForm leaves this empty. */
+  /** Onboarding step 5 only. Edits go through PetVaccinations, so petToForm leaves this empty. */
   doses: DoseRow[]
 }
 
@@ -59,6 +63,8 @@ export const emptyPetForm = (): PetForm => ({
   lifeStage: null,
   approxAge: null,
   size: null,
+  coatType: null,
+  coatColour: null,
   allergies: [],
   spayedNeutered: null,
   personality: [],
@@ -80,6 +86,8 @@ export const petToForm = (pet: Pet): PetForm => ({
   lifeStage: pet.life_stage ?? null,
   approxAge: pet.approx_age ?? null,
   size: pet.size ?? null,
+  coatType: pet.coat_type ?? null,
+  coatColour: pet.coat_colour ?? null,
   allergies: pet.allergies ?? [],
   spayedNeutered: pet.spayed_neutered ?? null,
   personality: pet.personality ?? [],
@@ -87,9 +95,10 @@ export const petToForm = (pet: Pet): PetForm => ({
 })
 
 /**
- * Step validity. Steps 3 and 4 are optional; step 4 only blocks on a half-filled vaccine row. Step 3 is always valid — the brief
- * marks every field on it as optional, and blocking Finish on a "vibe" would be
- * absurd.
+ * Step validity. Steps 3 to 5 are optional; step 5 only blocks on a half-filled
+ * vaccine row. Coat (step 3) and diet & lifestyle (step 4) are always valid —
+ * the brief marks every field on them as optional, and blocking Finish on a
+ * "vibe" would be absurd.
  */
 export const stepIsValid = (step: number, form: PetForm): boolean => {
   if (step === 0) {
@@ -102,7 +111,7 @@ export const stepIsValid = (step: number, form: PetForm): boolean => {
     if (form.ageMode === "stage") return Boolean(form.lifeStage)
     return Boolean(form.approxAge)
   }
-  if (step === 3) return !formDoses(form).error
+  if (step === 4) return !formDoses(form).error
   return true
 }
 
@@ -130,6 +139,8 @@ export const formToDraft = (form: PetForm): PetDraft => ({
   life_stage: form.ageMode === "stage" ? form.lifeStage : null,
   approx_age: form.ageMode === "unknown" ? form.approxAge : null,
   size: form.size,
+  coat_type: form.coatType,
+  coat_colour: form.coatColour,
   allergies: form.allergies.length ? form.allergies : null,
   spayed_neutered: form.spayedNeutered,
   personality: form.personality.length ? form.personality : null,

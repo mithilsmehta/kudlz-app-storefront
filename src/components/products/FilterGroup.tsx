@@ -28,7 +28,7 @@ export default function FilterGroup({
         aria-expanded={open}
         className="group flex w-full items-center justify-between gap-3 rounded-[7px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#aaaac8]"
       >
-        <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#535490]">{title}</span>
+        <span className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-[#535490]">{title}</span>
         <ChevronDown
           className={`h-3.5 w-3.5 text-[#a0a1c1] opacity-0 transition duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 ${open ? "rotate-180" : ""}`}
           aria-hidden="true"

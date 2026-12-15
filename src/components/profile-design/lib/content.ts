@@ -30,7 +30,7 @@ export const NAV: {
     { label: "Cats", mega: "cat" },
     { label: "Shop by Need", href: "/shop-by-need" },
     { label: "Shop by Brand", href: "/shop-by-brand" },
-    { label: "Kudlz & Care", href: "/kudlz-care" },
+    { label: "KUDLZ Care", href: "/kudlz-care" },
     { label: "Offers", href: "#offers", hot: true },
     { label: "Order again", href: "#morning" },
     { label: "FAQs", href: "#care" },
@@ -60,7 +60,7 @@ export const NAV: {
       brands: ["jerhigh", "gnawlers", "first-bark", "moe-puppy", "munchos", "orijen"],
       breeds: [
         { name: "Golden Retriever", img: "https://images.dog.ceo/profile-design/breeds/retriever-golden/n02099601_2358.jpg" },
-        { name: "Labrador Retriever", img: "https://images.dog.ceo/profile-design/breeds/labrador/n02099712_7406.jpg" },
+        { name: "Labrador", img: "https://images.dog.ceo/profile-design/breeds/labrador/n02099712_7406.jpg" },
         { name: "German Shepherd", img: "https://images.dog.ceo/profile-design/breeds/german-shepherd/n02106662_13178.jpg" },
         { name: "Beagle", img: "https://images.dog.ceo/profile-design/breeds/beagle/homer.jpg" },
         { name: "Shih Tzu", img: "https://images.dog.ceo/profile-design/breeds/shihtzu/n02086240_6032.jpg" },
@@ -112,7 +112,7 @@ export const FAQS: { q: string; a: string; topic: string; pet?: PetKey }[] = [
   { topic: "pet", pet: "cat", q: "What should an indoor cat eat?", a: "A complete food with fewer calories. Wet food helps them drink more water." },
   { topic: "pet", pet: "dog", q: "When should my dog start a joint supplement?", a: "Big breeds from 1 to 2 years. Others from about 5, or when they start slowing down on walks." },
   { topic: "pet", q: "How often should my pet see a vet?", a: "Once a year for a healthy adult. More often for puppies, kittens and seniors." },
-  { topic: "pet", q: "How do I know the food is genuine?", a: "Check the seal, batch number and best-before date. Everything we sell comes from authorised sellers." },
+  { topic: "pet", q: "How do I know the food is genuine?", a: "Check the seal, batch number and best-before date. Everything we sell comes from authorized sellers." },
   { topic: "orders", q: "How long does delivery take?", a: "5 to 7 days after your order ships. Free on orders above ₹699." },
   { topic: "orders", q: "My order arrived damaged. What now?", a: "Tell us within 24 hours with your order number and a photo. We'll replace it or give you wallet credit." },
   { topic: "orders", q: "Can I return something?", a: "Yes, if it's damaged, wrong or expired and still unopened. Report it within 24 hours. You get an exchange or wallet credit, not cash." },
@@ -132,7 +132,7 @@ export const SERVICES = [
   { name: "Vet Consultation", price: 499, time: "30 min", note: "Talk to a qualified vet about health, diet or a worry you can't shake.", badge: "Popular" },
   { name: "Dog Walking", price: 299, time: "30–60 min", note: "Verified walkers, flexible slots and an update when the walk is done." },
   { name: "Pet Grooming", price: 599, time: "60–90 min", note: "Bath, coat and hygiene care from groomers used to nervous animals." },
-  { name: "Dog Training", price: 799, time: "45–60 min", note: "Behaviour and basic skills, with a plan built around your dog." },
+  { name: "Dog Training", price: 799, time: "45–60 min", note: "Behavior and basic skills, with a plan built around your dog." },
   { name: "Pet Sitting", price: 699, time: "Flexible", note: "In-home care that keeps your pet's routine intact while you travel." },
   { name: "Pet Boarding", price: 899, time: "Per night", note: "Overnight stays with vetted hosts, and photo updates every day.", badge: "New" },
 ];
@@ -177,20 +177,20 @@ export const WALL = [
 ];
 
 export const FOOTER = {
-  tagline: "Dog and cat care from the Charwaha family. Kuddle. Love. Delivered.",
+  tagline: "Dog and cat care from the Charwaha family. All Heart. All Paws. All Yours.",
   contact: { email: "support@kudlz.pet", phone: "+91-9036971277", whatsapp: "+91-8010038309" },
   socials: [
     { label: "Instagram", icon: "ig", href: "https://www.instagram.com/kudlzofficial/" },
     { label: "YouTube", icon: "yt", href: "https://www.youtube.com/@kudlzofficial" },
-    { label: "Facebook", icon: "fb", href: "https://www.facebook.com/Kudlzofficial" },
+    { label: "Facebook", icon: "fb", href: "https://www.facebook.com/profile.php?id=61594620931735" },
   ],
   cols: [
-    { title: "Shop", links: [["Dogs", "#shop"], ["Cats", "#shop"], ["Shop by Need", "/shop-by-need"], ["Shop by Brand", "/shop-by-brand"], ["Offers", "#offers"], ["Kudlz & Care", "/kudlz-care"], ["All Categories", "#shop"]] as [string, string][] },
-    { title: "Customer care", links: [["Contact Us", "/contact"], ["Shipping", "/shipping"], ["Return & Exchange", "/returns"], ["Track Order", "/track-order"], ["FAQ", "#care"]] as [string, string][] },
-    { title: "My account", links: [["My Pets", "/profile"], ["My Orders", "/profile"], ["Subscriptions", "/profile"], ["Wishlist", "/profile"], ["Rewards", "/profile"], ["Addresses", "/profile"]] as [string, string][] },
-    { title: "About KUDLZ", links: [["About Us", "/about"], ["Our Founders", "/about#who-is-behind-kudlz"], ["Blog", "/guides"], ["KUDLZ Karma", "#night"], ["Charwaha", "https://charwaha.com/our-story/"]] as [string, string][] },
+    { title: "Shop", links: [["Dogs", "/dog"], ["Cats", "/cat"], ["Shop by Need", "/shop-by-need"], ["Shop by Brand", "/shop-by-brand"], ["Offers", "/offers"], ["KUDLZ Care", "/kudlz-care"], ["All Categories", "/products"]] as [string, string][] },
+    { title: "Customer care", links: [["Contact Us", "/contact"], ["Shipping", "/shipping-policy"], ["Return & Exchange", "/return-exchange"], ["Track Order", "/orders"], ["FAQ", "/faq"]] as [string, string][] },
+    { title: "My account", links: [["My Account", "/profile"], ["My Pets", "/profile/pets"], ["My Orders", "/orders"], ["Subscriptions", "/profile/subscriptions"], ["Wishlist", "/wishlist"], ["Rewards", "/profile/points"], ["Addresses", "/addresses"]] as [string, string][] },
+    { title: "About KUDLZ", links: [["About Us", "/about-us"], ["Our Founders", "/our-founders"], ["Blog", "/blog"], ["KUDLZ Karma", "/#karma"], ["Charwaha", "https://charwaha.com/"]] as [string, string][] },
   ],
   legalLine: "© 2026 KUDLZ. All rights reserved. Operated by BNK NANOTECH, GSTIN 27ABEFB4077F1ZI.",
-  legal: [["Privacy Policy", "/privacy"], ["Terms & Conditions", "/terms"], ["Cookie Settings", "/cookies"], ["Disclaimer", "/disclaimer"], ["Grievance Redressal", "/grievance"]] as [string, string][],
+  legal: [["Privacy Policy", "/privacy-policy"], ["Terms & Conditions", "/terms-and-conditions"], ["Cookie Settings", "/cookie-policy"], ["Disclaimer", "/disclaimer"], ["Grievance Redressal", "/grievance-redressal"]] as [string, string][],
 
 };

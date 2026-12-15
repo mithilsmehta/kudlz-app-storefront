@@ -66,7 +66,7 @@ export default function ProductListItem({ product }: { product: Product }) {
     >
       {/* PRODUCT IMAGE */}
 
-      <Link
+      <Link prefetch={false}
         href={`/product/${product.handle || product.id}`}
         className="
           relative
@@ -87,6 +87,7 @@ export default function ProductListItem({ product }: { product: Product }) {
       >
         <ProductImage
           src={product.thumbnail || product.images?.[0]?.url}
+          alternates={product.images?.map((i) => i.url)}
           alt={product.title}
           sizes="112px"
         />
@@ -94,7 +95,7 @@ export default function ProductListItem({ product }: { product: Product }) {
 
       {/* PRODUCT INFO */}
 
-      <Link
+      <Link prefetch={false}
         href={`/product/${product.handle || product.id}`}
         className="
           min-w-0
@@ -112,7 +113,7 @@ export default function ProductListItem({ product }: { product: Product }) {
             px-2.5
             py-1
 
-            text-[8px]
+            text-[9px]
             font-bold
             uppercase
             tracking-[0.08em]
@@ -129,13 +130,13 @@ export default function ProductListItem({ product }: { product: Product }) {
 
             line-clamp-2
 
-            text-[12px]
+            text-[13px]
             font-semibold
             leading-5
 
             text-[#101264]
 
-            sm:text-[13px]
+            sm:text-[14px]
           "
         >
           {product.title}
@@ -156,12 +157,12 @@ export default function ProductListItem({ product }: { product: Product }) {
       >
         <span
           className="
-            text-[13px]
+            text-[14px]
             font-bold
 
             text-kudlz-primary
 
-            sm:text-[14px]
+            sm:text-[15px]
           "
         >
           {formatProductPrice(product)}
@@ -227,7 +228,7 @@ export default function ProductListItem({ product }: { product: Product }) {
               px-3
               py-1.5
 
-              text-[10px]
+              text-[11px]
               font-semibold
 
               text-white

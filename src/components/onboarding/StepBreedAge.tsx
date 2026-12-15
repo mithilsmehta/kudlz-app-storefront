@@ -73,7 +73,7 @@ function BreedPicker({
           onClick={() => setOpen(true)}
           className="flex w-full items-center justify-between rounded-[14px] border border-kudlz-border bg-white px-4 py-3.5 text-left transition-colors hover:border-[#e3e4ed] focus:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary"
         >
-          <span className="truncate text-[15px] font-semibold text-kudlz-primary">
+          <span className="truncate text-[16px] font-semibold text-kudlz-primary">
             {form.breed}
           </span>
           <ChevronDown className="h-4 w-4 shrink-0 text-[#7e7fab]" aria-hidden="true" />
@@ -96,7 +96,7 @@ function BreedPicker({
               form.type ? "Search breeds, or type your own" : "Pick a pet type first"
             }
             disabled={!form.type}
-            className="w-full rounded-[14px] border border-kudlz-border bg-white pl-11 pr-10 py-3.5 text-[15px] text-kudlz-primary placeholder:text-[#9d9ec0] focus:border-kudlz-primary focus:outline-none disabled:bg-[#f2f3f8] disabled:text-[#9d9ec0]"
+            className="w-full rounded-[14px] border border-kudlz-border bg-white pl-11 pr-10 py-3.5 text-[16px] text-kudlz-primary placeholder:text-[#9d9ec0] focus:border-kudlz-primary focus:outline-none disabled:bg-[#f2f3f8] disabled:text-[#9d9ec0]"
           />
           {open && (
             <button
@@ -185,7 +185,7 @@ export default function StepBreedAge({
         <FieldLabel hint="However you know it. All three ways work.">
           <span className="inline-flex items-center gap-1.5">
             <Cake className="h-4 w-4 text-kudlz-primary" aria-hidden="true" />
-            Birthday or Gotcha Day
+            Birthday
           </span>
         </FieldLabel>
 
@@ -208,7 +208,7 @@ export default function StepBreedAge({
               value={form.birthday}
               max={today()}
               onChange={(e) => patch({ birthday: e.target.value })}
-              className="w-full rounded-[14px] border border-kudlz-border bg-white px-4 py-3.5 text-[15px] text-kudlz-primary transition-colors focus:border-kudlz-primary focus:outline-none focus:ring-2 focus:ring-kudlz-surface"
+              className="w-full rounded-[14px] border border-kudlz-border bg-white px-4 py-3.5 text-[16px] text-kudlz-primary transition-colors focus:border-kudlz-primary focus:outline-none focus:ring-2 focus:ring-kudlz-surface"
             />
             <p className="mt-2 text-xs text-[#7e7fab]">
               Not sure of the exact day? Switch to{" "}

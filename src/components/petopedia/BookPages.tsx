@@ -69,7 +69,7 @@ export function BookPage({
           <button type="button" onClick={() => turnTo(current - 1)} disabled={current === 0} aria-label="Previous page" className={PAGE_BUTTON}>
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
-          <span aria-live="polite" className="text-[12.5px] italic text-[#7e7fab]">
+          <span aria-live="polite" className="text-[13.5px] italic text-[#7e7fab]">
             Page {current + 1} of {pageCount}
           </span>
           <button

@@ -1,5 +1,6 @@
 "use client";
-import { openTeddy } from "@/components/profile-design/lib/teddy";
+import Link from "next/link";
+// import { openTeddy } from "@/components/profile-design/lib/teddy"; // chatbot hidden for now
 import { Fragment, useEffect, useRef, useState } from "react";
 import { NAV, ANNOUNCE, FAQS, FOOTER, type PetKey } from "@/components/profile-design/lib/content";
 import { PRODUCTS } from "@/components/profile-design/lib/products";
@@ -62,7 +63,7 @@ export default function Header() {
       <div className="announce"><div className="wrap"><span>{ANNOUNCE.text.split("Charwaha").map((x, i) => (i ? <Fragment key={i}><b>Charwaha</b>{x}</Fragment> : x))}</span><a href={ANNOUNCE.href} target="_blank" rel="noopener">{ANNOUNCE.link} <Icon name="arrow" /></a></div></div>
       <div className="bar">
         <div className="wrap bar-row">
-          <a className="logo" href="#hero" aria-label="KUDLZ home"><img src="/profile-design/kudlz-logo.svg" alt="KUDLZ" width={132} height={30} /><small>Kuddle . Love . Delivered .</small></a>
+          <Link className="logo" href="/" aria-label="KUDLZ home"><img src="/images/logo/kudlz-logo-navy.svg" alt="KUDLZ" width={1206} height={268} /><small>All Heart . All Paws . All Yours .</small></Link>
           <LocPicker />
           <Search />
           <div className="actions">
@@ -103,9 +104,10 @@ export default function Header() {
         <a href="#hero" tabIndex={menu ? 0 : -1}><Icon name="home" />Home</a>
         <a href="#shop" tabIndex={menu ? 0 : -1} onClick={(e) => { e.preventDefault(); openShop({ pet: me.species }); }}><Icon name="grid" />Products</a>
         <a href="#offers" tabIndex={menu ? 0 : -1}><Icon name="percent" />Offers</a>
-        <a href="#lunch" tabIndex={menu ? 0 : -1}><Icon name="stetho" />Kudlz &amp; Care</a>
+        <a href="#lunch" tabIndex={menu ? 0 : -1}><Icon name="stetho" />KUDLZ Care</a>
         <a href="/profile" tabIndex={menu ? 0 : -1}><Icon name="user" />My Pet</a>
-        <button type="button" tabIndex={menu ? 0 : -1} onClick={() => openTeddy()}><Icon name="chat" />Ask Teddy</button>
+        {/* Chatbot hidden for now. */}
+        {/* <button type="button" tabIndex={menu ? 0 : -1} onClick={() => openTeddy()}><Icon name="chat" />Ask Teddy</button> */}
       </nav>
       <div id="megas" onMouseLeave={leave} onMouseEnter={enter} onClick={(e) => { if ((e.target as Element).closest("a")) openMega(null); }}>
         <Mega pet="dog" open={mega === "dog"} />
@@ -160,10 +162,8 @@ function Search() {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const click = (e: MouseEvent) => { if (!(e.target as Element).closest(".search")) setOpen(false); };
-    const key = (e: KeyboardEvent) => { if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName ?? "")) { e.preventDefault(); input.current?.focus(); } };
     document.addEventListener("click", click);
-    document.addEventListener("keydown", key);
-    return () => { document.removeEventListener("click", click); document.removeEventListener("keydown", key); };
+    return () => { document.removeEventListener("click", click); };
   }, []);
   const cats = (["dog", "cat"] as PetKey[]).flatMap((pet) => NAV.mega[pet].columns.flatMap((c) => [{ label: c.title, pet, path: [c.title], parent: "" }, ...c.items.map((s) => ({ label: s, pet, path: [c.title, s], parent: c.title }))]));
   const term = q.trim().toLowerCase();
@@ -188,7 +188,6 @@ function Search() {
     <div className="search" role="search">
       <label className="sr" htmlFor="q">Find products, brands and helpful answers</label>
       <input id="q" ref={input} type="search" autoComplete="off" placeholder="Search for food, toys, treats..." value={q} onChange={(e) => { setQ(e.target.value); setHl(-1); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={keyNav} />
-      <kbd>/</kbd>
       <div className={"suggest" + (open ? " open" : "")} role="listbox" ref={box}>
         {!term ? (
           <><h6>Popular right now</h6>{["Wet food", "Jerky treats", "Kurtas", "Tick & flea", "Kitten food"].map((s) => <button key={s} className={"s-row " + (cls() ?? "")} onClick={() => { setQ(s); input.current?.focus(); }}><Icon name="search" />{s}</button>)}</>

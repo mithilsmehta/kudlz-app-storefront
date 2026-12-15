@@ -46,7 +46,7 @@ const FALLBACK_SECTIONS: StrapiLegalSection[] = [
       "Order fulfilment and delivery.",
       "Payments, refunds and fraud prevention.",
       "Customer support and grievance handling.",
-      "Personalised shopping and pet-based recommendations where enabled.",
+      "Personalized shopping and pet-based recommendations where enabled.",
       "Transactional communications.",
       "Marketing where permitted and where required consent/lawful basis exists.",
       "Security, analytics, troubleshooting and improvement.",

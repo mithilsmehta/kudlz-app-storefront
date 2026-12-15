@@ -33,7 +33,7 @@ const FALLBACK_SECTIONS: StrapiLegalSection[] = [
   },
   {
     heading: "4. Recommendations",
-    body: "Search results, recommendations, breed-based suggestions and personalised shopping features assist product discovery and are not veterinary diagnosis or prescriptions.",
+    body: "Search results, recommendations, breed-based suggestions and personalized shopping features assist product discovery and are not veterinary diagnosis or prescriptions.",
     listItems: [],
   },
   {

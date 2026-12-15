@@ -28,7 +28,7 @@ import DeliveryLocation from "@/components/delivery/DeliveryLocation"
 
 import { useCart } from "@/context/CartContext"
 import { useWishlist } from "@/context/WishlistContext"
-import { useBrand } from "@/lib/useSiteContent"
+import { useBrand, usePageCopy, usePageImage } from "@/lib/useSiteContent"
 /*
  * NAV_LINKS and everything that resolves it moved to lib/useNavLinks so the
  * mobile drawer can render the same entries. See the header comment there.
@@ -37,7 +37,6 @@ import { useNavLinks } from "@/lib/useNavLinks"
 import PetMegaMenu, { type MenuPromo } from "@/components/nav/PetMegaMenu"
 import { getCoupons } from "@/lib/api"
 import styles from "./TopNav.module.css"
-import { PawPrint } from "lucide-react"
 
 
 const OPEN_DELAY_MS = 150
@@ -53,9 +52,12 @@ export default function TopNav() {
   const {
     brandName,
     searchPlaceholder,
-    logoTagline,
     deliveryLocationLabel,
+    ctaLabel,
+    ctaUrl,
   } = useBrand()
+  const t = usePageCopy("site")
+  const logo = usePageImage("site")("site.logo-navy", "/images/logo/kudlz-logo-navy.svg")
   const [openMenu, setOpenMenu] = useState<string | null>(null)
   const [promo, setPromo] = useState<MenuPromo>()
   const couponRequest = useRef<ReturnType<typeof getCoupons> | null>(null)
@@ -70,8 +72,8 @@ export default function TopNav() {
       const coupon = coupons[0]
       setPromo(coupon ? {
         title: coupon.code + ": " + coupon.title,
-        subtitle: "Copy the code at checkout",
-        ctaLabel: "View offers",
+        subtitle: t("site.menu-promo-line", "Copy the code at checkout"),
+        ctaLabel: t("site.menu-promo-cta", "View offers"),
         ctaLink: "/offers",
         badge: (coupon.title + " " + coupon.description).match(/\d+(?:\.\d+)?%/)?.[0],
       } : undefined)
@@ -91,13 +93,13 @@ export default function TopNav() {
    * drifted badly from the site: it pointed Dogs and Cats at
    * `/products?category=Dogs` instead of the /dog and /cat category pages, kept
    * a stale "Learn" item, added "All Products" and "Blog", and was missing
-   * Nutrition & Supplements, Services, Offers and Kudlz & Care outright —
+   * Nutrition & Supplements, Services, Offers and KUDLZ Care outright —
    * pages that exist and render fine when their URL is typed directly. The nav
    * is route wiring, not editorial content, so it lives in code.
    *
    * Strapi still drives the mega-menu CONTENTS: the Dogs/Cats Page singleTypes
    * are read there, falling back to the hardcoded taxonomy menus. That part IS
-   * editorial, and a CMS outage only costs the customised columns, never a
+   * editorial, and a CMS outage only costs the customized columns, never a
    * whole nav item.
    *
    * The resolution and pruning this used to do inline is now the hook, so
@@ -108,6 +110,15 @@ export default function TopNav() {
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const navRef = useRef<HTMLElement | null>(null)
+
+  // Sticky page elements offset by --hh; 0 on phones where this nav is hidden.
+  useEffect(() => {
+    const el = navRef.current
+    if (!el) return
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty("--hh", el.offsetHeight + "px"))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   const clearCloseTimer = () => {
     if (closeTimer.current) {
@@ -169,12 +180,10 @@ export default function TopNav() {
 
   return (
     <nav ref={navRef} aria-label="Main navigation" className={styles.header}>
-      <div className={styles.pawMarks} aria-hidden="true"><PawPrint /><PawPrint /><PawPrint /></div>
-      <div className={styles.primaryBand}>
+      <div className={styles.primaryBand} data-home-vision-surface>
         <div className={styles.primaryRow}>
-          <Link href="/" className={styles.brand} aria-label={`${brandName} home`}>
-            <Image src="/images/logo/kudlz-logo-tagline.svg" alt="Kudlz" width={672} height={151} priority className={styles.logo} />
-            <span className={styles.tagline}>{logoTagline || "Kuddle . Love . Delivered ."}</span>
+          <Link prefetch={false} href="/" className={styles.brand} aria-label={`${brandName} home`}>
+            <Image src={logo} alt="Kudlz" width={1303} height={378} priority className={styles.logo} unoptimized={logo.startsWith("http")} />
           </Link>
           <div className={styles.delivery}>
             <DeliveryLocation variant="header" idleLabel={deliveryLocationLabel} />
@@ -183,26 +192,26 @@ export default function TopNav() {
             <MobileSearchBar placeholder={searchPlaceholder} className={styles.search} />
           </Suspense>
           <div className={styles.actions}>
-            <Link href="/profile" aria-label="My account" className={styles.iconAction}><User aria-hidden="true" /></Link>
-            <Link href="/wishlist" aria-label={`Wishlist, ${wishlistCount} item${wishlistCount === 1 ? "" : "s"} saved`} className={styles.iconAction}>
+            <Link prefetch={false} href="/profile" aria-label="My account" className={styles.iconAction}><User aria-hidden="true" /></Link>
+            <Link prefetch={false} href="/wishlist" aria-label={`Wishlist, ${wishlistCount} item${wishlistCount === 1 ? "" : "s"} saved`} className={styles.iconAction}>
               <Heart aria-hidden="true" />
               {wishlistCount > 0 && <span className={styles.wishlistCount}>{wishlistCount > 99 ? "99+" : wishlistCount}</span>}
             </Link>
-            <Link href="/cart" aria-label={`Cart, ${itemCount} item${itemCount === 1 ? "" : "s"}`} className={styles.cart}>
+            <Link prefetch={false} href="/cart" aria-label={`Cart, ${itemCount} item${itemCount === 1 ? "" : "s"}`} className={styles.cart}>
               <ShoppingCart aria-hidden="true" /><span>{itemCount > 99 ? "99+" : itemCount}</span>
             </Link>
           </div>
         </div>
       </div>
-      <div className={styles.categoryBand}>
+      <div className={styles.categoryBand} data-home-vision-surface>
         <div className={styles.categoryRow}>
-          {navLinks.filter((item) => item.label !== "Offers").map((item) => {
+          {navLinks.filter((item) => item.href !== "/offers").map((item) => {
             const hasMenu = !!item.menu
             const isOpen = openMenu === item.label
             const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
             return (
               <div key={item.label} className={styles.navItem} onMouseEnter={() => hasMenu && openWithDelay(item.label)} onMouseLeave={() => hasMenu && scheduleClose()}>
-                <Link href={item.href} onClick={() => setOpenMenu(null)} onFocus={() => hasMenu && openNow(item.label)} aria-expanded={hasMenu ? isOpen : undefined} aria-controls={hasMenu && isOpen ? "pet-menu-" + item.pet : undefined}
+                <Link prefetch={false} href={item.href} onClick={() => setOpenMenu(null)} onFocus={() => hasMenu && openNow(item.label)} aria-expanded={hasMenu ? isOpen : undefined} aria-controls={hasMenu && isOpen ? "pet-menu-" + item.pet : undefined}
                   onKeyDown={(event) => {
                     if (event.key !== "ArrowDown" || !hasMenu) return
                     event.preventDefault()
@@ -220,7 +229,10 @@ export default function TopNav() {
             )
           })}
           <PetThemeSwitch variant="segmented" className={styles.vision} />
-          <Link href="/offers" className={styles.offers} aria-current={pathname.startsWith("/offers") ? "page" : undefined}>Offers</Link>
+          {/* Strapi: Header > CTA label / CTA URL; else the Offers nav link's name */}
+          <Link prefetch={false} href={ctaUrl || "/offers"} className={styles.offers} aria-current={pathname.startsWith(ctaUrl || "/offers") ? "page" : undefined}>
+            {ctaLabel || navLinks.find((item) => item.href === "/offers")?.label || "Offers"}
+          </Link>
         </div>
       </div>
     </nav>

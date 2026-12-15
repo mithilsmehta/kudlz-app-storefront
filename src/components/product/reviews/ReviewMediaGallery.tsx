@@ -8,7 +8,11 @@
  * wherever the File Module stored it (the backend's /static locally, a bucket
  * or CDN in production), and next/image refuses any host not listed in
  * next.config.js — a customer photo must not break on a config detail.
+ *
+ * Thumbnails still ask the optimizer for a small copy (originals can be
+ * 1.5 MB PNGs) and fall back to the original if it refuses the host.
  */
+const thumbUrl = (url: string) => `/_next/image?url=${encodeURIComponent(url)}&w=256&q=75`
 
 import { useCallback, useEffect, useRef, useState } from "react"
 
@@ -61,7 +65,18 @@ export default function ReviewMediaGallery({
             >
               {item.type === "image" ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={item.url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                <img
+                  src={thumbUrl(item.url)}
+                  onError={(e) => {
+                    // once only, so a broken original can't loop
+                    if (e.currentTarget.dataset.fallback) return
+                    e.currentTarget.dataset.fallback = "1"
+                    e.currentTarget.src = item.url
+                  }}
+                  alt=""
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
               ) : (
                 <>
                   <video
@@ -198,7 +213,7 @@ function MediaViewer({
           >
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </button>
-          <p className="absolute bottom-4 left-1/2 -translate-x-1/2 text-[12px] text-white/80" aria-live="polite">
+          <p className="absolute bottom-4 left-1/2 -translate-x-1/2 text-[13px] text-white/80" aria-live="polite">
             {index + 1} / {media.length}
           </p>
         </>

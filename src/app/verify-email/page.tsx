@@ -234,7 +234,7 @@ function VerifyEmail() {
         {!emailSent && (
           <div className="mt-4 flex items-start gap-2.5 rounded-[12px] border border-amber-200 bg-amber-50 p-3">
             <Info className="mt-px h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
-            <p className="text-[12px] leading-relaxed text-amber-800">
+            <p className="text-[13px] leading-relaxed text-amber-800">
               Email sending isn&apos;t configured on this backend, so nothing was sent.
               The code was printed in the backend terminal instead.
             </p>

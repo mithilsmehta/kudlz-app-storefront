@@ -51,7 +51,7 @@ const FALLBACK_ABOUT: StrapiAboutPage = {
     },
     {
       title: "And Then There Are the Ones Who Need Us Too",
-      body: "Our love for animals doesn't stop at the pets who have a home.\n\nAcross our cities and neighbourhoods are countless animals who depend on the kindness of people who choose to care: people who put out a bowl of food, make sure a community dog gets a meal, foster a rescued animal, help an animal find a forever home, or simply stop and say, \"You okay, buddy?\"\n\nWe believe that kindness deserves to be recognised. That's why we're building KUDLZ Karma, a community for people who go beyond their own pets to care for animals around them.\n\nEvery bowl counts. Every rescue matters. Every foster matters. Every little act of kindness can make an animal's day, or change its life.\n\nKUDLZ Karma: you care for them. We care for you.",
+      body: "Our love for animals doesn't stop at the pets who have a home.\n\nAcross our cities and neighborhoods are countless animals who depend on the kindness of people who choose to care: people who put out a bowl of food, make sure a community dog gets a meal, foster a rescued animal, help an animal find a forever home, or simply stop and say, \"You okay, buddy?\"\n\nWe believe that kindness deserves to be recognized. That's why we're building KUDLZ Karma, a community for people who go beyond their own pets to care for animals around them.\n\nEvery bowl counts. Every rescue matters. Every foster matters. Every little act of kindness can make an animal's day, or change its life.\n\nKUDLZ Karma: you care for them. We care for you.",
     },
   ],
   missionVisionSectionTitle: "Our Mission & Vision",
@@ -142,18 +142,18 @@ export default async function AboutUsPage() {
       {/* ==============================================
           HERO
          ============================================== */}
-      <section className="relative overflow-hidden border-b border-[#e6e7ef] bg-kudlz-bg">
+      <section className="page-intro relative overflow-hidden border-b border-[#e6e7ef] bg-kudlz-bg">
         <div className="kudlz-container relative grid min-h-[380px] grid-cols-1 items-center gap-8 py-10 md:min-h-[420px] md:grid-cols-[0.95fr_1.05fr] md:py-0">
           <Reveal className="relative z-20 py-3 md:py-10">
-            <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-[11px] text-[#7e7fab]">
-              <Link href="/" className="transition-colors hover:text-kudlz-primary">
+            <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-[12px] text-[#7e7fab]">
+              <Link href="/" className="inline-block py-1 transition-colors hover:text-kudlz-primary">
                 Home
               </Link>
               <ChevronRight className="h-3 w-3" aria-hidden="true" />
               <span className="text-[#3c3e81]">About Us</span>
             </nav>
 
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7475a5]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7475a5]">
               {page.heroEyebrow}
             </p>
 
@@ -163,14 +163,14 @@ export default async function AboutUsPage() {
 
             <Paragraphs
               text={page.heroBody}
-              className="mt-4 max-w-[520px] text-[14px] leading-7 text-[#444586] md:text-[15px] [&:not(:first-of-type)]:mt-3"
+              className="mt-4 max-w-[520px] text-[15px] leading-7 text-[#444586] md:text-[16px] [&:not(:first-of-type)]:mt-3"
             />
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
               {page.heroCtaPrimaryLabel && (
                 <Link
                   href={page.heroCtaPrimaryLink || "/products"}
-                  className="inline-flex items-center gap-2 rounded-full bg-kudlz-primary px-6 py-3 text-[13px] font-bold uppercase tracking-wide text-white transition-colors hover:bg-kudlz-dark"
+                  className="inline-flex items-center gap-2 rounded-full bg-kudlz-primary px-6 py-3 text-[14px] font-bold uppercase tracking-wide text-white transition-colors hover:bg-kudlz-dark"
                 >
                   {page.heroCtaPrimaryLabel}
                 </Link>
@@ -178,7 +178,7 @@ export default async function AboutUsPage() {
               {page.heroCtaSecondaryLabel && (
                 <Link
                   href={page.heroCtaSecondaryLink || "/our-founders"}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#c7c8db] px-6 py-3 text-[13px] font-bold uppercase tracking-wide text-kudlz-primary transition-colors hover:bg-kudlz-surface"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#c7c8db] px-6 py-3 text-[14px] font-bold uppercase tracking-wide text-kudlz-primary transition-colors hover:bg-kudlz-surface"
                 >
                   {page.heroCtaSecondaryLabel}
                 </Link>
@@ -210,12 +210,12 @@ export default async function AboutUsPage() {
         {page.storySections.length > 0 && (
           <section>
             <Reveal className="mx-auto max-w-2xl text-center">
-              <p className="flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#7475a5]">
+              <p className="flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#7475a5]">
                 <PawPrint className="h-3.5 w-3.5" aria-hidden="true" />
                 {page.storySectionTitle}
               </p>
               {page.storySectionSubtitle && (
-                <p className="mt-3 text-[13.5px] leading-6 text-[#5c5d96]">
+                <p className="mt-3 text-[14.5px] leading-6 text-[#5c5d96]">
                   {page.storySectionSubtitle}
                 </p>
               )}
@@ -235,7 +235,7 @@ export default async function AboutUsPage() {
                       )}
                       <Paragraphs
                         text={s.body}
-                        className="mt-3 whitespace-pre-line text-[14px] leading-7 text-[#484988] md:text-[15px] [&:not(:first-of-type)]:mt-3"
+                        className="mt-3 whitespace-pre-line text-[15px] leading-7 text-[#484988] md:text-[16px] [&:not(:first-of-type)]:mt-3"
                       />
                     </Reveal>
                   )
@@ -268,7 +268,7 @@ export default async function AboutUsPage() {
                       )}
                       <Paragraphs
                         text={s.body}
-                        className="mt-3 whitespace-pre-line text-[14px] leading-7 text-[#484988] md:text-[15px] [&:not(:first-of-type)]:mt-3"
+                        className="mt-3 whitespace-pre-line text-[15px] leading-7 text-[#484988] md:text-[16px] [&:not(:first-of-type)]:mt-3"
                       />
                     </div>
                   </Reveal>
@@ -288,7 +288,7 @@ export default async function AboutUsPage() {
                 {page.missionVisionSectionTitle}
               </h2>
               {page.missionVisionSectionSubtitle && (
-                <p className="mt-3 text-[13.5px] leading-6 text-[#5c5d96]">
+                <p className="mt-3 text-[14.5px] leading-6 text-[#5c5d96]">
                   {page.missionVisionSectionSubtitle}
                 </p>
               )}
@@ -308,7 +308,7 @@ export default async function AboutUsPage() {
                       </p>
                       <Paragraphs
                         text={item.body}
-                        className="mt-2 whitespace-pre-line text-[13.5px] leading-6 text-[#5c5d96] [&:not(:first-of-type)]:mt-2"
+                        className="mt-2 whitespace-pre-line text-[14.5px] leading-6 text-[#5c5d96] [&:not(:first-of-type)]:mt-2"
                       />
                     </div>
                   </Reveal>
@@ -338,9 +338,9 @@ export default async function AboutUsPage() {
                       <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-kudlz-surface text-[#5f6097]">
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </span>
-                      <p className="mt-3 text-[15px] font-bold text-kudlz-primary">{pillar.title}</p>
+                      <p className="mt-3 text-[16px] font-bold text-kudlz-primary">{pillar.title}</p>
                       {pillar.description && (
-                        <p className="mt-1.5 text-[12px] leading-5 text-[#5c5d96]">
+                        <p className="mt-1.5 text-[13px] leading-5 text-[#5c5d96]">
                           {pillar.description}
                         </p>
                       )}
@@ -363,13 +363,13 @@ export default async function AboutUsPage() {
               </h2>
               <Paragraphs
                 text={page.closingBody}
-                className="mx-auto mt-4 max-w-2xl text-[14px] leading-7 text-white/75 md:text-[15px] [&:not(:first-of-type)]:mt-3"
+                className="mx-auto mt-4 max-w-2xl text-[15px] leading-7 text-white/75 md:text-[16px] [&:not(:first-of-type)]:mt-3"
               />
               <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
                 {page.closingCtaPrimaryLabel && (
                   <Link
                     href={page.closingCtaPrimaryLink || "/products"}
-                    className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3 text-[13px] font-bold uppercase tracking-wide text-kudlz-primary transition-opacity hover:opacity-90"
+                    className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3 text-[14px] font-bold uppercase tracking-wide text-kudlz-primary transition-opacity hover:opacity-90"
                   >
                     {page.closingCtaPrimaryLabel}
                   </Link>
@@ -377,7 +377,7 @@ export default async function AboutUsPage() {
                 {page.closingCtaSecondaryLabel && (
                   <Link
                     href={page.closingCtaSecondaryLink || "/contact"}
-                    className="inline-flex items-center gap-2 rounded-full border border-white/30 px-7 py-3 text-[13px] font-bold uppercase tracking-wide text-white transition-colors hover:bg-white/10"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/30 px-7 py-3 text-[14px] font-bold uppercase tracking-wide text-white transition-colors hover:bg-white/10"
                   >
                     {page.closingCtaSecondaryLabel}
                   </Link>

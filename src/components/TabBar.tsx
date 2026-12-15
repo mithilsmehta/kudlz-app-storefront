@@ -35,6 +35,7 @@ export default function TabBar() {
           return (
             <li key={href} className="flex-1">
               <Link
+                prefetch={false}
                 href={href}
                 aria-current={isActive ? "page" : undefined}
                 className={`flex flex-col items-center gap-1 px-1 pb-2 pt-2 text-xs font-semibold ${

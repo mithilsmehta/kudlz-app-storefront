@@ -38,8 +38,8 @@ export default function ProfileDay({ orders }: { orders: number | null }) {
   const pet = activePet?.name || (cat ? "your cat" : "your dog")
   const tips = {
     morning: `A fresh bowl of water and a little time together. A gentle start for ${pet}.`,
-    noon: `Midday heat: keep ${pet}'s water bowl full and their favourite corner cool.`,
-    evening: cat ? `Play time. Make room for ${pet}'s favourite toy.` : "Golden hour is walk hour. A slow sniff-about counts too.",
+    noon: `Midday heat: keep ${pet}'s water bowl full and their favorite corner cool.`,
+    evening: cat ? `Play time. Make room for ${pet}'s favorite toy.` : "Golden hour is walk hour. A slow sniff-about counts too.",
     night: `Lights low, bowl washed. A quiet night for ${pet}.`,
   }
   const stats = [

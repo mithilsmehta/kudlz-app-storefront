@@ -1,13 +1,16 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { usePathname, useRouter } from "next/navigation"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { useAuth } from "@/context/AuthContext"
 import { useWishlist } from "@/context/WishlistContext"
-import { getLoyaltySummary, getWalletSummary } from "@/lib/api"
+import { getLoyaltySummary } from "@/lib/api"
+// The /profile overview's icon set, so every icon matches it; its Material Symbols glyphs are drawn with
+// the overview's font ("KUDLZ ZIP Symbols", see profile-sections.css), which has Settings and Support.
+import { Icon } from "@/components/ui"
 import { useSite } from "./lib/store"
-import { Inline, thumb } from "./profile-editing"
-import { Icon } from "./ui"
+import { thumb } from "./profile-editing"
 
 type Parent = { name: string; photo?: string }
 const readParent = (key: string): Parent => {
@@ -18,100 +21,97 @@ const saveParent = (key: string, parent: Parent) => {
   try { localStorage.setItem(key, JSON.stringify(parent)) } catch { /* Storage may be disabled. */ }
 }
 
-const MENU = [
-  { icon: "user", label: "My Account", description: "Your pets, orders and details", href: "/profile" },
-  { icon: "bag", label: "My orders", description: "Track, return or reorder", href: "/orders" },
-  { icon: "heart", label: "Wishlist", description: "Saved for later", href: "/wishlist" },
-  { icon: "refresh", label: "Subscriptions", description: "Food that arrives on its own", href: "/profile/subscriptions" },
-  { icon: "wallet", label: "Wallet", description: "Credit for your next order", href: "/profile/wallet" },
-  { icon: "star", label: "KUDLZ Points", description: "Earn on every order", href: "/profile/points" },
-  { icon: "pin", label: "Addresses", description: "", href: "/addresses" },
-  { icon: "bell", label: "Reminders", description: "Vaccines, deworming, food running out", href: "/profile/reminders" },
-  { icon: "dog", label: "My pets", description: "Their profiles and preferences", href: "/profile/pets" },
-  { icon: "settings", label: "Account Settings", description: "Name, sign-in and privacy", href: "/account-settings" },
-  { icon: "chat", label: "Customer support", description: "A helping hand when you need one", href: "/support" },
+type Key = "account" | "orders" | "wishlist" | "wallet" | "points" | "pets" | "reminders" | "addresses" | "settings" | "support"
+
+/**
+ * The /profile overview's menu (components/account/Account.tsx NAV), plus Orders, Wishlist, Wallet and
+ * KUDLZ Points: My Account shows those four as cards, so only the other pages list them here.
+ */
+const NAV: [Key, string, string, string, string][] = [
+  ["account", "/profile", "user", "My Account", "Your day, pets and details"],
+  ["orders", "/orders", "box", "My Orders", "Track, return or reorder"],
+  ["wishlist", "/wishlist", "heart", "Wishlist", "Saved for later"],
+  ["wallet", "/profile/wallet", "wallet", "Wallet", "Credit for your next order"],
+  ["points", "/profile/points", "coins", "KUDLZ Points", "Earn on every order"],
+  ["pets", "/profile/pets", "paw", "My Pets", "Profiles and their usual food"],
+  ["reminders", "/profile/reminders", "bell", "Reminders", "Vaccines, deworming, vet visits"],
+  ["addresses", "/addresses", "pin", "Addresses", "Where deliveries go"],
+  ["settings", "/account-settings", "settings", "Account Settings", "Name, sign-in and privacy"],
+  ["support", "/support", "support", "Customer Support", "A helping hand when you need one"],
 ]
 
-/** One sidebar implementation for every account page, including the overview. */
+/** Which menu item a page sits under. Subscriptions has no item of its own, so it lights up My Account; sign-in pages light up Settings. */
+const keyFor = (path: string): Key => {
+  if (path === "/orders" || path.startsWith("/order/")) return "orders"
+  if (path === "/wishlist") return "wishlist"
+  if (path === "/profile/wallet") return "wallet"
+  if (path === "/profile/points") return "points"
+  if (path.startsWith("/profile/pets")) return "pets"
+  if (path.startsWith("/profile/reminders")) return "reminders"
+  if (path === "/addresses") return "addresses"
+  if (["/account-settings", "/privacy-security", "/change-password", "/change-phone", "/change-email"].includes(path)) return "settings"
+  if (path === "/support") return "support"
+  return "account"
+}
+
+/**
+ * The account sidebar for every account page other than /profile, drawn exactly as the /profile overview
+ * draws its own (Account.tsx AccountShell): the line above the columns, the photo and email card, Saved /
+ * In bag / Points, and the menu; on phones the menu becomes the same row of pills. Render it as the first
+ * child of a `.pf.ac` grid. Plain links, as on /profile: that page runs in a different design frame.
+ */
 export default function ProfileSidebar() {
   const pathname = usePathname()
-  const router = useRouter()
-  const { user, logout, updateProfile } = useAuth()
+  const { user, logout } = useAuth()
   const { count: savedCount } = useWishlist()
-  const { cart, pin, toast, setCartOpen, setWishOpen } = useSite()
+  const { cart, toast } = useSite()
   const [parent, setParent] = useState<Parent>({ name: "" })
   const [points, setPoints] = useState<number | null>(null)
-  const [credit, setCredit] = useState<number | null>(null)
   const storageKey = user ? `kz-parent-${user.id}` : "kz-parent"
-  const name = user ? [user.first_name, user.last_name].filter(Boolean).join(" ") : parent.name?.trim() || ""
+  const full = user ? [user.first_name, user.last_name].filter(Boolean).join(" ") : parent.name?.trim() || ""
+  const initials = full.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("")
   const bag = Object.values(cart).reduce((total, quantity) => total + quantity, 0)
+  const page = keyFor(pathname)
 
   useEffect(() => { setParent(readParent(storageKey)) }, [storageKey])
   useEffect(() => {
     let live = true
-    setPoints(null); setCredit(null)
-    if (user) void Promise.all([getLoyaltySummary(), getWalletSummary()]).then(([loyalty, wallet]) => {
-      if (live) { setPoints(loyalty?.balance ?? null); setCredit(wallet?.balance ?? null) }
-    })
+    setPoints(null)
+    if (user) void getLoyaltySummary().then((loyalty) => { if (live) setPoints(loyalty?.balance ?? null) })
     return () => { live = false }
   }, [user?.id])
 
-  const changeName = async (value: string) => {
-    const cleaned = value.replace(/[<>]/g, "").trim().replace(/\s+/g, " ")
-    if (!cleaned) { toast("Please enter your name."); return }
-    try {
-      if (user) {
-        const [first_name, ...last] = cleaned.split(" ")
-        await updateProfile({ first_name, last_name: last.join(" ") })
-      } else {
-        const next = { ...parent, name: cleaned }
-        setParent(next); saveParent(storageKey, next)
-      }
-      toast("Your name is updated across your account.")
-    } catch { toast("Could not save your name. Please try again.") }
-  }
   const changePhoto = async (file?: File) => {
     if (!file) return
     try {
       const next = { ...parent, photo: await thumb(file) }
       setParent(next); saveParent(storageKey, next); toast("Photo changed.")
-    } catch { toast("Try a JPG or PNG photo.") }
+    } catch { toast("That file is not a picture we can read. Try a JPG or PNG.") }
   }
-  const navigate = (href: string) => {
-    router.push(href)
-  }
-  const isActive = (href: string) => pathname === href ||
-    (href === "/orders" && pathname.startsWith("/order/"))
+  const cur = (k: Key) => (k === page ? "page" : undefined)
+  const nav = page === "account" ? NAV.filter(([k]) => !["orders", "wishlist", "wallet", "points"].includes(k)) : NAV
+  const mini: [string, number, string][] = [["Saved", savedCount, "/wishlist"], ["In bag", bag, "/cart"], ["Points", points ?? 0, "/profile/points"]]
 
   return (
-    <aside className="pf-side" data-profile-sidebar>
-      <div className="pf-me sq">
-        <label className="pf-av" title="Change your photo">
-          {parent.photo ? <img src={parent.photo} alt="Your photo" /> : <Icon name="user" />}
-          <i aria-hidden="true"><Icon name="camera" /></i>
-          <input className="sr" type="file" accept="image/*" aria-label="Change your photo" onChange={event => { void changePhoto(event.target.files?.[0]); event.target.value = "" }} />
-        </label>
-        <div>
-          <h2>Hey, <Inline value={name} label="your name" placeholder="pet parent" max={80} onSave={value => { void changeName(value) }}>{name || "pet parent"}</Inline></h2>
-          <p className="muted">{user ? user.email : "Sign in with your phone to keep your pets and orders on every device."}</p>
-          <button className="btn navy sm" onClick={() => router.push(user ? "/account-settings" : "/login")}>{user ? "Account settings" : "Sign in with OTP"}</button>
+    <>
+      <div className="ac-top"><p>Your pets, your orders, and all the little things in between.</p><Link className="link" href="/">Back to the shop <Icon name="arrow" /></Link></div>
+      <aside className="pf-side ac-side" data-profile-sidebar>
+        <div className="ac-me sq">
+          <label className="ac-av" title="Change your photo">
+            {parent.photo ? <img src={parent.photo} alt="Your photo" width={44} height={44} /> : initials ? <b>{initials}</b> : <Icon name="user" />}
+            <input className="sr" type="file" accept="image/png, image/jpeg, image/webp" aria-label="Change your photo" onChange={(e) => { void changePhoto(e.target.files?.[0]); e.target.value = "" }} />
+          </label>
+          <span><b>{full || "Pet parent"}</b><small>{user?.email || "Saved on this device"}</small></span>
         </div>
-      </div>
-      <div className="pf-stats">
-        <button className="pf-stat sq" onClick={() => setWishOpen(true)} aria-label={`Saved items: ${savedCount}. Open`}><b>{savedCount}</b><small>Saved</small></button>
-        <button className="pf-stat sq" onClick={() => setCartOpen(true)} aria-label={`Items in bag: ${bag}. Open`}><b>{bag}</b><small>In bag</small></button>
-        <button className="pf-stat sq" onClick={() => router.push("/profile/points")} aria-label="Open KUDLZ Points"><b>{points ?? (user ? "\u2014" : 0)}</b><small>Points</small></button>
-      </div>
-      <nav className="pf-list sq" aria-label="My account">
-        {MENU.map(item => <div className="pf-li" key={item.href}>
-          <button type="button" aria-current={isActive(item.href) ? "page" : undefined} onClick={() => navigate(item.href)}>
-            <span className="pf-ic"><Icon name={item.icon} /></span>
-            <span><b>{item.label}</b><small>{item.href === "/addresses" ? `Delivering to ${pin}` : item.href === "/profile/wallet" ? `${points ?? 0} points \u00b7 \u20b9${credit ?? 0} credit` : item.description}</small></span>
-            <Icon name="chev" className="ico chev" />
-          </button>
-        </div>)}
+        <div className="ac-mini sq">{mini.map(([label, n, href]) => <a key={label} href={href}><b>{n.toLocaleString("en-IN")}</b><small>{label}</small></a>)}</div>
+        <nav className="ac-nav sq" aria-label="My account">
+          {nav.map(([k, href, ic, label, sub]) => <a key={k} href={href} aria-current={cur(k)}><Icon name={ic} /><span><b>{label}</b><small>{sub}</small></span></a>)}
+        </nav>
+        {user ? <button type="button" className="btn navy ac-out" onClick={() => void logout()}><Icon name="logout" />Log out</button> : null}
+      </aside>
+      <nav className="ac-tabs" aria-label="My account">
+        <div>{nav.map(([k, href, ic, label]) => <a key={k} href={href} aria-current={cur(k)}><Icon name={ic} />{label}</a>)}</div>
       </nav>
-      <button className="btn white pf-out" onClick={() => { if (user) void logout(); else router.push("/login") }}><Icon name="logout" />{user ? "Sign out" : "Sign in"}</button>
-    </aside>
+    </>
   )
 }

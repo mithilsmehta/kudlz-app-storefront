@@ -178,7 +178,7 @@ export default function AddMoneySheet({
         orderId: intent.razorpay.order_id,
         amountInPaise: intent.razorpay.amount_in_paise,
         currency: intent.razorpay.currency,
-        storeName: "KUDLZ Pet Store",
+        storeName: "KUDLZ Pets",
         description: `Add ${formatCurrency(
           toRupees(amountPaise),
           "inr"
@@ -256,7 +256,7 @@ export default function AddMoneySheet({
               <Wallet className="h-5 w-5 text-kudlz-primary" aria-hidden="true" />
               Add money
             </h2>
-            <p className="mt-0.5 text-[13px] text-[#8283ae]">
+            <p className="mt-0.5 text-[14px] text-[#8283ae]">
               Balance {formatCurrency(wallet.balance, "inr")} · you can add up to{" "}
               {formatCurrency(wallet.can_add, "inr")}
             </p>
@@ -286,7 +286,7 @@ export default function AddMoneySheet({
                 type="button"
                 disabled={busy}
                 onClick={() => setAmount(String(toRupees(paise)))}
-                className={`h-10 rounded-xl border px-4 text-[14px] font-semibold transition-colors disabled:opacity-50 ${
+                className={`h-10 rounded-xl border px-4 text-[15px] font-semibold transition-colors disabled:opacity-50 ${
                   amountPaise === paise
                     ? "border-kudlz-primary bg-kudlz-surface text-kudlz-primary"
                     : "border-kudlz-border bg-white text-[#414284] hover:bg-kudlz-bg"
@@ -300,19 +300,19 @@ export default function AddMoneySheet({
 
         <label
           htmlFor="add-money-amount"
-          className="mt-4 block text-[13px] font-semibold text-kudlz-primary"
+          className="mt-4 block text-[14px] font-semibold text-kudlz-primary"
         >
           Amount
         </label>
         <div className="mt-1.5 flex h-12 items-center rounded-xl border border-kudlz-border bg-white px-3 focus-within:border-kudlz-primary">
-          <span className="text-[15px] font-semibold text-[#8283ae]">₹</span>
+          <span className="text-[16px] font-semibold text-[#8283ae]">₹</span>
           <input
             ref={inputRef}
             id="add-money-amount"
             /*
              * `inputMode="numeric"` rather than `type="number"`, so a phone
              * shows a number pad without the spinner arrows and scroll-wheel
-             * behaviour a number input brings — the latter being a genuinely bad
+             * behavior a number input brings — the latter being a genuinely bad
              * idea on a field that decides how much someone is charged.
              */
             inputMode="numeric"
@@ -324,19 +324,19 @@ export default function AddMoneySheet({
             onKeyDown={(e) => {
               if (e.key === "Enter") void submit()
             }}
-            className="ml-1 h-full flex-1 bg-transparent text-[15px] font-semibold text-kudlz-primary outline-none disabled:opacity-60"
+            className="ml-1 h-full flex-1 bg-transparent text-[16px] font-semibold text-kudlz-primary outline-none disabled:opacity-60"
           />
         </div>
 
         {refusal && (
-          <p className="mt-1.5 text-[12px] text-[#b4482f]">{refusal}</p>
+          <p className="mt-1.5 text-[13px] text-[#b4482f]">{refusal}</p>
         )}
 
         <button
           type="button"
           onClick={submit}
           disabled={!canSubmit}
-          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-kudlz-primary text-[15px] font-semibold text-white transition-colors hover:bg-kudlz-dark disabled:opacity-50"
+          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-kudlz-primary text-[16px] font-semibold text-white transition-colors hover:bg-kudlz-dark disabled:opacity-50"
         >
           {busy ? (
             <Spinner className="h-5 w-5 text-white" label="Adding money" />
@@ -355,7 +355,7 @@ export default function AddMoneySheet({
           apps/backend/src/modules/wallet. Hiding that until somebody asks for a
           refund would be the wrong way round.
         */}
-        <p className="mt-3 text-center text-[12px] text-[#8283ae]">
+        <p className="mt-3 text-center text-[13px] text-[#8283ae]">
           Wallet money can be used on any KUDLZ order. It cannot be withdrawn or
           transferred back to your bank.
         </p>

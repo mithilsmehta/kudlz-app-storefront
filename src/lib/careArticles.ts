@@ -1,5 +1,5 @@
 /**
- * The Kudlz & Care guides, as supplied by the Kudlz content team (one PDF per
+ * The KUDLZ Care guides, as supplied by the Kudlz content team (one PDF per
  * guide). This is the fallback: once the Blog Posts collection in Strapi has
  * any Kudlz posts, those replace this list entirely (see getArticles in
  * lib/articles.ts) — the same arrangement as lib/breedGuides.ts.
@@ -57,7 +57,7 @@ Here are a few things to consider:
 
 Large and giant-breed puppies require particular attention because their bones and joints develop over a longer period. Some may not reach skeletal maturity until approximately 15–16 months. A suitable large-breed growth formula can help provide appropriate nutrient levels, including calcium.
 
-For personalised guidance, consult the [AAHA recommendations on age-specific and breed-specific diets](${AAHA}).
+For personalized guidance, consult the [AAHA recommendations on age-specific and breed-specific diets](${AAHA}).
 
 ### Dog Food for Adult Dogs
 
@@ -99,7 +99,7 @@ The aim is to support your dog's individual needs rather than changing their die
 
 Breed can influence body size, typical activity levels, appetite and certain health risks. However, breed alone should not determine your dog's diet.
 
-A complete and balanced food suited to your dog's life stage is generally a better starting point than assuming every breed needs a specialised formula.
+A complete and balanced food suited to your dog's life stage is generally a better starting point than assuming every breed needs a specialized formula.
 
 Here are a few examples of factors worth considering.
 
@@ -229,7 +229,7 @@ A simple transition plan is:
 
 These proportions are a general example, not a rigid rule. Slow the transition if your dog is sensitive, and follow your veterinarian's instructions if your pet has a medical condition or requires a prescription diet.
 
-Monitor appetite, stool consistency and overall behaviour during the change. Contact your veterinarian if symptoms persist or become concerning.
+Monitor appetite, stool consistency and overall behavior during the change. Contact your veterinarian if symptoms persist or become concerning.
 
 ## 7. Common Mistakes to Avoid When Choosing Dog Food
 
@@ -237,7 +237,7 @@ A few seemingly harmless habits can make it harder to maintain a suitable feedin
 
 **Choosing food by price alone:** Compare nutritional suitability, feeding quantities and product information rather than considering price in isolation.
 
-**Following trends without checking suitability:** Popular ingredients, grain-free claims or specialised labels do not automatically make a food better for every dog.
+**Following trends without checking suitability:** Popular ingredients, grain-free claims or specialized labels do not automatically make a food better for every dog.
 
 **Overfeeding because your dog seems hungry:** Appetite alone is not a reliable guide to daily energy needs. Measure portions and assess body condition.
 
@@ -255,13 +255,13 @@ Consult a veterinarian before making significant dietary changes if your dog has
 
 A veterinarian can help you assess body condition, estimate energy requirements and determine whether a specific therapeutic diet is appropriate.
 
-For trusted educational resources on nutrition, feeding routines and everyday wellness, visit [KUDLZ & Care](/kudlz-care).
+For trusted educational resources on nutrition, feeding routines and everyday wellness, visit [KUDLZ Care](/kudlz-care).
 
 ## Frequently Asked Questions
 
 ### 1. How do I choose the right dog food for my puppy?
 
-Choose a complete diet formulated for growth and appropriate for your puppy's expected adult size. Large-breed puppies may require a specialised growth formula. Ask your veterinarian about feeding amounts and the appropriate time to transition to adult food.
+Choose a complete diet formulated for growth and appropriate for your puppy's expected adult size. Large-breed puppies may require a specialized growth formula. Ask your veterinarian about feeding amounts and the appropriate time to transition to adult food.
 
 ### 2. Is breed-specific dog food necessary?
 
@@ -285,9 +285,9 @@ Choosing the right dog food becomes easier when you focus on three essentials: *
 
 Start with a complete diet that suits your dog's life stage, check the nutritional information, measure portions carefully and review their needs as they grow or their health changes. Breed-specific products may help in particular situations, but no single food is right for every dog.
 
-Most importantly, pay attention to your own dog's body condition and behaviour, and seek veterinary advice when you need a personalised feeding plan.
+Most importantly, pay attention to your own dog's body condition and behavior, and seek veterinary advice when you need a personalized feeding plan.
 
-Looking for more pet-care guidance? Explore the [KUDLZ dog store](/dog), discover [breed-based pet-care options](/shop-by-need), and visit [KUDLZ & Care](/kudlz-care) for more information on caring for your companion.`,
+Looking for more pet-care guidance? Explore the [KUDLZ dog store](/dog), discover [breed-based pet-care options](/shop-by-need), and visit [KUDLZ Care](/kudlz-care) for more information on caring for your companion.`,
   },
 
   {
@@ -300,9 +300,9 @@ Looking for more pet-care guidance? Explore the [KUDLZ dog store](/dog), discove
       "Use this pet food buying guide for India to compare labels, life stages, ingredients, seller authenticity, storage and feeding needs for dogs and cats.",
     content: `Choosing food for your pet is about more than selecting a popular brand or an attractive package. A suitable diet should meet your pet's nutritional needs, match their life stage, fit your budget, and be safe to store and serve.
 
-With dry kibble, wet food, treats, toppers and specialised formulas available in India, comparing products can feel confusing. The following checks can help you make a more informed decision when buying food for your dog or cat, whether online or from a local pet shop.
+With dry kibble, wet food, treats, toppers and specialized formulas available in India, comparing products can feel confusing. The following checks can help you make a more informed decision when buying food for your dog or cat, whether online or from a local pet shop.
 
-For additional guidance, explore the [KUDLZ dog store](/dog), [KUDLZ cat store](/cat), and [KUDLZ & Care](/kudlz-care).
+For additional guidance, explore the [KUDLZ dog store](/dog), [KUDLZ cat store](/cat), and [KUDLZ Care](/kudlz-care).
 
 ## 1. Choose Food Made for the Right Species
 
@@ -427,7 +427,7 @@ Do not feed the product. Keep the packaging and invoice, take clear photos, and 
 
 A smart pet-food purchase balances nutrition, safety, suitability and value. Check the species and life stage, understand whether the food is complete, read the label, verify the seller, inspect the package and store the food as directed. When your pet has special needs, veterinary advice is more reliable than choosing based on marketing claims alone.
 
-For more shopping and care resources, explore the [KUDLZ dog store](/dog), [KUDLZ cat store](/cat), and [KUDLZ & Care](/kudlz-care).`,
+For more shopping and care resources, explore the [KUDLZ dog store](/dog), [KUDLZ cat store](/cat), and [KUDLZ Care](/kudlz-care).`,
   },
 
   {
@@ -1201,7 +1201,7 @@ Counterfeit products, damaged packaging, incorrectly stored food and misleading 
 
 The good news is that a few simple checks can help you make a more informed purchase.
 
-In this guide, we explain how to recognise authentic pet food, inspect product labels, check batch details, identify suspicious packaging and choose reliable sellers when shopping online or in physical stores.
+In this guide, we explain how to recognize authentic pet food, inspect product labels, check batch details, identify suspicious packaging and choose reliable sellers when shopping online or in physical stores.
 
 ## 1. Purchase Pet Food from a Trusted Seller
 
@@ -1348,7 +1348,7 @@ Make sure you understand how the product should be used. Treats or complementary
 
 ### Verify certification claims
 
-The Bureau of Indian Standards lists **IS 11968:2019, Pet food for dogs and cats — Specification**, in its published animal-feed standards programme.
+The Bureau of Indian Standards lists **IS 11968:2019, Pet food for dogs and cats — Specification**, in its published animal-feed standards program.
 
 You can consult the [BIS Know Your Standard portal](${BIS}) to research Indian Standards and certification-related information.
 
@@ -1434,7 +1434,7 @@ Protecting your pet starts with making informed purchasing decisions. By examini
 
 When something does not look right, do not ignore it. Keep the packaging, verify the details with the brand and avoid feeding the product until the concern is resolved.
 
-For more information about pet products and everyday pet care, explore the [KUDLZ dog store](/dog), the [KUDLZ cat store](/cat) and [KUDLZ & Care](/kudlz-care).
+For more information about pet products and everyday pet care, explore the [KUDLZ dog store](/dog), the [KUDLZ cat store](/cat) and [KUDLZ Care](/kudlz-care).
 
 A little extra care before buying can make a meaningful difference to your pet's safety and well-being.`,
   },
@@ -1471,7 +1471,7 @@ Marketplaces can make price comparisons convenient, but the seller behind a list
 
 ### Local pet shops that take online orders
 
-Some neighbourhood pet stores accept website, app or messaging orders and deliver locally. This can be convenient for urgent refills, especially when the store can confirm the exact product, pack size and expiry information before dispatch.
+Some neighborhood pet stores accept website, app or messaging orders and deliver locally. This can be convenient for urgent refills, especially when the store can confirm the exact product, pack size and expiry information before dispatch.
 
 For dog products, you can browse the [KUDLZ dog store](/dog). Cat parents can explore the [KUDLZ cat store](/cat). Always check the live listing for current availability, product details and delivery terms.
 
@@ -1497,7 +1497,7 @@ The [AAFCO guide to selecting pet food](${AAFCO}) explains why species, life sta
 
 ## 4. Read the Product Listing, Not Just the Photo
 
-Product images help you recognise a pack, but the written listing should provide enough information to confirm exactly what you are ordering. Look for the product name, brand, flavour or recipe, intended species, life stage, pack size and feeding instructions.
+Product images help you recognize a pack, but the written listing should provide enough information to confirm exactly what you are ordering. Look for the product name, brand, flavour or recipe, intended species, life stage, pack size and feeding instructions.
 
 Compare the listing with the manufacturer's own product information when possible. If the pack size in the title differs from the photograph, or the description combines details from multiple variants, ask the seller to clarify before placing the order.
 
@@ -1569,7 +1569,7 @@ For wet food, follow the pack's refrigeration and use-after-opening instructions
 
 If your pet has a food allergy, chronic illness, digestive problems, weight concerns or is on a therapeutic diet, ask a veterinarian before changing food. Online descriptions and reviews cannot diagnose a condition or determine a prescription diet.
 
-For general reading about feeding and care, explore [KUDLZ & Care](/kudlz-care). Use it as educational support, not a substitute for an individual veterinary assessment.
+For general reading about feeding and care, explore [KUDLZ Care](/kudlz-care). Use it as educational support, not a substitute for an individual veterinary assessment.
 
 ## 15. Keep Records and Know Where to Raise a Concern
 
@@ -1603,7 +1603,7 @@ Do not feed a damaged or suspicious product. Take photos, keep the packaging and
 
 Finding where to buy pet food online in India is easier when you compare more than price. Choose a seller you can verify, select food suited to your pet, read the listing and label carefully, check delivery and return terms, and inspect the order as soon as it arrives.
 
-For your next order, explore the [KUDLZ dog store](/dog), the [KUDLZ cat store](/cat), and [KUDLZ & Care](/kudlz-care) for pet products and educational resources. Review the current policies before checkout and seek veterinary advice for individual nutrition questions.`,
+For your next order, explore the [KUDLZ dog store](/dog), the [KUDLZ cat store](/cat), and [KUDLZ Care](/kudlz-care) for pet products and educational resources. Review the current policies before checkout and seek veterinary advice for individual nutrition questions.`,
   },
 
   {
@@ -1694,7 +1694,7 @@ Rabies remains a major concern in India due to stray dog exposure.
 - Excessive drooling
 - Fear of water
 - Paralysis
-- Behaviour changes
+- Behavior changes
 
 Rabies is fatal and incurable once symptoms appear.
 

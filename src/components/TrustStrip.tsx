@@ -36,9 +36,9 @@ export default function TrustStrip({ className = "", detailed = false }: { class
   return (
     <ul className={`flex flex-wrap gap-x-5 gap-y-2.5 ${className}`}>
       {features.map(({ label, Icon }) => (
-        <li key={label} className="flex items-center gap-1.5 text-[13px] font-medium text-[#555691] md:text-[14px]">
+        <li key={label} className="flex items-center gap-1.5 text-[14px] font-medium text-[#555691] md:text-[15px]">
           <Icon className="h-4 w-4 shrink-0 text-[var(--kudlz-orange)]" aria-hidden="true" />
-          {detailed ? <span>{label}<small className="mt-1 block text-[12px] font-normal">{Icon === Truck ? "Delivery options at checkout" : Icon === RefreshCw ? "See our exchange policy" : Icon === CreditCard ? "UPI, cards and wallets" : "Carefully selected for your pet"}</small></span> : label}
+          {detailed ? <span>{label}<small className="mt-1 block text-[13px] font-normal">{Icon === Truck ? "Delivery options at checkout" : Icon === RefreshCw ? "See our exchange policy" : Icon === CreditCard ? "UPI, cards and wallets" : "Carefully selected for your pet"}</small></span> : label}
         </li>
       ))}
     </ul>

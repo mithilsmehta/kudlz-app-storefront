@@ -187,7 +187,7 @@ export default function OrderFeedbackPrompt({
             </button>
 
             <div className="mb-4">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-kudlz-primary">
+              <span className="text-[12px] font-bold uppercase tracking-wider text-kudlz-primary">
                 Order Review
               </span>
               <h3 className="mt-1 text-lg font-bold text-kudlz-ink">
@@ -241,7 +241,7 @@ export default function OrderFeedbackPrompt({
                       key={tag}
                       type="button"
                       onClick={() => toggleTag(tag)}
-                      className={`text-[11px] px-2.5 py-1 rounded-lg border transition-colors ${
+                      className={`text-[12px] px-2.5 py-1 rounded-lg border transition-colors ${
                         selectedTags.includes(tag)
                           ? "bg-kudlz-primary text-white border-kudlz-primary"
                           : "bg-white border-kudlz-border text-kudlz-ink hover:bg-kudlz-surface"

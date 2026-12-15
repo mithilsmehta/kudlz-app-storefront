@@ -1,5 +1,6 @@
 "use client"
 
+import { usePageCopy, useShopLabel } from "@/lib/useSiteContent"
 import Image from "next/image"
 import type { PetType } from "@/lib/productFacets"
 
@@ -12,10 +13,12 @@ export default function PetTypeSwitch({
   onSelect: (pet: PetType) => void
   className?: string
 }) {
+  const t = usePageCopy("shop")
+  const label = useShopLabel()
   return (
     <div
       role="group"
-      aria-label="Shop for"
+      aria-label={t("shop.list.shop-for-label", "Shop for")}
       className={`flex h-14 w-[258px] max-w-full shrink-0 items-center rounded-full bg-[#f0f0f7] p-1 shadow-[inset_0_2px_4px_rgba(0,2,90,0.10),0_1px_3px_rgba(0,2,90,0.06)] ${className}`}
     >
       {(["dogs", "cats"] as const).map((pet) => (
@@ -33,7 +36,7 @@ export default function PetTypeSwitch({
             height={32}
             className="h-8 w-9 shrink-0 object-contain"
           />
-          {pet === "dogs" ? "Dogs" : "Cats"}
+          {pet === "dogs" ? label("Dogs") : label("Cats")}
         </button>
       ))}
     </div>

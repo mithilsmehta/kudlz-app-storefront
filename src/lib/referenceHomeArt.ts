@@ -279,11 +279,46 @@ function houndInline(happy = true) {
     <path d="${HOUND.mouth}" fill="none" stroke="${C.navy}" stroke-width="3.6" stroke-linecap="round"/>`;
 }
 
+const EARTH = "#8B4F2C", SKIN = "#F4C7A1", COMB = "#D9482B", WATER = "#5B86D6";
+const leaf = (x: number, y: number, r: number, c: string, s = 1) => `<path d="M0 0C7-12 7-26 0-38C-7-26-7-12 0 0Z" transform="translate(${x} ${y}) rotate(${r}) scale(${s})" fill="${c}"/>`;
+const PAIR = `<g transform="translate(4 18) scale(.74)">${houndInline()}</g>${catHead({ coat: C.o300, ear: C.o100, stripes: C.o600 }).replace("<svg ", '<svg x="84" y="78" width="112" height="112" ')}`;
+
+// Keyed by the names Ecosystem.tsx displays; drawn to sit inside a white circle.
 export const ECO_ART: Record<string, string> = {
-  KUDLZ: `<svg viewBox="0 0 200 200" class="art">${houndInline()}</svg>`,
-  "Charwaha Aquatics": `<svg viewBox="0 0 64 64" class="art">${sh("M8 32 C18 16 40 16 50 32 C40 48 18 48 8 32 Z", C.orange)}${sh("M48 32 L60 22 L60 42 Z", C.o400)}<circle cx="20" cy="29" r="3" fill="${C.navy}"/></svg>`,
-  "Charwaha Poultry": `<svg viewBox="0 0 64 64" class="art">${sh(ell(32, 38, 20, 17), C.paper, { stip: "edge" })}${sh("M24 16 q4 -8 8 0 q4 -8 8 0 v6 h-16z", C.orange)}${sh("M50 34 l10 4 -10 4z", C.o400)}<circle cx="40" cy="32" r="2.6" fill="${C.navy}"/></svg>`,
-  "Charwaha Cattle": `<svg viewBox="0 0 64 64" class="art"><path d="M10 14 q6 10 14 9 M54 14 q-6 10 -14 9" stroke="${C.o600}" stroke-width="4" fill="none" stroke-linecap="round"/>${sh("M18 22 C22 18 42 18 46 22 C50 34 46 50 32 54 C18 50 14 34 18 22 Z", C.paper, { stip: "edge" })}${sh(ell(32, 46, 10, 7), C.o300)}${sh(circ(24, 28, 5), C.navy, { grain: 0.3 })}</svg>`,
-  "Community Welfare": `<svg viewBox="0 0 64 64" class="art">${sh("M32 54 C14 42 6 30 12 20 C18 10 30 14 32 22 C34 14 46 10 52 20 C58 30 50 42 32 54 Z", C.orange)}</svg>`,
-  "Knowledge & Vets": `<svg viewBox="0 0 64 64" class="art">${sh("M12 14 h40 v36 h-40z", C.paper, { stip: "edge" })}${sh("M28 22 h8 v8 h8 v8 h-8 v8 h-8 v-8 h-8 v-8 h8z", C.orange)}</svg>`,
+  KUDLZ: `<svg viewBox="0 0 200 200" class="art">${PAIR}</svg>`,
+  "Knowledge & Vets": `<svg viewBox="0 0 200 200" class="art"><g transform="translate(-34 8)">
+    ${sh("M40 210C42 156 62 132 100 130C138 132 158 156 160 210Z", C.paper, { stip: "edge" })}${sh("M86 132L100 164L114 132Z", C.navy2)}
+    ${sh("M128 72C148 78 152 104 140 122C138 104 134 92 128 86Z", C.navy)}${sh(ell(100, 94, 30, 34), SKIN, { grain: 0.3 })}
+    ${sh("M68 94C66 60 88 52 104 54C124 56 134 72 132 92C124 78 108 72 92 76C82 78 74 86 68 94Z", C.navy)}
+    <path d="M86 98q5-5 10 0M106 98q5-5 10 0" stroke="${C.navy}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M94 112q6 5 12 0" stroke="${C.o600}" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M84 136C80 164 92 178 104 178C116 178 124 164 120 136" stroke="${C.orange}" stroke-width="5" fill="none" stroke-linecap="round"/>${sh(circ(104, 182, 7), C.navy, { grain: 0.3 })}</g>
+    <g transform="translate(96 92) scale(.54)">${houndInline()}</g>${sh(ell(122, 128, 13, 9), SKIN, { grain: 0.3 })}</svg>`,
+  Cattle: `<svg viewBox="0 0 200 200" class="art">
+    ${sh("M62 66C42 62 30 46 34 32C44 46 58 50 72 54Z", "#F1DDB8")}${sh(mirror("M62 66C42 62 30 46 34 32C44 46 58 50 72 54Z"), "#F1DDB8")}
+    ${sh("M70 82C52 72 30 74 22 88C34 96 56 98 72 92Z", C.o400)}${sh(mirror("M70 82C52 72 30 74 22 88C34 96 56 98 72 92Z"), C.o400)}
+    ${sh("M64 58C80 48 120 48 136 58C146 90 140 130 132 150L68 150C60 130 54 90 64 58Z", C.paper, { stip: "edge" })}
+    ${sh("M64 58C76 52 92 50 100 52C96 70 82 84 62 88C60 78 61 66 64 58Z", EARTH)}${sh("M126 112C134 116 140 122 138 134C130 128 124 122 126 112Z", EARTH)}
+    ${sh(ell(100, 150, 40, 26), C.o100, { grain: 0.35 })}${sh(circ(86, 152, 4.5), EARTH)}${sh(circ(114, 152, 4.5), EARTH)}
+    ${sh(circ(80, 106, 6.5), C.navy, { grain: 0 })}${sh(circ(120, 106, 6.5), C.navy, { grain: 0 })}<circle cx="82" cy="104" r="2" fill="#fff"/><circle cx="122" cy="104" r="2" fill="#fff"/>
+    ${leaf(30, 200, -24, C.o600)}${leaf(46, 204, -6, C.o400, 1.2)}${leaf(156, 204, 10, C.o400, 1.2)}${leaf(172, 200, 26, C.o600)}</svg>`,
+  "Community Welfare": `<svg viewBox="0 0 200 200" class="art">
+    ${sh("M100 72C86 62 78 54 80 46C82 38 94 38 100 46C106 38 118 38 120 46C122 54 114 62 100 72Z", C.orange)}
+    ${sh(ell(100, 128, 18, 14), C.navy2)}${[[80, 104], [93, 94], [107, 94], [120, 104]].map(([x, y]) => sh(circ(x, y, 7), C.navy2, { grain: 0.3 })).join("")}
+    ${sh("M30 112C34 146 60 170 96 172L96 158C70 154 54 138 52 112C50 98 32 96 30 112Z", C.navy)}${sh(mirror("M30 112C34 146 60 170 96 172L96 158C70 154 54 138 52 112C50 98 32 96 30 112Z"), C.navy)}
+    ${sh("M70 166L96 172L96 186L66 180Z", C.orange)}${sh(mirror("M70 166L96 172L96 186L66 180Z"), C.orange)}</svg>`,
+  Aquaculture: `<svg viewBox="0 0 200 200" class="art"><g transform="rotate(-12 100 96) translate(0 -4)">
+    ${sh("M86 68C96 50 116 52 124 70Z", C.o400)}${sh("M146 92L180 68C172 88 172 100 180 118Z", C.o600)}
+    ${sh("M36 96C60 60 118 58 150 92C118 126 62 128 36 96Z", C.orange)}${sh("M48 102C76 116 118 114 146 96C118 124 70 126 48 102Z", C.o300)}
+    <path d="M74 78C82 90 82 104 74 114" stroke="${C.o600}" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${sh(circ(60, 90, 6), C.navy, { grain: 0 })}<circle cx="62" cy="88" r="2" fill="#fff"/></g>
+    <circle cx="160" cy="54" r="6" fill="none" stroke="${C.sky}" stroke-width="3"/><circle cx="176" cy="36" r="4" fill="none" stroke="${C.sky}" stroke-width="3"/>
+    <path d="M0 150C25 136 45 164 70 150S115 136 140 150S180 164 200 150V200H0Z" fill="${C.sky}"/><path d="M0 170C25 156 45 184 70 170S115 156 140 170S180 184 200 170V200H0Z" fill="${WATER}"/></svg>`,
+  Poultry: `<svg viewBox="0 0 200 200" class="art">
+    ${sh("M44 120C24 100 22 76 36 62C40 84 52 98 62 104Z", C.o300)}${sh("M52 112C40 90 44 68 58 58C58 80 66 94 74 100Z", C.o100)}
+    <path d="M92 172V190M112 172V190" stroke="${C.o600}" stroke-width="5" stroke-linecap="round"/>
+    ${sh("M40 128C40 92 66 74 92 80C100 58 120 46 138 54C152 60 154 78 148 94C170 98 176 132 160 154C140 180 70 182 52 162C44 154 40 140 40 128Z", C.paper, { stip: "edge" })}
+    ${sh("M126 54C124 42 132 38 136 46C138 36 148 36 148 48C154 42 160 48 154 58Z", COMB)}${sh("M150 72L168 78L150 84Z", C.o400)}${sh(ell(148, 94, 5, 8), COMB)}
+    ${sh(circ(140, 70, 4), C.navy, { grain: 0 })}${sh("M76 122C92 104 124 106 136 122C124 144 96 150 76 122Z", C.o100)}
+    <path d="M92 124C102 130 114 130 124 124" stroke="${C.o300}" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${leaf(20, 196, -30, C.o600)}${leaf(36, 200, -8, C.o400, 1.1)}${leaf(182, 198, 24, C.o400)}</svg>`,
 };

@@ -2,7 +2,7 @@
 
 /**
  * A signed-in customer's own pet: its breed, its vaccination/deworming log and
- * the suggested next dose of each, on Kudlz & Care's wellness section.
+ * the suggested next dose of each, on KUDLZ Care's wellness section.
  *
  * Everything is saved on the pet (POST /store/pets/:id), so it is the same data
  * My Pets holds. Breed is picked from the same list onboarding uses
@@ -153,12 +153,12 @@ export default function PetVaccinations({
       )}
 
       <div className="mt-6 flex items-center justify-between gap-3 first:mt-0">
-        <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-[#7e7fab]">Vaccinations</p>
+        <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-[#7e7fab]">Vaccinations</p>
         {!adding && (
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#f2f3f8] px-3 py-1.5 text-[12.5px] font-semibold text-kudlz-primary transition-colors hover:bg-[#e3e3ed]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#f2f3f8] px-3 py-1.5 text-[13.5px] font-semibold text-kudlz-primary transition-colors hover:bg-[#e3e3ed]"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             Add vaccination
@@ -169,7 +169,7 @@ export default function PetVaccinations({
       {counts.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2">
           {counts.map((c) => (
-            <span key={c.status} className="rounded-full bg-[#f2f3f8] px-3 py-1 text-[12px] font-medium text-[#4f518d]">
+            <span key={c.status} className="rounded-full bg-[#f2f3f8] px-3 py-1 text-[13px] font-medium text-[#4f518d]">
               {c.n} {STATUS[c.status].label.toLowerCase()}
             </span>
           ))}
@@ -189,12 +189,12 @@ export default function PetVaccinations({
                       <span className="flex min-w-0 items-start gap-3">
                         <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-[#9596bb]" aria-hidden="true" />
                         <span className="min-w-0">
-                          <span className="block truncate text-[14.5px] font-medium text-kudlz-primary">{d.name}</span>
-                          <span className="block text-[12.5px] text-[#7e7fab]">
+                          <span className="block truncate text-[15.5px] font-medium text-kudlz-primary">{d.name}</span>
+                          <span className="block text-[13.5px] text-[#7e7fab]">
                             Dose {d.doseNo} · given {formatVaccineDate(d.entry.date)}
                           </span>
                           {d.next && (
-                            <span className="mt-0.5 block text-[12.5px] font-medium text-[#4f518d]">
+                            <span className="mt-0.5 block text-[13.5px] font-medium text-[#4f518d]">
                               {d.next.label}: around {formatVaccineDate(d.next.date)}
                             </span>
                           )}
@@ -202,7 +202,7 @@ export default function PetVaccinations({
                       </span>
                       <span className="flex shrink-0 items-center gap-1.5">
                         {d.next && (
-                          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold ${status.className}`}>
+                          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-semibold ${status.className}`}>
                             <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} aria-hidden="true" />
                             {status.label}
                           </span>
@@ -229,12 +229,12 @@ export default function PetVaccinations({
                       <span className="flex min-w-0 items-start gap-3">
                         <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-[#9596bb]" aria-hidden="true" />
                         <span className="min-w-0">
-                          <span className="block truncate text-[14.5px] font-medium text-kudlz-primary">{p.name}</span>
-                          <span className="block text-[12.5px] text-[#7e7fab]">
+                          <span className="block truncate text-[15.5px] font-medium text-kudlz-primary">{p.name}</span>
+                          <span className="block text-[13.5px] text-[#7e7fab]">
                             {p.doses.length} {p.doses.length === 1 ? "dose" : "doses"} · last on {formatVaccineDate(p.lastDate)}
                           </span>
                           {p.next && (
-                            <span className="mt-0.5 block text-[12.5px] font-medium text-[#4f518d]">
+                            <span className="mt-0.5 block text-[13.5px] font-medium text-[#4f518d]">
                               {p.next.label}: around {formatVaccineDate(p.next.date)}
                             </span>
                           )}
@@ -242,7 +242,7 @@ export default function PetVaccinations({
                       </span>
                       <span className="flex shrink-0 items-center gap-1.5">
                         {p.next && (
-                          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold ${status.className}`}>
+                          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-semibold ${status.className}`}>
                             <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} aria-hidden="true" />
                             {status.label}
                           </span>
@@ -266,7 +266,7 @@ export default function PetVaccinations({
         </div>
       ) : (
         !adding && (
-          <p className="mt-3 text-[13px] text-[#7e7fab]">No vaccinations recorded for {pet.name} yet.</p>
+          <p className="mt-3 text-[14px] text-[#7e7fab]">No vaccinations recorded for {pet.name} yet.</p>
         )
       )}
 
@@ -278,7 +278,7 @@ export default function PetVaccinations({
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex h-11 flex-1 items-center justify-center rounded-full bg-kudlz-primary px-5 text-[14px] font-semibold text-white disabled:opacity-70"
+              className="inline-flex h-11 flex-1 items-center justify-center rounded-full bg-kudlz-primary px-5 text-[15px] font-semibold text-white disabled:opacity-70"
             >
               {busy ? (
                 <Spinner className="h-4 w-4 text-white" label="Saving" />
@@ -292,7 +292,7 @@ export default function PetVaccinations({
               <button
                 type="button"
                 onClick={closeForm}
-                className="h-11 rounded-full border border-[#dddee9] px-5 text-[14px] font-semibold text-kudlz-primary"
+                className="h-11 rounded-full border border-[#dddee9] px-5 text-[15px] font-semibold text-kudlz-primary"
               >
                 Cancel
               </button>
@@ -303,7 +303,7 @@ export default function PetVaccinations({
 
       <ErrorBanner message={error} />
 
-      <p className="mt-4 text-[12px] leading-5 text-[#7e7fab]">
+      <p className="mt-4 text-[13px] leading-5 text-[#7e7fab]">
         Next dates are suggestions from a common schedule. Always follow your vet&apos;s advice for {pet.name}.
       </p>
     </div>

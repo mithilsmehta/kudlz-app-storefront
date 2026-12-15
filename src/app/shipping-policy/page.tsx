@@ -23,7 +23,7 @@ const FALLBACK_SECTIONS: StrapiLegalSection[] = [
   {
     heading: "2. Delivery Time",
     listItems: [
-      "You can expect your order to arrive within 5–7 business days after it is shipped.",
+      "You can expect your order to arrive within 5–6 business days after it is shipped.",
       "The delivery date may also be the date agreed upon when you confirmed your order.",
       "All orders will be delivered to the registered address of the buyer.",
     ],

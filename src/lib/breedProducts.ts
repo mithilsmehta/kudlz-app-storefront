@@ -214,7 +214,7 @@ const byMerit = (a: Product, b: Product): number => {
  * Brand affinity, applied only inside the "popular" tier.
  *
  * A breed's `brands` list is the brands the catalogue actually stocks for it,
- * so this nudges a rail towards recognisable names without ever claiming a
+ * so this nudges a rail towards recognizable names without ever claiming a
  * product is breed-specific. It is a tie-break on merit, not a filter.
  */
 const brandBoost = (product: Product, breed: BreedProfile): number => {

@@ -1,61 +1,79 @@
-const POINTER_MEDIA = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+import { useEffect } from "react"
 
-/** The reference's alternating, fading paw trail, mounted once for the storefront. */
-export function mountPawTrail(view: Window): () => void {
-  const media = view.matchMedia(POINTER_MEDIA)
-  const doc = view.document
-  const prints = new Map<HTMLElement, number>()
-  let previous: { x: number; y: number } | null = null
-  let last = 0
-  let flip = false
+// The motion layer: scroll reveals, pointer effects (spotlight, magnetic, tilt),
+// and the page-level scroll work (sky colour per chapter, compact header).
+// Pointer effects use one delegated listener, so new React content needs no re-wiring.
 
-  const clear = () => {
-    previous = null
-    last = 0
-    for (const [print, timer] of prints) {
-      view.clearTimeout(timer)
-      print.remove()
-    }
-    prints.clear()
-  }
+// In page order. Chapters with a label are the day's stops (the scroll thread shows them); the rest only set the sky.
+export const CHAPTERS = [
+  { id: "hero", sky: "#FFFFFF", dark: false, label: "", ic: "" },
+  { id: "shop", sky: "#FFFFFF", dark: false, label: "", ic: "" },
+  { id: "offers", sky: "#FFFFFF", dark: false, label: "", ic: "" },
+  { id: "day", sky: "#FFFFFF", dark: false, label: "", ic: "" },
+  { id: "morning", sky: "#FFF3E6", dark: false, label: "7:30 am · Breakfast", ic: "sunrise" },
+  { id: "lunch", sky: "#E6F1FF", dark: false, label: "1:00 pm · Lunch", ic: "sun" },
+  { id: "sunset", sky: "#FFD8B0", dark: false, label: "6:15 pm · Evening walk", ic: "sunset" },
+  { id: "dusk", sky: "#3B2A7A", dark: true, label: "8:00 pm · Celebrate", ic: "moonstar" },
+  { id: "night", sky: "#00025A", dark: true, label: "10:30 pm · Karma", ic: "moon" },
+  { id: "care", sky: "#00025A", dark: true, label: "Questions and help", ic: "chat" },
+];
 
-  const move = (event: PointerEvent) => {
-    if (!media.matches || doc.hidden || event.pointerType !== "mouse") return
-    const now = view.performance.now()
-    if (!previous) { previous = { x: event.clientX, y: event.clientY }; last = now; return }
-    const dx = event.clientX - previous.x
-    const dy = event.clientY - previous.y
-    if (Math.hypot(dx, dy) < 90 || now - last < 60) return
-    const angle = Math.atan2(dy, dx) * 180 / Math.PI + 90
-    previous = { x: event.clientX, y: event.clientY }
-    last = now
-    flip = !flip
-    const print = doc.createElement("i")
-    print.className = "kudlz-pointer-paw"
-    print.setAttribute("aria-hidden", "true")
-    print.style.left = event.clientX + "px"
-    print.style.top = event.clientY + "px"
-    print.style.setProperty("--paw-angle", angle + "deg")
-    print.style.setProperty("--paw-offset", (flip ? 7 : -7) + "px")
-    // Keep the footprint visible on the reference's navy night section.
-    const under = doc.elementFromPoint(event.clientX, event.clientY)
-    if (under?.closest("#night")) print.classList.add("on-dark")
-    doc.body.appendChild(print)
-    prints.set(print, view.setTimeout(() => { print.remove(); prints.delete(print) }, 900))
-  }
+let io: IntersectionObserver | null = null;
+// Watch everything that should reveal on scroll. Call after content changes; already revealed items are skipped.
+export function observeReveals(root: ParentNode = document) {
+  io ??= new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io!.unobserve(e.target); } }), { rootMargin: "0px 0px -50px 0px", threshold: 0.12 });
+  root.querySelectorAll("[data-reveal-stagger]").forEach((p) => p.querySelectorAll(":scope > [data-reveal], :scope > .card").forEach((c, i) => (c as HTMLElement).style.setProperty("--d", `${Math.min(i, 8) * 70}ms`)));
+  // the hero waits for the loader to finish; everything else reveals on scroll
+  root.querySelectorAll("[data-reveal]:not(.in), [data-words]:not(.in), .grid-cards > .card:not(.in), .rail > .card:not(.in)").forEach((el) => { if (!el.closest("#hero")) io!.observe(el); });
+}
+export const revealHero = () => document.querySelectorAll("#hero [data-reveal], #hero [data-words]").forEach((x) => x.classList.add("in"));
 
-  const visibility = () => { if (doc.hidden) clear() }
-  view.addEventListener("pointermove", move, { passive: true })
-  view.addEventListener("blur", clear)
-  doc.documentElement.addEventListener("pointerleave", clear)
-  doc.addEventListener("visibilitychange", visibility)
-  media.addEventListener("change", clear)
-  return () => {
-    view.removeEventListener("pointermove", move)
-    view.removeEventListener("blur", clear)
-    doc.documentElement.removeEventListener("pointerleave", clear)
-    doc.removeEventListener("visibilitychange", visibility)
-    media.removeEventListener("change", clear)
-    clear()
-  }
+export function usePageMotion(fine: boolean, reduce: boolean) {
+  // sky colour, dark chapters, compact header
+  useEffect(() => {
+    let lastY = scrollY, ticking = false;
+    const onScroll = () => {
+      ticking = false;
+      const y = scrollY, mid = innerHeight * 0.45;
+      let active = CHAPTERS[0];
+      for (const c of CHAPTERS) { const el = document.getElementById(c.id); if (el && el.getBoundingClientRect().top < mid) active = c; }
+      const sky = document.getElementById("sky");
+      if (sky) sky.style.backgroundColor = active.sky;
+      const dark = active.dark ? "1" : "0";
+      if (document.body.dataset.dark !== dark) document.body.dataset.dark = dark; // same value still restyles the page
+      const h = document.getElementById("site-header");
+      if (h) {
+        if (y > 140 && y > lastY + 4) h.classList.add("compact");
+        else if (y < lastY - 4 || y < 140) h.classList.remove("compact");
+        h.classList.toggle("scrolled", y > 24); // frosted glass whenever the page is under the header, scrolling up or down
+      }
+      lastY = y;
+    };
+    const tick = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
+    addEventListener("scroll", tick, { passive: true });
+    addEventListener("resize", onScroll);
+    onScroll();
+    return () => { removeEventListener("scroll", tick); removeEventListener("resize", onScroll); };
+  }, []);
+
+  // spotlight border, magnetic CTAs, gentle tilt (pointer only), one delegated listener
+  useEffect(() => {
+    if (!fine) return;
+    let mag: HTMLElement | null = null, tilt: HTMLElement | null = null;
+    const move = (e: PointerEvent) => {
+      const t = e.target as Element;
+      const spot = t.closest<HTMLElement>("[data-spot]");
+      if (spot) { const r = spot.getBoundingClientRect(); spot.style.setProperty("--mx", `${e.clientX - r.left}px`); spot.style.setProperty("--my", `${e.clientY - r.top}px`); }
+      const m = t.closest<HTMLElement>("[data-magnetic]");
+      if (mag && mag !== m) mag.style.transform = "";
+      mag = m;
+      if (m) { const r = m.getBoundingClientRect(); m.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.18}px, ${(e.clientY - r.top - r.height / 2) * 0.25}px)`; }
+      const tl = t.closest<HTMLElement>("[data-tilt]");
+      if (tilt && tilt !== tl) tilt.style.transform = "";
+      tilt = tl;
+      if (tl) { const r = tl.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; tl.style.transform = `perspective(900px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`; }
+    };
+    addEventListener("pointermove", move, { passive: true });
+    return () => removeEventListener("pointermove", move);
+  }, [fine]);
 }

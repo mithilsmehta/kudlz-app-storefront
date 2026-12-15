@@ -1,5 +1,5 @@
 /**
- * Petopedia was renamed to Kudlz & Care (see app/kudlz-care/page.tsx). This
+ * Petopedia was renamed to KUDLZ Care (see app/kudlz-care/page.tsx). This
  * route stays in place only to redirect old bookmarks, shared links and
  * anything search engines still have indexed, so they don't 404.
  *

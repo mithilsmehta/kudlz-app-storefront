@@ -50,6 +50,7 @@ import CodeInput, { CODE_LENGTH, useCodeInput } from "@/components/auth/CodeInpu
 import PasswordRules, { passwordProblem } from "@/components/auth/PasswordRules"
 import ErrorBanner from "@/components/ErrorBanner"
 import Spinner from "@/components/Spinner"
+import { placeholderEmailFor } from "@/lib/placeholderEmail"
 import { toMobileDigits } from "@/lib/mobileNumber"
 
 // New tab, so reading a policy doesn't throw away a half-finished signup.
@@ -68,7 +69,7 @@ function PolicyLink({ href, children }: { href: string; children: React.ReactNod
 
 function TermsConsentText() {
   return (
-    <span className="text-[13px] leading-relaxed text-[#5e5f97]">
+    <span className="text-[14px] leading-relaxed text-[#5e5f97]">
       I agree to Kudlz&apos;s <PolicyLink href="/terms-and-conditions">Terms of Service</PolicyLink> and{" "}
       <PolicyLink href="/privacy-policy">Privacy Policy</PolicyLink>, and consent to receive order updates by
       SMS/WhatsApp.
@@ -111,6 +112,8 @@ function RegisterFlow() {
 
   const [fullName, setFullName] = useState("")
   const [email, setEmail] = useState("")
+  // "Skip for now" on the email field: the account is made with a stand-in address and the email step is skipped.
+  const [skipEmail, setSkipEmail] = useState(false)
   const [phone, setPhone] = useState("")
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
@@ -138,7 +141,7 @@ function RegisterFlow() {
   useRedirectIfSignedIn(next)
 
   const phoneDigits = useMemo(() => phone.replace(/\D/g, "").slice(-10), [phone])
-  const cleanEmail = email.trim().toLowerCase()
+  const cleanEmail = skipEmail ? placeholderEmailFor(phoneDigits) : email.trim().toLowerCase()
 
   useEffect(() => {
     const directCode = searchParams.get("code")
@@ -188,7 +191,7 @@ function RegisterFlow() {
       ? "Enter your name."
       : phoneDigits.length !== 10
         ? "Enter a valid 10-digit mobile number."
-        : !isEmail(cleanEmail)
+        : !skipEmail && !isEmail(cleanEmail)
           ? "Enter a valid email address."
           : passwordIssue ||
             (!acceptedTerms ? "Please accept the Terms of Service and Privacy Policy." : null)
@@ -199,7 +202,7 @@ function RegisterFlow() {
 
     setIsLoading(true)
     try {
-      await checkSignupEmail(cleanEmail)
+      if (!skipEmail) await checkSignupEmail(cleanEmail)
     } catch (e: any) {
       setError(e?.message || "Could not check that email address.")
       setIsLoading(false)
@@ -233,7 +236,7 @@ function RegisterFlow() {
     // A fresh signup with nowhere to return to finishes on their account details.
     const afterSignup = rawNext ? next : "/account-settings"
     const petProfile = `/onboarding?next=${encodeURIComponent(
-      `/verify-email?next=${encodeURIComponent(afterSignup)}`,
+      skipEmail ? afterSignup : `/verify-email?next=${encodeURIComponent(afterSignup)}`,
     )}`
 
     try {
@@ -317,11 +320,11 @@ function RegisterFlow() {
             />
 
             <label className="block">
-              <span className="mb-1.5 block text-[13px] font-semibold text-kudlz-primary">
+              <span className="mb-1.5 block text-[14px] font-semibold text-kudlz-primary">
                 Mobile number
               </span>
               <span className="flex gap-2">
-                <span className="flex h-[48px] w-[52px] shrink-0 items-center justify-center rounded-[10px] border border-[#e3e4ed] bg-kudlz-bg text-[14px] font-semibold text-kudlz-primary">
+                <span className="flex h-[48px] w-[52px] shrink-0 items-center justify-center rounded-[10px] border border-[#e3e4ed] bg-kudlz-bg text-[15px] font-semibold text-kudlz-primary">
                   +91
                 </span>
                 <input
@@ -338,16 +341,38 @@ function RegisterFlow() {
               </span>
             </label>
 
-            <AuthField
-              label="Email"
-              type="email"
-              name="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              className={REFERRALS_ENABLED ? "" : "sm:col-span-2"}
-            />
+            <div className={REFERRALS_ENABLED ? "" : "sm:col-span-2"}>
+              {skipEmail ? (
+                <div>
+                  <span className="mb-1.5 block text-[14px] font-semibold text-kudlz-primary">Email</span>
+                  <p className="flex min-h-[48px] items-center justify-between gap-3 rounded-[10px] border border-[#e3e4ed] bg-kudlz-bg px-3.5 text-[14px] text-[#5e5f97]">
+                    <span>Skipped. You can add an email later from your account.</span>
+                    <button type="button" onClick={() => setSkipEmail(false)} className="shrink-0 font-semibold text-kudlz-primary underline">
+                      Add email
+                    </button>
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <AuthField
+                    label="Email"
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => { setSkipEmail(true); setError(null) }}
+                    className="mt-1.5 text-[13px] font-semibold text-kudlz-primary underline"
+                  >
+                    Skip for now
+                  </button>
+                </>
+              )}
+            </div>
 
             {/* Phase 2: shown again when REFERRALS_ENABLED is (lib/features.ts). */}
             {REFERRALS_ENABLED && (
@@ -418,8 +443,8 @@ function RegisterFlow() {
                 onChange={(e) => setMarketingOptIn(e.target.checked)}
                 className={consentBox}
               />
-              <span className="text-[13px] leading-relaxed text-[#5e5f97]">
-                Send me offers, sales and updates by email{" "}
+              <span className="text-[14px] leading-relaxed text-[#5e5f97]">
+                Send me offers, promotions and the Kudlz newsletter by email{" "}
                 <span className="text-[#8283ae]">(optional, you can unsubscribe any time)</span>
               </span>
             </label>
@@ -430,7 +455,7 @@ function RegisterFlow() {
                 onChange={(e) => setPetPhotoOptIn(e.target.checked)}
                 className={consentBox}
               />
-              <span className="text-[13px] leading-relaxed text-[#5e5f97]">
+              <span className="text-[14px] leading-relaxed text-[#5e5f97]">
                 Kudlz may use photos of my pet that I share for marketing and promotions{" "}
                 <span className="text-[#8283ae]">(optional)</span>
               </span>
@@ -447,7 +472,7 @@ function RegisterFlow() {
           </div>
 
           <p className="mt-3 text-center text-xs text-[#9495ba]">
-            We&apos;ll text a code to your mobile. Your email gets confirmed after signup.
+            We&apos;ll text a code to your mobile. {skipEmail ? "" : "Your email gets confirmed after signup."}
           </p>
         </form>
       </AuthShell>
@@ -485,7 +510,7 @@ function RegisterFlow() {
         {!smsSent && (
           <div className="mt-4 flex items-start gap-2.5 rounded-[12px] border border-amber-200 bg-amber-50 p-3">
             <Info className="mt-px h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
-            <p className="text-[12px] leading-relaxed text-amber-800">
+            <p className="text-[13px] leading-relaxed text-amber-800">
               SMS delivery isn&apos;t confirmed on this backend, so no text may have
               arrived. The code was printed in the backend terminal instead.
             </p>
@@ -507,7 +532,7 @@ function RegisterFlow() {
         </div>
       </form>
 
-      <p className="mt-4 text-center text-[13px] leading-relaxed text-[#7e7fab]">
+      <p className="mt-4 text-center text-[14px] leading-relaxed text-[#7e7fab]">
         Didn&apos;t get it? Check your SMS app, or{" "}
         <button
           type="button"

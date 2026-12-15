@@ -43,7 +43,7 @@ export default function SuccessBanner({ message }: { message?: string | null }) 
 
       <p
         className="
-          text-[11px]
+          text-[12px]
           font-medium
           leading-5
 

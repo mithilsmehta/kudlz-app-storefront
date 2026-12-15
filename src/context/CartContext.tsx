@@ -10,11 +10,13 @@ import {
   addSubscriptionItem,
   attachCartToCustomer,
   createCart,
+  ensurePlatformFee,
   getAccountCartId,
   getCart,
   getDefaultRegionId,
   getStoredCartId,
   removeCartItem,
+  separatePlatformFee,
   setAccountCartId,
   setCartSubscriptionFrequency,
   setStoredCartId,
@@ -82,11 +84,17 @@ const CartContext = createContext<CartContextType>({
   resetCart: async () => {},
 })
 
-/** Medusa returns the last-updated line last; keep lines in the order they were added (QA BUG-13). */
-const withStableItemOrder = (cart: Cart | null): Cart | null =>
-  cart?.items
+/**
+ * Medusa returns the last-updated line last; keep lines in the order they were
+ * added (QA BUG-13). The platform fee line is lifted out of `items` into
+ * `platform_fee` here, so no page lists or counts it as a product.
+ */
+const withStableItemOrder = (raw: Cart | null): Cart | null => {
+  const cart = raw ? separatePlatformFee(raw) : raw
+  return cart?.items
     ? { ...cart, items: [...cart.items].sort((a, b) => (a.created_at ?? "").localeCompare(b.created_at ?? "")) }
     : cart
+}
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
@@ -162,6 +170,29 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
   loadingRef.current = isLoading
 
   /*
+   * Platform fee. The backend decides the amount; this asks it to put the fee
+   * on whenever the cart is first loaded, gains its first product or loses its
+   * last one, and re-reads the cart only if that changed anything. Quantity
+   * changes leave the fee alone, so they cost no extra request.
+   */
+  const hasProducts = Boolean(cart?.items?.length)
+  useEffect(() => {
+    if (!cart?.id || cart.completed_at) return
+    const cartId = cart.id
+    const version = cartVersion.current
+    let active = true
+    ensurePlatformFee(cartId)
+      .then(async (changed) => {
+        if (!changed || !active) return
+        const fresh = await getCart(cartId)
+        if (fresh && active && version === cartVersion.current) setCart(fresh)
+      })
+      .catch((e) => console.log("Error updating platform fee:", e))
+    return () => { active = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cart?.id, cart?.completed_at, hasProducts])
+
+  /*
    * ============================================================
    * ACCOUNT CART
    * ============================================================
@@ -176,8 +207,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
    *             cart, never a checked-out one). No account cart yet → this
    *             device's guest cart is attached to the customer and becomes it.
    *   Signed in → a new cart (e.g. after checkout) is recorded as the
-   *             account's; the cart is re-read when the tab becomes visible and
-   *             every 30s, so another open device catches up.
+   *             account's; the cart is re-read when the tab becomes visible
+   *             again, so another device catches up when the shopper comes
+   *             back to it (no timer: an idle tab makes no requests).
    *   Sign-out → this device gets a fresh, empty guest cart, so the next
    *             person on a shared device does not see the account's cart.
    */
@@ -238,7 +270,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
           await setAccountCartId(finalId)
         }
 
-        const finalCart = await getCart(finalId)
+        // Already the account's cart and just loaded by initCart: no need to read it again.
+        const finalCart = accountCartId === local.id ? local : await getCart(finalId)
         if (!finalCart) throw new Error("Could not load your cart.")
         if (!active) return
         await setStoredCartId(finalCart.id)
@@ -301,16 +334,16 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
       }
     }
     const onVisible = () => void pull()
-    const timer = window.setInterval(pull, 30_000)
     document.addEventListener("visibilitychange", onVisible)
     return () => {
-      window.clearInterval(timer)
       document.removeEventListener("visibilitychange", onVisible)
     }
   }, [user?.id])
 
   const refreshCart = async (): Promise<Cart | null> => {
     if (!cart?.id) return null
+    // Checkout re-reads the cart before charging; the fee must be current by then.
+    await ensurePlatformFee(cart.id).catch((e) => console.log("Error updating platform fee:", e))
     const updated = await getCart(cart.id)
     if (updated) setCart(updated)
     return updated

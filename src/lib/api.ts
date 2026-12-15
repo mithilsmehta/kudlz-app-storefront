@@ -56,6 +56,17 @@ const SERVER_BACKEND_URL = stripTrailingSlash(
 const API_BASE_URL =
   typeof window === "undefined" ? SERVER_BACKEND_URL : "/api/medusa"
 
+/**
+ * Where the browser sends uploads (photos, videos, the pet avatar). The firewall in front of
+ * kudlz.pet refuses any request body over about 8 KB on /api/medusa with a bare 403, so uploads
+ * go straight to the public backend instead, which allows kudlz.pet in its CORS list and accepts
+ * them. Falls back to the proxy when no public URL is set (local development).
+ */
+const UPLOAD_BASE_URL =
+  typeof window === "undefined"
+    ? SERVER_BACKEND_URL
+    : stripTrailingSlash(process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL || "") || "/api/medusa"
+
 // CI/CD trigger: rebuild with the current NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY env var value.
 const PUBLISHABLE_API_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY
 
@@ -99,6 +110,8 @@ if (typeof window === "undefined" && process.env.NODE_ENV === "production" && !P
 }
 
 import { CHATBOT_UNAVAILABLE_MESSAGE, readChatbotReply } from "./chatbotErrors"
+import type { KarmaApplication } from "./karma"
+import { MEDUSA_CATALOG_TAG } from "./revalidate"
 import {
   buildCategoryFacetResolver,
   CategoryFacetResolver,
@@ -264,6 +277,7 @@ export const getOrCreateSessionId = async (): Promise<string> => {
 export async function apiRequest<T>(
   endpoint: string,
   options: RequestInit = {},
+  baseUrl: string = API_BASE_URL,
 ): Promise<T> {
   const token = await getStoredToken()
 
@@ -279,7 +293,7 @@ export async function apiRequest<T>(
     headers["Authorization"] = `Bearer ${token}`
   }
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+  const response = await fetch(`${baseUrl}${endpoint}`, {
     ...options,
     headers,
     /*
@@ -364,6 +378,8 @@ export interface Product {
   created_at?: string
   /** `namespace:category:value` tags — see lib/productTags.ts for labels. */
   tags?: Array<{ id: string; value: string }>
+  /** The Medusa collection — on this catalogue, one collection per brand. */
+  collection?: { title?: string; handle?: string } | null
 }
 
 /**
@@ -461,7 +477,7 @@ const availableOnly = (products: Product[]): Product[] =>
  * asks for products and the tree at the same moment — share one request
  * instead of racing two. A failure is not cached: the next caller retries, and
  * until then products simply pass through unpatched, which degrades to the old
- * behaviour rather than to an error.
+ * behavior rather than to an error.
  */
 let facetResolverPromise: Promise<CategoryFacetResolver | null> | null = null
 
@@ -541,6 +557,7 @@ export const getDefaultRegionId = (): Promise<string | undefined> => {
 const PRODUCT_FIELDS =
   "fields=id,title,handle,subtitle,description,thumbnail,created_at,metadata," +
   "*variants,*variants.calculated_price,*images,*categories,tags.id,tags.value," +
+  "collection.title,collection.handle," +
   /*
    * `+` rather than a bare name, and that matters: every other entry in this
    * list REPLACES Medusa's defaults, but inventory_quantity is a computed
@@ -550,6 +567,32 @@ const PRODUCT_FIELDS =
    * out-of-stock filter would quietly stop hiding anything.
    */
   "+variants.inventory_quantity"
+
+/*
+ * Products by id go in batches: past ~45 ids the /store/products URL passes the
+ * ~2,000 characters the API gateway accepts and it answers 403 before Medusa
+ * sees it. Each batch carries its own limit, so Medusa's default page of 50
+ * never cuts a long list short.
+ */
+const ID_BATCH = 30
+const fetchProductsInBatches = async (
+  ids: string[],
+  extraParams: string,
+  signal?: AbortSignal,
+): Promise<Product[]> => {
+  const batches: string[][] = []
+  for (let i = 0; i < ids.length; i += ID_BATCH) batches.push(ids.slice(i, i + ID_BATCH))
+  const pages = await Promise.all(
+    batches.map((batch) =>
+      apiRequest<{ products: Product[] }>(
+        `/store/products?${PRODUCT_FIELDS}&${batch.map((id) => `id[]=${encodeURIComponent(id)}`).join("&")}` +
+          `&limit=${batch.length}${extraParams}`,
+        { signal },
+      ),
+    ),
+  )
+  return pages.flatMap((page) => page.products || [])
+}
 
 // The real catalog is 393 products (imported by the backend's
 // import-kudlz-products.ts) plus CHARWAHA's, and this limit was 300 — so the
@@ -575,15 +618,20 @@ const fetchProducts = async (options: RequestInit = {}): Promise<Product[]> => {
 
 const CATALOGUE_TTL_MS = 60_000
 let catalogueCache: { at: number; products: Promise<Product[]> } | null = null
+/** The last catalogue that arrived, served while a newer one downloads. */
+let lastCatalogue: Product[] | null = null
 
 /**
  * The whole catalogue for server-rendered pages that derive structure from it
- * (Shop by Brand). Unlike getProducts it THROWS on failure, so a Medusa outage
- * can be told apart from an empty catalogue.
+ * (Shop by Brand, /products). Unlike getProducts it THROWS on failure, so a
+ * Medusa outage can be told apart from an empty catalogue.
  *
  * Held in this server process for a minute rather than in Next's Data Cache:
  * the response is over 2 MB, past that cache's per-item limit, so
  * `next: { revalidate }` silently cached nothing. A failed fetch is not kept.
+ *
+ * Once a copy has arrived, an expired minute starts the next download and
+ * answers with the last copy meanwhile, so no visitor waits on the refresh.
  */
 export const getCatalogue = (): Promise<Product[]> => {
   if (catalogueCache && Date.now() - catalogueCache.at < CATALOGUE_TTL_MS) {
@@ -591,10 +639,15 @@ export const getCatalogue = (): Promise<Product[]> => {
   }
   const entry = { at: Date.now(), products: fetchProducts() }
   catalogueCache = entry
-  entry.products.catch(() => {
-    if (catalogueCache === entry) catalogueCache = null
-  })
-  return entry.products
+  entry.products.then(
+    (products) => {
+      lastCatalogue = products
+    },
+    () => {
+      if (catalogueCache === entry) catalogueCache = null
+    },
+  )
+  return lastCatalogue ? Promise.resolve(lastCatalogue) : entry.products
 }
 
 export const getProducts = async (): Promise<Product[]> => {
@@ -604,6 +657,40 @@ export const getProducts = async (): Promise<Product[]> => {
     console.log("Error fetching products:", e)
     return []
   }
+}
+
+/*
+ * Only what the Dogs and Cats menus read to list a brand: its name (getBrand),
+ * its pet (getPetTypes, incl. the category fallback) and its stock
+ * (isProductAvailable). No prices, images or descriptions, so no region.
+ */
+const MENU_PRODUCT_FIELDS =
+  "fields=id,title,metadata,categories.id,categories.name,tags.value,collection.title," +
+  "variants.id,variants.manage_inventory,variants.allow_backorder,+variants.inventory_quantity"
+
+let menuCataloguePromise: Promise<Product[]> | null = null
+
+/**
+ * The catalogue as the mega menus need it, fetched once per page load and
+ * shared by every open of either menu. An empty or failed answer is not kept,
+ * so the next open asks again.
+ */
+export const getMenuCatalogue = (): Promise<Product[]> => {
+  if (menuCataloguePromise) return menuCataloguePromise
+  const request = apiRequest<{ products: Product[] }>(
+    `/store/products?${MENU_PRODUCT_FIELDS}&limit=${PRODUCT_LIST_LIMIT}`,
+  )
+    .then((data) => prepareProducts(data.products || []))
+    .catch((e): Product[] => {
+      console.log("Error fetching menu catalogue:", e)
+      return []
+    })
+    .then((products) => {
+      if (products.length === 0 && menuCataloguePromise === request) menuCataloguePromise = null
+      return products
+    })
+  menuCataloguePromise = request
+  return request
 }
 
 /**
@@ -848,13 +935,7 @@ export const searchProducts = async (
   const regionId = await getDefaultRegionId()
   const regionParam = regionId ? `&region_id=${regionId}` : ""
 
-  const idParams = ids.map((id) => `id[]=${encodeURIComponent(id)}`).join("&")
-
-  const data = await apiRequest<{ products: Product[] }>(
-    `/store/products?${PRODUCT_FIELDS}&${idParams}` +
-      `&limit=${ids.length}${regionParam}`,
-    { signal },
-  )
+  const data = { products: await fetchProductsInBatches(ids, regionParam, signal) }
 
   /*
    * Medusa returns these in its own order, which discards the ranking the
@@ -1148,6 +1229,37 @@ export const submitProductReview = async (
   return data.review
 }
 
+/**
+ * Whether the signed-in customer has ordered this product — only buyers may
+ * write a review (same as the iOS app). Same rule the backend uses to mark a
+ * review "Verified purchase" (apps/backend/src/lib/product-reviews/reviewer.ts):
+ * any of the customer's latest 200 orders containing the product, cancelled and
+ * draft orders excluded. Delivery is not required.
+ *
+ * Asks only for each order's status and line product ids, newest first, and
+ * stops at the first match. Throws on a network error so the caller can tell
+ * "has not bought it" from "could not check".
+ */
+export const hasPurchasedProduct = async (productId: string): Promise<boolean> => {
+  const PAGE = 100
+  for (let offset = 0; offset < 200; offset += PAGE) {
+    const data = await apiRequest<{
+      orders: { status?: string; items?: { product_id?: string | null }[] }[]
+      count?: number
+    }>(`/store/orders?fields=id,status,items.product_id&order=-created_at&limit=${PAGE}&offset=${offset}`)
+    const orders = data.orders || []
+    const found = orders.some(
+      (order) =>
+        order.status !== "canceled" &&
+        order.status !== "draft" &&
+        (order.items ?? []).some((item) => item.product_id === productId),
+    )
+    if (found) return true
+    if (orders.length < PAGE || (data.count ?? 0) <= offset + PAGE) return false
+  }
+  return false
+}
+
 export const deleteProductReview = async (productId: string, reviewId: string): Promise<void> => {
   await apiRequest(`${reviewsPath(productId)}/${encodeURIComponent(reviewId)}`, { method: "DELETE" })
 }
@@ -1177,6 +1289,34 @@ export const requestRestockAlert = async (
   apiRequest("/store/stock-demand/restock-requests", {
     method: "POST",
     body: JSON.stringify({ variant_id: variantId, source: "web", ...(email ? { email } : {}) }),
+  })
+
+/** KUDLZ Karma pilot registration (backend src/api/store/karma-registrations). One per email; a repeat returns the existing one. */
+export const registerForKarma = async (application: KarmaApplication): Promise<{ registered: boolean; already_registered: boolean }> =>
+  apiRequest("/store/karma-registrations", {
+    method: "POST",
+    body: JSON.stringify(application),
+    signal: AbortSignal.timeout(15_000),
+  })
+
+export type ContactMessage = {
+  name: string
+  email: string
+  phone?: string
+  subject: string
+  message: string
+}
+
+/**
+ * The /contact form (backend src/api/store/grievances). The backend emails it to
+ * the support inbox and sends the customer an acknowledgement; a failed send to
+ * the support inbox comes back as an error, so a resolved promise means it arrived.
+ */
+export const sendContactMessage = async (input: ContactMessage): Promise<{ reference_id: string }> =>
+  apiRequest("/store/grievances", {
+    method: "POST",
+    body: JSON.stringify(input),
+    signal: AbortSignal.timeout(20_000),
   })
 
 /** Whether the signed-in shopper is already waiting on this variant. */
@@ -1216,7 +1356,7 @@ export const uploadReviewMedia = async (
 
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    xhr.open("POST", `${API_BASE_URL}/store/feedback/review-media`)
+    xhr.open("POST", `${UPLOAD_BASE_URL}/store/feedback/review-media`)
     if (PUBLISHABLE_API_KEY) xhr.setRequestHeader("x-publishable-api-key", PUBLISHABLE_API_KEY)
     if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`)
 
@@ -1270,11 +1410,7 @@ export const getProductsByIds = async (
   try {
     const regionId = await getDefaultRegionId()
     const regionParam = regionId ? `&region_id=${regionId}` : ""
-    const idParams = ids.map((id) => `id[]=${encodeURIComponent(id)}`).join("&")
-    const data = await apiRequest<{ products: Product[] }>(
-      `/store/products?${PRODUCT_FIELDS}&${idParams}${regionParam}`,
-    )
-    const products = data.products || []
+    const products = await fetchProductsInBatches(ids, regionParam)
     const prepared = withDerivedFacets(
       includeUnavailable ? products : availableOnly(products),
       await getFacetResolver(),
@@ -1380,7 +1516,7 @@ export const getCategoryTree = async (): Promise<CategoryRow[]> => {
     const data = await apiRequest<{ product_categories: CategoryRow[] }>(
       "/store/product-categories" +
         "?fields=id,name,handle,parent_category_id,rank&limit=1000",
-      { next: { revalidate: 60 } },
+      { next: { revalidate: 60, tags: [MEDUSA_CATALOG_TAG] } },
     )
     return data.product_categories || []
   } catch (e) {
@@ -1817,7 +1953,10 @@ export interface Region {
 
 export const getRegions = async (): Promise<Region[]> => {
   try {
-    const data = await apiRequest<{ regions: Region[] }>("/store/regions")
+    // Regions change rarely and are the same for every visitor (runbook: 1 hour).
+    const data = await apiRequest<{ regions: Region[] }>("/store/regions", {
+      next: { revalidate: 3600 },
+    })
     return data.regions || []
   } catch (e) {
     return []
@@ -2020,6 +2159,11 @@ export interface Cart {
    * the customer.
    */
   metadata?: Record<string, unknown> | null
+  /**
+   * The platform fee, in rupees, lifted off the cart's fee line by
+   * `separatePlatformFee`. 0 when the cart pays none. Already inside `total`.
+   */
+  platform_fee?: number
 }
 
 /** A payment session on the cart's collection. */
@@ -2203,22 +2347,33 @@ export const removeCartItem = async (
   return cart
 }
 
+/** An address in the shape the cart takes, for its shipping and its billing address alike. */
+export type CartAddressInput = {
+  first_name: string
+  last_name: string
+  address_1: string
+  city: string
+  /** State code, e.g. "MH". Drives the backend's CGST/SGST vs IGST decision. */
+  province?: string
+  country_code: string
+  postal_code: string
+  phone?: string
+}
+
+/**
+ * Sets the cart's delivery address and, with it, the billing address the tax
+ * invoice is "Billed to". Checkout always sends both, so switching back to
+ * "same as delivery" overwrites a billing address chosen earlier. Without a
+ * billing address the billing address is left as it is.
+ */
 export const updateCartAddress = async (
   cartId: string,
-  shippingAddress: {
-    first_name: string
-    last_name: string
-    address_1: string
-    city: string
-    /** State code, e.g. "MH". Drives the backend's CGST/SGST vs IGST decision. */
-    province?: string
-    country_code: string
-    postal_code: string
-    phone?: string
-  },
+  shippingAddress: CartAddressInput,
   email?: string,
+  billingAddress?: CartAddressInput,
 ): Promise<Cart> => {
   const body: any = { shipping_address: shippingAddress }
+  if (billingAddress) body.billing_address = billingAddress
   if (email) body.email = email
 
   const data = await apiRequest<{ cart: Cart }>(`/store/carts/${cartId}`, {
@@ -2397,18 +2552,81 @@ export const getCoupons = async (cartId?: string): Promise<Coupon[]> => {
   }
 }
 
+/** First-order codes (e.g. FIRST2) that the backend refuses with its generic "does not apply" message. */
+const firstUserCouponError = (code: string, e: unknown): unknown => {
+  const err = e as { message?: string }
+  if (/^FIRST/i.test(code.trim()) && /does not apply to the items/i.test(err?.message ?? "")) {
+    err.message = "This coupon is valid for first users only."
+  }
+  return e
+}
+
 export const applyCoupon = async (
   cartId: string,
   code: string,
 ): Promise<Cart> => {
-  const data = await apiRequest<{ cart: Cart }>(
-    `/store/carts/${cartId}/apply-coupon`,
-    {
-      method: "POST",
-      body: JSON.stringify({ code }),
-    },
-  )
-  return data.cart
+  try {
+    const data = await apiRequest<{ cart: Cart }>(
+      `/store/carts/${cartId}/apply-coupon`,
+      {
+        method: "POST",
+        body: JSON.stringify({ code }),
+      },
+    )
+    return data.cart
+  } catch (e) {
+    throw firstUserCouponError(code, e)
+  }
+}
+
+/** Marks the backend's platform fee line (backend src/lib/platform-fee.ts). */
+const PLATFORM_FEE_LINE_KEY = "kudlz_platform_fee"
+
+/** The platform fee line: no variant, the backend's marker. Never a product line. */
+export const isPlatformFeeLine = (item: Pick<CartItem, "variant_id" | "metadata">): boolean =>
+  !item.variant_id && item.metadata?.[PLATFORM_FEE_LINE_KEY] === true
+
+type WithPlatformFee = {
+  items?: CartItem[]
+  item_subtotal?: number
+  item_total?: number
+  original_item_subtotal?: number
+  original_item_total?: number
+  platform_fee?: number
+}
+
+/**
+ * A cart or order as the pages show it: the platform fee line taken out of
+ * `items` and out of the item totals, and kept as `platform_fee`. The fee is a
+ * line item to Medusa only so it reaches the total; on screen it is its own
+ * row, never a product, never counted in the bag, never part of "Items".
+ * `total` is untouched — it is what the customer pays, fee included.
+ */
+export const separatePlatformFee = <T extends WithPlatformFee>(record: T): T => {
+  const fees = (record.items ?? []).filter(isPlatformFeeLine)
+  if (!fees.length) return record.platform_fee === undefined ? { ...record, platform_fee: 0 } : record
+  const fee = fees.reduce((sum, item) => sum + Number(item.unit_price ?? 0) * Number(item.quantity ?? 0), 0)
+  const less = (value: number | undefined) => (typeof value === "number" ? Math.max(0, value - fee) : value)
+  return {
+    ...record,
+    items: (record.items ?? []).filter((item) => !isPlatformFeeLine(item)),
+    item_subtotal: less(record.item_subtotal),
+    item_total: less(record.item_total),
+    original_item_subtotal: less(record.original_item_subtotal),
+    original_item_total: less(record.original_item_total),
+    platform_fee: fee,
+  }
+}
+
+/**
+ * Brings the cart's platform fee in line with the backend's setting: adds it,
+ * updates it, or takes it off a cart with no products. The amount is decided
+ * server-side (admin → Pricing → Settings). True when the cart changed and
+ * should be re-read.
+ */
+export const ensurePlatformFee = async (cartId: string): Promise<boolean> => {
+  const data = await apiRequest<{ changed?: boolean }>(`/store/carts/${cartId}/platform-fee`, { method: "POST" })
+  return Boolean(data.changed)
 }
 
 /**
@@ -2424,6 +2642,8 @@ export interface DeliverySummary {
   free_delivery_threshold?: number
   delivery_fee_incl_gst?: number
   amount_to_free_delivery?: number
+  /** The platform fee charged per order (not part of the cart value above). */
+  platform_fee?: number
 }
 
 export const getDeliverySummary = async (cartId: string): Promise<DeliverySummary | null> => {
@@ -2453,7 +2673,7 @@ export const removeCoupon = async (
 // channel, so these endpoints always return KUDLZ points and never Charwaha's —
 // the publishable key decides, and apiRequest sends it on every call.
 //
-// The programme's rules (what a point is worth, the minimum that can be spent)
+// The program's rules (what a point is worth, the minimum that can be spent)
 // come down with the balance rather than being duplicated here, so changing the
 // minimum is a backend change and this app follows without a redeploy.
 
@@ -2496,6 +2716,7 @@ export interface LoyaltyTransaction {
    * what an order is called.
    */
   order_id: string | null
+  order_display_id?: number | null
   description: string | null
   created_at: string
 }
@@ -2578,7 +2799,7 @@ export const getOrderLoyalty = async (
  * Spends as many points as this order can take.
  *
  * There is no amount to pass: the backend caps the spend against the balance,
- * the order value and the programme minimum, because a cap the client chose
+ * the order value and the program minimum, because a cap the client chose
  * would be a cap a modified client could ignore. Throws with a customer-facing
  * reason when nothing can be applied.
  *
@@ -2666,7 +2887,7 @@ export const getMenuCounts = async (): Promise<MenuCounts | null> => {
      * fetch from hitting Medusa on every single request.
      */
     const data = await apiRequest<MenuCounts>("/store/catalog/menu", {
-      next: { revalidate: 60 },
+      next: { revalidate: 60, tags: [MEDUSA_CATALOG_TAG] },
     })
     return data?.counts ? data : null
   } catch (e) {
@@ -2682,7 +2903,7 @@ export const getProductHandles = async (): Promise<
     const data = await apiRequest<{
       products: Array<{ handle?: string; created_at?: string }>
     }>("/store/products?fields=handle,created_at&limit=1000", {
-      next: { revalidate: 3600 },
+      next: { revalidate: 3600, tags: [MEDUSA_CATALOG_TAG] },
     })
     return (data.products ?? []).filter(
       (product): product is { handle: string; created_at?: string } =>
@@ -2712,7 +2933,7 @@ export const getProductsInCategories = async (
       .join("&")
     const data = await apiRequest<{ products: Product[] }>(
       `/store/products?${PRODUCT_FIELDS}&${categoryParams}&limit=${CATEGORY_PRODUCTS_LIMIT}${regionParam}`,
-      { next: { revalidate: 60 } },
+      { next: { revalidate: 60, tags: [MEDUSA_CATALOG_TAG] } },
     )
     return availableOnly(data.products || [])
   } catch (error) {
@@ -2818,6 +3039,7 @@ export interface WalletTransaction {
    * what an order is called.
    */
   order_id: string | null
+  order_display_id?: number | null
   topup_id: string | null
   description: string | null
   /**
@@ -3083,6 +3305,8 @@ export interface Pet {
     | "over_seven_years"
     | null
   size?: "toy" | "small" | "medium" | "large" | null
+  coat_type?: "short" | "medium" | "long" | "curly" | "double" | "wire" | "hairless" | null
+  coat_colour?: "black" | "white" | "brown" | "golden" | "grey" | "cream" | "tan" | "multi" | null
   allergies?: string[] | null
   /** Tri-state: true / false / null for "not answered". */
   spayed_neutered?: boolean | null
@@ -3156,15 +3380,187 @@ export const uploadPetAvatar = async (file: File): Promise<string> => {
     reader.readAsDataURL(file)
   })
 
-  const data = await apiRequest<{ url: string }>("/store/pets/avatar", {
-    method: "POST",
-    body: JSON.stringify({ content }),
-  })
+  const data = await apiRequest<{ url: string }>(
+    "/store/pets/avatar",
+    { method: "POST", body: JSON.stringify({ content }) },
+    UPLOAD_BASE_URL,
+  )
   return data.url
 }
 
 export const deletePet = async (petId: string): Promise<void> => {
   await apiRequest(`/store/pets/${petId}`, { method: "DELETE" })
+}
+
+// Pet Passport — records, reminders and documents for one pet.
+// Validation lives in apps/backend/src/api/store/pets/care-validation.ts.
+
+export type PetRecordKind =
+  | "vaccination" | "checkup" | "consultation" | "condition" | "allergy"
+  | "prescription" | "medication" | "supplement" | "weight" | "diet" | "grooming"
+
+export interface PetRecord {
+  id: string
+  pet_id: string
+  kind: PetRecordKind
+  title: string
+  /** ISO; a calendar day is midnight UTC. */
+  date: string
+  end_date: string | null
+  status: "active" | "completed" | "discontinued" | null
+  vet_name: string | null
+  clinic: string | null
+  notes: string | null
+  details: Record<string, any> | null
+  created_at: string
+}
+
+export type PetRecordInput = Partial<Omit<PetRecord, "id" | "pet_id" | "created_at">>
+
+export type ReminderCategory =
+  | "vaccination" | "booster" | "deworming" | "checkup" | "vet_appointment"
+  | "medication" | "supplement" | "food_refill" | "grooming" | "dental" | "tick_flea" | "other"
+export type ReminderRepeat = "none" | "daily" | "weekly" | "monthly" | "yearly"
+
+export interface PetReminder {
+  id: string
+  pet_id: string
+  record_id: string | null
+  category: ReminderCategory
+  title: string
+  due_at: string
+  repeat: ReminderRepeat
+  repeat_every: number
+  status: "active" | "completed" | "paused"
+  notify_email: boolean
+  notify_whatsapp: boolean
+  notified_at: string | null
+}
+
+export type PetReminderInput = Partial<Pick<PetReminder,
+  "category" | "title" | "due_at" | "repeat" | "repeat_every" | "notify_email" | "notify_whatsapp" | "record_id">> & {
+  status?: "active" | "paused"
+}
+
+export interface PetReminderEvent {
+  id: string
+  reminder_id: string
+  action: "completed" | "missed" | "snoozed" | "rescheduled" | "notified"
+  due_at: string
+  next_due_at: string | null
+  channel: string | null
+  created_at: string
+}
+
+export interface PetDocument {
+  id: string
+  record_id: string | null
+  kind: "report" | "prescription" | "certificate" | "invoice" | "other"
+  title: string
+  mime_type: string
+  size_bytes: number
+  created_at: string
+}
+
+export interface PetPassport {
+  pet: Pet
+  records: PetRecord[]
+  reminders: PetReminder[]
+  history: PetReminderEvent[]
+  documents: PetDocument[]
+}
+
+export const getPetPassport = (petId: string) =>
+  apiRequest<PetPassport>(`/store/pets/${petId}/passport`)
+
+export const createPetRecord = async (petId: string, input: PetRecordInput) =>
+  (await apiRequest<{ record: PetRecord }>(`/store/pets/${petId}/records`, { method: "POST", body: JSON.stringify(input) })).record
+
+export const updatePetRecord = async (petId: string, recordId: string, input: PetRecordInput) =>
+  (await apiRequest<{ record: PetRecord }>(`/store/pets/${petId}/records/${recordId}`, { method: "POST", body: JSON.stringify(input) })).record
+
+export const deletePetRecord = async (petId: string, recordId: string) => {
+  await apiRequest(`/store/pets/${petId}/records/${recordId}`, { method: "DELETE" })
+}
+
+/** Every live reminder across the customer's pets, soonest first. */
+export const getAllPetReminders = async () =>
+  (await apiRequest<{ reminders: PetReminder[] }>("/store/pets/reminders")).reminders
+
+export const createPetReminder = async (petId: string, input: PetReminderInput) =>
+  (await apiRequest<{ reminder: PetReminder }>(`/store/pets/${petId}/reminders`, { method: "POST", body: JSON.stringify(input) })).reminder
+
+export const updatePetReminder = async (petId: string, reminderId: string, input: PetReminderInput) =>
+  (await apiRequest<{ reminder: PetReminder }>(`/store/pets/${petId}/reminders/${reminderId}`, { method: "POST", body: JSON.stringify(input) })).reminder
+
+export const deletePetReminder = async (petId: string, reminderId: string) => {
+  await apiRequest(`/store/pets/${petId}/reminders/${reminderId}`, { method: "DELETE" })
+}
+
+export type ReminderAction =
+  | { action: "complete" }
+  | { action: "snooze"; hours: number }
+  | { action: "reschedule"; due_at: string }
+
+export const actOnPetReminder = async (petId: string, reminderId: string, action: ReminderAction) =>
+  (await apiRequest<{ reminder: PetReminder }>(`/store/pets/${petId}/reminders/${reminderId}/actions`, { method: "POST", body: JSON.stringify(action) })).reminder
+
+export const uploadPetDocument = async (
+  petId: string,
+  file: File,
+  meta: { title: string; kind: PetDocument["kind"]; record_id?: string | null },
+) => {
+  const content = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(new Error("Could not read that file."))
+    reader.readAsDataURL(file)
+  })
+  return (await apiRequest<{ document: PetDocument }>(
+    `/store/pets/${petId}/documents`,
+    { method: "POST", body: JSON.stringify({ ...meta, content }) },
+    UPLOAD_BASE_URL,
+  )).document
+}
+
+/** Opens a private document in a new tab, via a blob URL (the route needs the bearer token). */
+export const openPetDocument = async (petId: string, documentId: string) => {
+  // Opened before the await so the browser treats it as a user-initiated popup.
+  const tab = window.open("", "_blank")
+  try {
+    const { document: doc } = await apiRequest<{ document: PetDocument & { content: string } }>(
+      `/store/pets/${petId}/documents/${documentId}`,
+    )
+    const bytes = Uint8Array.from(atob(doc.content), (c) => c.charCodeAt(0))
+    const url = URL.createObjectURL(new Blob([bytes], { type: doc.mime_type }))
+    if (tab) tab.location.href = url
+    else window.location.href = url
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  } catch (e) {
+    tab?.close()
+    throw e
+  }
+}
+
+/** Saves a private document to the device under its own name, via a blob URL (the route needs the bearer token). */
+export const downloadPetDocument = async (petId: string, documentId: string) => {
+  const { document: doc } = await apiRequest<{ document: PetDocument & { content: string } }>(
+    `/store/pets/${petId}/documents/${documentId}`,
+  )
+  const bytes = Uint8Array.from(atob(doc.content), (c) => c.charCodeAt(0))
+  const url = URL.createObjectURL(new Blob([bytes], { type: doc.mime_type }))
+  const ext = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[doc.mime_type] ?? "bin"
+  const a = document.createElement("a")
+  a.href = url
+  a.download = `${doc.title.replace(/[\\/:*?"<>|]+/g, " ").trim() || "document"}.${ext}`
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
+
+export const deletePetDocument = async (petId: string, documentId: string) => {
+  await apiRequest(`/store/pets/${petId}/documents/${documentId}`, { method: "DELETE" })
 }
 
 export interface PaymentProvider {
@@ -3252,6 +3648,7 @@ export const completeCart = async (
   }>(`/store/carts/${cartId}/complete`, { method: "POST" })
   if (data.order) {
     await setStoredCartId(null)
+    return { ...data, order: separatePlatformFee(data.order) }
   }
   return data
 }
@@ -3321,8 +3718,12 @@ export interface Order {
   credit_line_total?: number
   currency_code: string
   items: CartItem[]
+  /** The platform fee, lifted off its line by `separatePlatformFee`. Already inside `total`. */
+  platform_fee?: number
   created_at: string
   shipping_address?: any
+  /** Who the invoice is billed to. Checkout sets it on every order; older orders may have none. */
+  billing_address?: any
   shipping_methods?: CartShippingMethod[]
 }
 
@@ -3342,11 +3743,11 @@ export interface Order {
  * today, so every order the endpoint returns is every order shown; if a limit is
  * ever added, move the sort server-side and verify the parameter is accepted.
  */
-/** `rethrow` lets a caller tell "no orders" apart from "could not load"; the default keeps the old empty-list behaviour. */
+/** `rethrow` lets a caller tell "no orders" apart from "could not load"; the default keeps the old empty-list behavior. */
 export const getCustomerOrders = async ({ rethrow = false } = {}): Promise<Order[]> => {
   try {
     const data = await apiRequest<{ orders: Order[] }>("/store/orders")
-    const orders = data.orders || []
+    const orders = (data.orders || []).map(separatePlatformFee)
 
     return [...orders].sort(
       (a, b) => +new Date(b.created_at) - +new Date(a.created_at),
@@ -3414,13 +3815,13 @@ export const cancelOrder = async (
     body: JSON.stringify({ refund_to: refundTo }),
   })
 
-  return { order: data.order || null, refund: data.refund || null }
+  return { order: data.order ? separatePlatformFee(data.order) : null, refund: data.refund || null }
 }
 
 export const getOrderById = async (id: string): Promise<Order | null> => {
   try {
     const data = await apiRequest<{ order: Order }>(`/store/orders/${id}`)
-    return data.order || null
+    return data.order ? separatePlatformFee(data.order) : null
   } catch (e) {
     return null
   }
@@ -3466,6 +3867,8 @@ export interface OrderShipment {
   status_code: number | null
   tracking_url: string | null
   pickup_scheduled_date: string | null
+  /** What is in this parcel (SHP-004). Missing from an older backend. */
+  items?: { title: string; quantity: number }[]
 }
 
 export interface OrderTracking {
@@ -3549,13 +3952,16 @@ export const changeCustomerPassword = async (
   currentPassword: string,
   newPassword: string,
 ): Promise<void> => {
-  await apiRequest("/store/customers/me/password", {
+  // The backend signs every other device out (PWD-006) and hands this one a
+  // fresh token; the old one stops working, so it must be replaced.
+  const data = await apiRequest<{ token?: string }>("/store/customers/me/password", {
     method: "POST",
     body: JSON.stringify({
       current_password: currentPassword,
       new_password: newPassword,
     }),
   })
+  if (data?.token) await setStoredToken(data.token)
 }
 
 export interface EmailChangeRequest {
@@ -3692,7 +4098,7 @@ export const deleteCustomerAccount = async (
 // ---------------------------------------------------------------------------
 
 export interface ReferralCode {
-  /** False when the programme is switched off in Medusa Admin; no other field is sent then. */
+  /** False when the program is switched off in Medusa Admin; no other field is sent then. */
   enabled?: boolean
   code: string
   uses_count: number
@@ -4093,6 +4499,8 @@ export interface ProductSuggestionInput {
   name: string
   brand_name: string
   product_name: string
+  /** Optional free text about the product (size, flavour, life stage). */
+  description?: string
   /** At least one of email and phone is required; the backend enforces it too. */
   email?: string
   phone?: string
@@ -4100,8 +4508,163 @@ export interface ProductSuggestionInput {
   source: ProductSuggestionSource
 }
 
-export const submitProductSuggestion = (input: ProductSuggestionInput) =>
-  apiRequest<{ reference_id: string; submitted_at: string }>("/store/product-suggestions", {
+export interface ProductSuggestionResult {
+  reference_id: string
+  submitted_at: string
+  image_url?: string | null
+}
+
+/**
+ * Without `image` this is the original JSON request. With one it is multipart/form-data (signed-in customers
+ * only; the server answers 401 "Sign in to attach a photo." otherwise). fetch is not given a Content-Type so
+ * the browser writes the multipart boundary itself.
+ */
+export const submitProductSuggestion = async (
+  input: ProductSuggestionInput & { image?: File | null },
+): Promise<ProductSuggestionResult> => {
+  const { image, ...fields } = input
+  if (!image) {
+    return apiRequest<ProductSuggestionResult>("/store/product-suggestions", {
+      method: "POST",
+      body: JSON.stringify(fields),
+    })
+  }
+
+  const token = await getStoredToken()
+  const form = new FormData()
+  for (const [key, value] of Object.entries(fields)) {
+    if (value !== undefined && value !== "") form.append(key, String(value))
+  }
+  form.append("image", image)
+
+  const response = await fetch(`${UPLOAD_BASE_URL}/store/product-suggestions`, {
     method: "POST",
-    body: JSON.stringify(input),
-  })
+    headers: {
+      ...(PUBLISHABLE_API_KEY ? { "x-publishable-api-key": PUBLISHABLE_API_KEY } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: form,
+  }).catch(() => null)
+  if (!response) throw new Error("We couldn't reach KUDLZ. Check your connection and try again.")
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    throw Object.assign(
+      new Error(
+        data?.message ||
+          (response.status === 401 ? "Sign in to attach a photo." : "Something went wrong. Please try again."),
+      ),
+      { status: response.status },
+    )
+  }
+  return data as ProductSuggestionResult
+}
+
+// Community photo wall (#KUDLZCare / #KUDLZTales on the homepage's evening-walk wall)
+export type CommunityHashtag = "KUDLZCare" | "KUDLZTales"
+
+export interface CommunityPhoto {
+  id: string
+  image_url: string
+  caption: string | null
+  pet_name: string | null
+  hashtag: CommunityHashtag
+  created_at: string
+}
+
+/** Approved photos only; public. Any failure resolves to [] so the wall falls back to its fixed photos. */
+export const getCommunityPhotos = async (limit = 24): Promise<CommunityPhoto[]> => {
+  try {
+    const data = await apiRequest<{ photos?: CommunityPhoto[] }>(`/store/community-photos?limit=${limit}`)
+    return Array.isArray(data?.photos) ? data.photos.filter((photo) => photo && typeof photo.image_url === "string" && photo.image_url) : []
+  } catch {
+    return []
+  }
+}
+
+/** One of the signed-in shopper's own wall photos; `status` lets the wall show "Waiting for review". */
+export interface MyCommunityPhoto extends CommunityPhoto {
+  status: "pending" | "approved"
+}
+
+/**
+ * The signed-in shopper's own photos (pending or approved, newest first, at most 6). Same auth as
+ * submitCommunityPhoto. Guests, or any failure, resolve to [] so the wall just shows the shared pool.
+ */
+export const getMyCommunityPhotos = async (): Promise<MyCommunityPhoto[]> => {
+  const token = await getStoredToken()
+  if (!token) return []
+  try {
+    const response = await fetch(`${API_BASE_URL}/store/community-photos/mine`, {
+      headers: {
+        ...(PUBLISHABLE_API_KEY ? { "x-publishable-api-key": PUBLISHABLE_API_KEY } : {}),
+        Authorization: `Bearer ${token}`,
+      },
+      cache: "no-store",
+    })
+    if (!response.ok) return []
+    const data = (await response.json().catch(() => ({}))) as { photos?: MyCommunityPhoto[] }
+    return Array.isArray(data?.photos) ? data.photos.filter((photo) => photo && typeof photo.image_url === "string" && photo.image_url) : []
+  } catch {
+    return []
+  }
+}
+
+/** Removes one of the signed-in shopper's own wall photos (pending or approved). Throws with a readable message. */
+export const deleteMyCommunityPhoto = async (id: string): Promise<void> => {
+  const token = await getStoredToken()
+  const response = await fetch(`${API_BASE_URL}/store/community-photos/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    headers: {
+      ...(PUBLISHABLE_API_KEY ? { "x-publishable-api-key": PUBLISHABLE_API_KEY } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  }).catch(() => null)
+  if (!response) throw new Error("We couldn't reach KUDLZ. Check your connection and try again.")
+  if (response.ok || response.status === 404) return
+  const data = await response.json().catch(() => ({}))
+  throw new Error(data?.message || (response.status === 401 ? "Sign in to remove your photo." : "Something went wrong. Please try again."))
+}
+
+export interface CommunityPhotoInput {
+  image: File
+  hashtag: CommunityHashtag
+  /** The optional story. */
+  caption?: string
+  pet_name?: string
+}
+
+/**
+ * multipart/form-data, signed-in customers only (401 otherwise). Like submitProductSuggestion, fetch is not
+ * given a Content-Type so the browser writes the multipart boundary itself. New photos start as "pending".
+ */
+export const submitCommunityPhoto = async (
+  input: CommunityPhotoInput,
+): Promise<{ photo: { id: string; status: string } }> => {
+  const token = await getStoredToken()
+  const form = new FormData()
+  form.append("image", input.image)
+  form.append("hashtag", input.hashtag)
+  if (input.caption) form.append("caption", input.caption)
+  if (input.pet_name) form.append("pet_name", input.pet_name)
+
+  const response = await fetch(`${UPLOAD_BASE_URL}/store/community-photos`, {
+    method: "POST",
+    headers: {
+      ...(PUBLISHABLE_API_KEY ? { "x-publishable-api-key": PUBLISHABLE_API_KEY } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: form,
+  }).catch(() => null)
+  if (!response) throw new Error("We couldn't reach KUDLZ. Check your connection and try again.")
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    throw Object.assign(
+      new Error(
+        data?.message ||
+          (response.status === 401 ? "Sign in to share your pet's photo." : "Something went wrong. Please try again."),
+      ),
+      { status: response.status },
+    )
+  }
+  return data as { photo: { id: string; status: string } }
+}

@@ -57,7 +57,7 @@ export default function PasswordRules({
               aria-hidden="true"
             />
           )}
-          <span className={`text-[12.5px] ${met ? "text-kudlz-primary" : "text-[#7e7fab]"}`}>
+          <span className={`text-[13.5px] ${met ? "text-kudlz-primary" : "text-[#7e7fab]"}`}>
             {label}
           </span>
           <span className="sr-only">{met ? ": met" : ": not met yet"}</span>

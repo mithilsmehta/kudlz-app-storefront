@@ -43,7 +43,7 @@ const FALLBACK_SECTIONS: StrapiLegalSection[] = [
   },
   {
     heading: "6. Payments",
-    body: "Payments may be processed by authorised third-party payment providers. KUDLZ may receive transaction status/reference information without storing full payment credentials where the payment provider processes them. Failed, reversed or disputed payments may delay fulfilment.",
+    body: "Payments may be processed by authorized third-party payment providers. KUDLZ may receive transaction status/reference information without storing full payment credentials where the payment provider processes them. Failed, reversed or disputed payments may delay fulfilment.",
     listItems: [],
   },
   {
@@ -58,7 +58,7 @@ const FALLBACK_SECTIONS: StrapiLegalSection[] = [
   },
   {
     heading: "9. Subscriptions / Recurring Orders",
-    body: "If recurring orders are offered, additional terms may apply to frequency, pricing, payment authorisation, skips, pauses, substitutions and cancellation.",
+    body: "If recurring orders are offered, additional terms may apply to frequency, pricing, payment authorization, skips, pauses, substitutions and cancellation.",
     listItems: [],
   },
   {
@@ -80,10 +80,10 @@ const FALLBACK_SECTIONS: StrapiLegalSection[] = [
     heading: "13. Prohibited Use",
     listItems: [
       "Fraudulent or unlawful use.",
-      "Unauthorised access or security interference.",
+      "Unauthorized access or security interference.",
       "Malware or harmful code.",
       "Abuse of promotions, reviews or accounts.",
-      "Unauthorised automated scraping or data extraction.",
+      "Unauthorized automated scraping or data extraction.",
     ],
   },
   {

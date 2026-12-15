@@ -78,7 +78,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         question: "Can I get help choosing food or nutrition?",
         answer:
-          "Kudlz highlights vet and expert guidance as part of its care proposition. For medical conditions or prescription diets, use guidance from your veterinarian.",
+          "Kudlz highlights vet and expert guidance as part of its care proposition; see our [KUDLZ Care guides](/kudlz-care) and [Blog](/blog). For medical conditions or prescription diets, use guidance from your veterinarian.",
       },
       {
         question: "Can I search by brand?",
@@ -88,7 +88,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         question: "What if I cannot find the product I need?",
         answer:
-          "Use the site's search and category navigation first. If you still cannot find it, [contact Kudlz customer care](/contact) with the product name or requirement.",
+          "Use the [search](/search) and category navigation first. If you still cannot find it, [contact Kudlz customer care](/contact) with the product name or requirement.",
       },
     ],
   },
@@ -108,12 +108,12 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         question: "Can I track my order?",
-        answer: "Yes. Kudlz provides a Track Order journey under Customer Care and [My Orders](/orders).",
+        answer: "Yes. Kudlz provides a Track Order journey under Customer Care and [My Orders](/orders). Next step: [track your order](/orders).",
       },
       {
         question: "Can I change or cancel my order after placing it?",
         answer:
-          "It depends on the order status and Kudlz's current order policy. [Contact customer care](/contact) as soon as possible if you need to make a change.",
+          "It depends on the order status and Kudlz's current order policy. [Contact customer care](/contact) as soon as possible if you need to make a change, or open [My Orders](/orders) to check its current status.",
       },
     ],
   },
@@ -124,12 +124,12 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         question: "Are payments on Kudlz secure?",
         answer:
-          "Kudlz lists secure payments as part of the shopping experience. Use only the payment options presented through the official checkout.",
+          "Kudlz lists secure payments as part of the shopping experience. Use only the payment options presented through the official checkout. Read our [Privacy Policy](/privacy-policy) and [Terms & Conditions](/terms-and-conditions).",
       },
       {
         question: "What if I receive a damaged product?",
         answer:
-          "Contact Kudlz customer care promptly with your order details and photographs, if requested. The case will be handled according to the applicable [return and refund policy](/return-exchange).",
+          "[Contact Kudlz customer care](/contact) or [raise a support ticket](/support) promptly with your order details and photographs, if requested. The case will be handled according to the applicable [return and refund policy](/return-exchange).",
       },
       {
         question: "What if I receive the wrong product?",
@@ -139,7 +139,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         question: "How do returns and refunds work?",
         answer:
-          "Returns and refunds are governed by Kudlz's current policy and product eligibility. Read the [Returns & Refunds policy](/return-exchange) or contact customer care before sending an item back.",
+          "Returns and refunds are governed by Kudlz's current policy and product eligibility. Read the [Returns & Refunds policy](/return-exchange) or [contact customer care](/contact) before sending an item back. If a case is not resolved, use the [Grievance Redressal](/grievance-redressal) form.",
       },
     ],
   },
@@ -154,12 +154,12 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         question: "Are there bundle deals?",
-        answer: "Yes. Kudlz offers bundle deals for selected products and essentials.",
+        answer: "Yes. Kudlz offers bundle deals for selected products and essentials. See the current [offers](/offers).",
       },
       {
         question: "Can I save on repeat purchases?",
         answer:
-          "Kudlz offers repeat-order discounts and free delivery on selected essentials. Availability and eligibility may vary.",
+          "Kudlz offers repeat-order discounts and free delivery on selected essentials. Availability and eligibility may vary. See current [offers](/offers) or set up a [subscription](/profile/subscriptions).",
       },
       {
         question: "Does Kudlz offer subscriptions?",
@@ -180,12 +180,12 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         question: "Can I maintain more than one pet profile?",
         answer:
-          "The My Pets feature is intended to support pet-focused account management. The exact number and fields follow the current product experience.",
+          "The My Pets feature is intended to support pet-focused account management. The exact number and fields follow the current product experience. Add a pet from [My Pets](/profile/pets) or the [pet onboarding](/onboarding).",
       },
       {
         question: "What are Rewards on Kudlz?",
         answer:
-          "[Rewards](/profile/points) is an account feature through which Kudlz can provide benefits or incentives. The applicable earning and redemption rules are shown in the Rewards area.",
+          "[Rewards](/profile/points) is an account feature through which Kudlz can provide benefits or incentives. The applicable earning and redemption rules are shown in the Rewards area. You can also check your [Kudlz Wallet](/profile/wallet) or [refer a friend](/referrals).",
       },
       {
         question: "Can I save products for later?",

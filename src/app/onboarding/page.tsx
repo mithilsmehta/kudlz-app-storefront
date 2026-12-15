@@ -70,8 +70,8 @@ function Onboarding() {
         {/* ======================================================
             HERO
         ====================================================== */}
-        <header className="mb-7 mt-2 sm:mb-9">
-          <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-kudlz-surface px-3 py-1.5 text-[11.5px] font-semibold text-kudlz-primary">
+        <header className="onboarding-header mb-7 mt-2 sm:mb-9">
+          <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-kudlz-surface px-3 py-1.5 text-[12.5px] font-semibold text-kudlz-primary">
             <PawPrint className="h-3.5 w-3.5" aria-hidden="true" />
             Your pet&rsquo;s passport
           </p>
@@ -84,13 +84,13 @@ function Onboarding() {
             )}{" "}
             passport
           </h1>
-          <p className="max-w-[54ch] text-[15px] leading-relaxed text-[#5e5f97] sm:text-[16.5px]">
-            Answer a few questions and watch the passport fill in. Once it&rsquo;s issued,
-            the whole store starts fitting your pet instead of the average one.
+          <p className="max-w-[54ch] text-[16px] leading-relaxed text-[#5e5f97] sm:text-[16.5px]">
+            Answer a few questions and we&rsquo;ll issue the passport at the end. Once it&rsquo;s
+            issued, the whole store starts fitting your pet instead of the average one.
           </p>
         </header>
 
-        <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
+        <div className={`grid gap-6 pb-10 ${issued ? "lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10" : ""}`}>
           <div>
             <PetOnboarding
               onDone={() => router.replace(next)}
@@ -110,18 +110,19 @@ function Onboarding() {
 
             {/* The reassurance the rail carries, for the layout below `lg`
                 where the rail is not rendered. */}
-            <p className="mt-5 flex items-center justify-center gap-1.5 text-[12px] text-[#7e7fab] lg:hidden">
+            <p className={`mt-5 flex items-center justify-center gap-1.5 text-[13px] text-[#7e7fab] ${issued ? "lg:hidden" : ""}`}>
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
               Private to your account — edit or delete any time.
             </p>
           </div>
 
-          {/* The live passport. Below lg it would push the form off-screen, so
-              it only appears there once the pet is saved, above the form card. */}
-          <aside className={`${issued ? "order-first" : "hidden"} lg:order-none lg:block`}>
+          {/* The passport is kept back while the pet is being added and shown once
+              it is issued ("Your pet passport is ready"): beside the card on wide
+              screens, above it on narrow ones. */}
+          <aside className={issued ? "order-first lg:order-none" : "hidden"}>
             <div className="lg:sticky lg:top-28">
               <PetPassport form={form} issued={issued} />
-              <p className="mt-5 hidden items-start justify-center gap-2 text-center text-[11.5px] leading-relaxed text-[#7e7fab] lg:flex">
+              <p className="mt-5 hidden items-start justify-center gap-2 text-center text-[12.5px] leading-relaxed text-[#7e7fab] lg:flex">
                 <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 Private to your account. Edit or delete it any time.
               </p>

@@ -155,21 +155,21 @@ export default function ChangePhonePage() {
 
             {user.phone ? (
               <div className="mt-5 rounded-xl border border-kudlz-border bg-kudlz-bg p-3.5">
-                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-kudlz-muted">
+                <p className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wide text-kudlz-muted">
                   Registered number
                   <Lock className="h-3 w-3" aria-hidden="true" />
                 </p>
-                <p className="mt-1 text-[15px] font-medium text-kudlz-ink">{user.phone}</p>
+                <p className="mt-1 text-[16px] font-medium text-kudlz-ink">{user.phone}</p>
                 <p className="mt-1 text-xs text-kudlz-muted">Used to sign in · can&apos;t be changed</p>
               </div>
             ) : null}
 
             {alternatePhone ? (
               <div className="mt-3 rounded-xl border border-kudlz-border bg-white p-3.5">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-kudlz-muted">
+                <p className="text-[12px] font-bold uppercase tracking-wide text-kudlz-muted">
                   Alternate number
                 </p>
-                <p className="mt-1 text-[15px] font-medium text-kudlz-ink">{alternatePhone}</p>
+                <p className="mt-1 text-[16px] font-medium text-kudlz-ink">{alternatePhone}</p>
               </div>
             ) : null}
 

@@ -61,7 +61,7 @@ export default function ProductPriceBlock({
           <>
             <span
               className="
-                text-[14px]
+                text-[15px]
 
                 text-[#9495ba]
 
@@ -73,7 +73,7 @@ export default function ProductPriceBlock({
 
             <span
               className="
-                text-[13px]
+                text-[14px]
                 font-bold
 
                 text-[#4b4c8b]
@@ -90,7 +90,7 @@ export default function ProductPriceBlock({
           className="
             mt-1.5
 
-            text-[11.5px]
+            text-[12.5px]
 
             text-[#7e7fac]
           "

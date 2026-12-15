@@ -107,7 +107,7 @@ export default function AddressForm({
 
   const fieldError = (key: keyof AddressFormValues) =>
     fieldErrors[key] ? (
-      <span id={`${errorId}-${key}`} className="mt-1 block text-[11px] text-[#b4482f]">
+      <span id={`${errorId}-${key}`} className="mt-1 block text-[12px] text-[#b4482f]">
         {fieldErrors[key]}
       </span>
     ) : null
@@ -222,7 +222,7 @@ export default function AddressForm({
       >
         <p
           className="
-            text-[9px]
+            text-[10px]
             font-bold
             uppercase
             tracking-[0.12em]
@@ -265,7 +265,7 @@ export default function AddressForm({
               mb-1.5
               block
 
-              text-[10px]
+              text-[11px]
               font-semibold
 
               text-[#52538f]
@@ -291,7 +291,7 @@ export default function AddressForm({
               mb-1.5
               block
 
-              text-[10px]
+              text-[11px]
               font-semibold
 
               text-[#52538f]
@@ -325,7 +325,7 @@ export default function AddressForm({
             mb-1.5
             block
 
-            text-[10px]
+            text-[11px]
             font-semibold
 
             text-[#52538f]
@@ -364,7 +364,7 @@ export default function AddressForm({
               mb-1.5
               block
 
-              text-[10px]
+              text-[11px]
               font-semibold
 
               text-[#52538f]
@@ -390,7 +390,7 @@ export default function AddressForm({
               mb-1.5
               block
 
-              text-[10px]
+              text-[11px]
               font-semibold
 
               text-[#52538f]
@@ -431,7 +431,7 @@ export default function AddressForm({
             mb-1.5
             block
 
-            text-[10px]
+            text-[11px]
             font-semibold
 
             text-[#52538f]
@@ -481,7 +481,7 @@ export default function AddressForm({
             mb-1.5
             block
 
-            text-[10px]
+            text-[11px]
             font-semibold
 
             text-[#52538f]
@@ -512,7 +512,7 @@ export default function AddressForm({
 
               px-3.5
 
-              text-[12px]
+              text-[13px]
               font-semibold
 
               text-[#52538f]
@@ -555,7 +555,7 @@ export default function AddressForm({
       */}
 
       <fieldset className="mt-5">
-        <legend className="mb-1.5 block text-[10px] font-semibold text-[#52538f]">
+        <legend className="mb-1.5 block text-[11px] font-semibold text-[#52538f]">
           Save this address as{" "}
           <span className="font-normal text-[#8283ae]">(optional)</span>
         </legend>
@@ -567,7 +567,7 @@ export default function AddressForm({
             return (
               <label
                 key={label}
-                className={`cursor-pointer rounded-full border px-4 py-2 text-[12px] font-semibold transition-colors ${
+                className={`cursor-pointer rounded-full border px-4 py-2 text-[13px] font-semibold transition-colors ${
                   selected
                     ? "border-kudlz-coral bg-kudlz-coral-light text-kudlz-coral-ink"
                     : "border-[#e3e4ed] bg-white text-[#52538f] hover:border-[#babbd2]"
@@ -589,7 +589,7 @@ export default function AddressForm({
           })}
 
           <label
-            className={`cursor-pointer rounded-full border px-4 py-2 text-[12px] font-semibold transition-colors ${
+            className={`cursor-pointer rounded-full border px-4 py-2 text-[13px] font-semibold transition-colors ${
               useCustomLabel
                 ? "border-kudlz-coral bg-kudlz-coral-light text-kudlz-coral-ink"
                 : "border-[#e3e4ed] bg-white text-[#52538f] hover:border-[#babbd2]"
@@ -647,7 +647,7 @@ export default function AddressForm({
 
           bg-kudlz-primary
 
-          text-[12px]
+          text-[13px]
           font-semibold
 
           text-white
@@ -697,7 +697,7 @@ export default function AddressForm({
 
             bg-white
 
-            text-[11px]
+            text-[12px]
             font-semibold
 
             text-[#575892]

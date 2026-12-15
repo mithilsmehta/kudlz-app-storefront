@@ -1,0 +1,43 @@
+.notice {
+  position: fixed;
+  z-index: 70;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 28px);
+  padding: 8px 8px 8px 16px;
+  border-radius: 999px;
+  background: #00025a;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px rgba(0, 2, 90, .09), 0 1px 2px rgba(0, 2, 90, .05), 0 14px 28px -18px rgba(0, 2, 90, .16);
+}
+
+.icon { width: 20px; height: 20px; flex: none; }
+
+.notice button {
+  flex: none;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #ff7b00;
+  color: #00025a;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notice button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+@media (max-width: 900px) { .notice { bottom: 96px; } }
+@media (max-width: 560px) {
+  .notice { width: max-content; gap: 8px; font-size: 13px; }
+  .notice > span { min-width: 0; white-space: normal; }
+  .notice button { padding-inline: 10px; }
+}

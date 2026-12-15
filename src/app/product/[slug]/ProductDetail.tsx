@@ -8,6 +8,7 @@
  * and the mobile purchase dock reuse the same selected product and buy actions.
  */
 
+import { usePageCopy, usePageImage } from "@/lib/useSiteContent"
 import Link from "next/link"
 import Image from "next/image"
 import ProductGallery from "@/components/product/ProductGallery"
@@ -62,6 +63,7 @@ import ExpandableDescription from "@/components/product/ExpandableDescription"
 import PackSelector from "@/components/product/PackSelector"
 import ProductPriceBlock from "@/components/product/ProductPriceBlock"
 import ProductReviews from "@/components/product/ProductReviews"
+import LoadWhenNear from "@/components/LoadWhenNear"
 import SeoContent from "@/components/seo/SeoContent"
 import FaqSection from "@/components/seo/FaqSection"
 import PincodeCheck from "@/components/product/PincodeCheck"
@@ -71,7 +73,7 @@ import ProductRecommendations from "@/components/recommendations/ProductRecommen
 import FrequentlyBoughtTogether from "@/components/recommendations/FrequentlyBoughtTogether"
 
 import { trackEvent } from "@/lib/recommendations"
-import { getProductDescription } from "@/lib/productDescription"
+import { CATEGORY_COPY, getProductDescription } from "@/lib/productDescription"
 import { getProductTagLabels } from "@/lib/productTags"
 import {
   buildPackSections,
@@ -117,6 +119,9 @@ export default function ProductDetail({
   editorial?: ProductEditorial | null
 }) {
   const router = useRouter()
+  // the page's words and pictures from Strapi (Page Text "Shop pages"); the built-in text where a line is empty
+  const t = usePageCopy("shop")
+  const img = usePageImage("shop")
 
   const { cart, addToCart, addSubscriptionToCart, lineItemForVariant } = useCart()
   const { user } = useAuth()
@@ -394,10 +399,10 @@ export default function ProductDetail({
 
   const formatPrice = () => {
     if (!selectedVariant) {
-      return "Price unavailable"
+      return t("shop.product.price-unavailable", "Price unavailable")
     }
 
-    return variantPrice(selectedVariant) ?? "Price unavailable"
+    return variantPrice(selectedVariant) ?? t("shop.product.price-unavailable", "Price unavailable")
   }
 
   /**
@@ -472,7 +477,7 @@ export default function ProductDetail({
             className="
               mt-2
 
-              text-[11px]
+              text-[12px]
 
               text-[#7576a6]
             "
@@ -496,7 +501,7 @@ export default function ProductDetail({
               px-5
               py-2.5
 
-              text-[11px]
+              text-[12px]
               font-semibold
 
               text-white
@@ -531,7 +536,7 @@ export default function ProductDetail({
    * CART STATE
    * ============================================================
    *
-   * Existing behaviour preserved.
+   * Existing behavior preserved.
    *
    * If this selected variant already exists in the cart,
    * the button becomes "Go to Cart".
@@ -578,7 +583,7 @@ export default function ProductDetail({
     { label: "Home", href: "/" },
     petLabel
       ? { label: petLabel, href: `/products?pet=${petType}` }
-      : { label: "Products", href: "/products" },
+      : { label: t("shop.product.crumb-products", "Products"), href: "/products" },
     ...(categoryLabel && petType
       ? [
           {
@@ -701,7 +706,8 @@ export default function ProductDetail({
     ...catalogueDescription,
     paragraphs: editorial?.about.length ? editorial.about : catalogueDescription.paragraphs,
     features: catalogueDescription.features.length ? catalogueDescription.features : editorial?.features ?? [],
-    care: editorial?.care || catalogueDescription.care,
+    // the category's serving / care paragraph from Strapi ({pet} becomes dog, cat or pet)
+    care: editorial?.care || (category && category in CATEGORY_COPY ? t(`shop.product.serve-${category}`, CATEGORY_COPY[category as keyof typeof CATEGORY_COPY]("{pet}")).replace(/{pet}/g, petType === "dogs" ? "dog" : petType === "cats" ? "cat" : "pet") : catalogueDescription.care),
   }
   const titles: Record<string, string> = { "Feeding Guidelines": "Feeding guide", "Feeding Guide": "Feeding guide", "Guaranteed Analysis": "Guaranteed analysis", "How to Use": "How to use" }
   const groups = new Map<string, string[]>()
@@ -722,12 +728,12 @@ export default function ProductDetail({
   const mrpAmount = getMrp(product, selectedVariant)
   const discountPct = mrpAmount && unitAmount !== null && mrpAmount > unitAmount ? Math.round((1 - unitAmount / mrpAmount) * 100) : null
   const factRows: [string, string][] = [
-    ...(petLabel ? [["For", petLabel] as [string, string]] : []),
+    ...(petLabel ? [[t("shop.product.fact-for", "For"), petLabel] as [string, string]] : []),
     ...(editorial?.specs ?? []).filter(([key]) => !/^(for|price|availability|selected option|suitable for)$/i.test(key)),
-    ...(hasVariantChoice && selectedVariant?.title ? [["Selected option", variantLabel(selectedVariant.title)] as [string, string]] : []),
-    ...(suitableFor ? [["Suitable for", suitableFor] as [string, string]] : []),
-    ["Price", formatPrice()],
-    ["Availability", selectedVariant ? outOfStock ? "Out of stock" : "In stock" : "Unavailable"],
+    ...(hasVariantChoice && selectedVariant?.title ? [[t("shop.product.fact-selected-option", "Selected option"), variantLabel(selectedVariant.title)] as [string, string]] : []),
+    ...(suitableFor ? [[t("shop.product.fact-suitable-for", "Suitable for"), suitableFor] as [string, string]] : []),
+    [t("shop.product.fact-price", "Price"), formatPrice()],
+    [t("shop.product.fact-availability", "Availability"), selectedVariant ? outOfStock ? t("shop.product.out-of-stock", "Out of stock") : t("shop.product.in-stock", "In stock") : t("shop.product.unavailable", "Unavailable")],
   ]
 
   const wishlistButton = <button type="button" className={styles.wishlist} onClick={() => toggle(product.id)} aria-pressed={isWishlisted} aria-label={(isWishlisted ? "Remove " : "Save ") + product.title + (isWishlisted ? " from wishlist" : " to wishlist")}><Heart aria-hidden="true" /></button>
@@ -775,22 +781,22 @@ export default function ProductDetail({
         <section className={styles.top} aria-label="Product overview">
           <ProductGallery key={product.id} images={images} title={product.title} pet={petType === "cats" ? "cat" : "dog"} discount={discountPct} />
           <div className={styles.buy}>
-            <Link href={brand ? "/shop-by-brand/" + brandSlug(brand) : "/products"} className={styles.brand}>{brand || "KUDLZ pick"}<ChevronRight aria-hidden="true" /></Link>
+            <Link prefetch={false} href={brand ? "/shop-by-brand/" + brandSlug(brand) : "/products"} className={styles.brand}>{brand || t("shop.product.kudlz-pick", "KUDLZ pick")}<ChevronRight aria-hidden="true" /></Link>
             <h1 className={styles.title}>{displayTitle}</h1>
             {(product.subtitle || editorial?.sum) && <p className={styles.summary}>{product.subtitle || editorial?.sum}</p>}
             {(tagLabels.length > 0 || editorial?.tags.length) ? <ul className={styles.tags} aria-label="Product tags">{(tagLabels.length ? tagLabels : editorial?.tags ?? []).map((label) => <li key={label}>{label}</li>)}</ul> : null}
-            {reviewSummary && reviewSummary.count > 0 && <div className={styles.rating}><StarRating rating={reviewSummary.average_rating} className="h-4 w-4" /><b>{reviewSummary.average_rating.toFixed(1)}</b><a href="#product-reviews">({reviewSummary.count.toLocaleString("en-IN")} {reviewSummary.count === 1 ? "rating" : "ratings"})</a></div>}
-            <ProductPriceBlock className={styles.price} price={formatPrice()} mrp={mrpAmount ? formatCurrency(mrpAmount, currencyCode) : null} discountPct={discountPct} note={"Inclusive of all taxes" + (hasVariantChoice && selectedVariant?.title ? " · " + variantLabel(selectedVariant.title) : "")} />
+            {reviewSummary && reviewSummary.count > 0 && <div className={styles.rating}><StarRating rating={reviewSummary.average_rating} className="h-4 w-4" /><b>{reviewSummary.average_rating.toFixed(1)}</b><a href="#product-reviews">({reviewSummary.count.toLocaleString("en-IN")} {reviewSummary.count === 1 ? t("shop.product.rating", "rating") : t("shop.product.ratings", "ratings")})</a></div>}
+            <ProductPriceBlock className={styles.price} price={formatPrice()} mrp={mrpAmount ? formatCurrency(mrpAmount, currencyCode) : null} discountPct={discountPct} note={t("shop.product.inclusive-of-taxes", "Inclusive of all taxes") + (hasVariantChoice && selectedVariant?.title ? " · " + variantLabel(selectedVariant.title) : "")} />
 
             {showPackSelector && <PackSelector sections={packSections} onSelectVariant={(id) => { const variant = product.variants?.find((candidate) => candidate.id === id); if (variant) selectVariant(variant) }} />}
             {!showPackSelector && hasVariantChoice && product.variants && <section className={styles.options} aria-label="Product options">
-              <h2>{category === "fashion" ? "Size" : "Choose an option"}</h2>
+              <h2>{category === "fashion" ? t("shop.product.size", "Size") : t("shop.product.choose-option", "Choose an option")}</h2>
               <ul className={styles.optionList}>{product.variants.map((variant) => <li key={variant.id}><button type="button" aria-pressed={selectedVariant?.id === variant.id} onClick={() => selectVariant(variant)}><span>{variantLabel(variant.title || "Default")}</span>{variantPrice(variant) && <small>{variantPrice(variant)}</small>}</button></li>)}</ul>
             </section>}
 
-            <div className={styles.plan}>
-              {subscribable && plans.length > 0 && frequencyDays !== null ? <SubscribeAndSave plans={plans} mode={purchaseMode} onModeChange={setPurchaseMode} frequencyDays={frequencyDays} onFrequencyChange={setFrequencyDays} unitPrice={unitAmount} currencyCode={currencyCode} /> : <fieldset><legend>How would you like it?</legend><div className={styles.once}><span aria-hidden="true" /><div><b>One-time purchase</b><small>Buy it now, reorder whenever</small></div></div></fieldset>}
-            </div>
+            {/* Only while subscriptions are on in admin (an eligible product with active plans): it is
+                the One-time vs Subscribe & Save choice, so with subscriptions off there is nothing to choose. */}
+            {subscribable && plans.length > 0 && frequencyDays !== null && <div className={styles.plan}><SubscribeAndSave plans={plans} mode={purchaseMode} onModeChange={setPurchaseMode} frequencyDays={frequencyDays} onFrequencyChange={setFrequencyDays} unitPrice={unitAmount} currencyCode={currencyCode} /></div>}
             {lowStock !== null && <p className={styles.stock}>{lowStockLabel(lowStock)}</p>}
             <div id="product-purchase-actions">
               {buyBar()}
@@ -802,13 +808,13 @@ export default function ProductDetail({
         </section>
 
         {descriptionContent.features.length > 0 && <section className={styles.section}>
-          <SectionTitle n={1}>The good stuff</SectionTitle>
+          <SectionTitle n={1}>{t("shop.product.the-good-stuff", "The good stuff")}</SectionTitle>
           <ol className={styles.features}>{descriptionContent.features.map((feature, index) => <li key={index}><span>{String(index + 1).padStart(2, "0")}</span><p>{feature}</p></li>)}</ol>
         </section>}
 
         <section className={styles.section + " " + styles.details}>
           <div>
-            <SectionTitle n={descriptionContent.features.length > 0 ? 2 : 1}>About this product</SectionTitle>
+            <SectionTitle n={descriptionContent.features.length > 0 ? 2 : 1}>{t("shop.product.about", "About this product")}</SectionTitle>
             <div className={styles.about}><ExpandableDescription key={product.id} paragraphs={descriptionContent.paragraphs} /></div>
             {detailGroups.map(([title, values]) => <details className={styles.fold} key={title}>
               <summary>{title}<Plus aria-hidden="true" /></summary>
@@ -820,27 +826,27 @@ export default function ProductDetail({
           <aside className={styles.label} aria-label="Product details">
             <div className={styles.labelHeading}><h3>{brand || displayTitle}</h3>{product.categories?.[0]?.name && <p>{product.categories[0].name}</p>}</div>
             <dl>{factRows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-            <p className={styles.labelFoot}>Check the product pack for complete details.</p>
+            <p className={styles.labelFoot}>{t("shop.product.check-pack", "Check the product pack for complete details.")}</p>
           </aside>
         </section>
 
         {descriptionContent.care && <section className={styles.section + " " + styles.care}>
-          {category === "food" || category === "treats" ? <Image src={petType === "cats" ? "/images/guides/catBowl.webp" : "/images/guides/kibbleBowl.webp"} alt="" width={300} height={240} className={styles.careImage} /> : <div className={styles.careProductImage}><ProductImage src={images[0]} alt="" sizes="220px" /></div>}
-          <div><h2>{category === "fashion" ? "Fit & care" : category === "food" || category === "treats" ? "How to serve it" : "Good to know"}</h2><p>{descriptionContent.care}</p>{category === "food" && <p className={styles.careTip}><Check aria-hidden="true" />Switch foods over five to seven days, and keep fresh water out all day.</p>}</div>
+          {category === "food" || category === "treats" ? <Image src={petType === "cats" ? img("shop.product.serve-cat", "/images/guides/catBowl.webp") : img("shop.product.serve-dog", "/images/guides/kibbleBowl.webp")} alt="" width={300} height={240} className={styles.careImage} /> : <div className={styles.careProductImage}><ProductImage src={images[0]} alt="" sizes="220px" /></div>}
+          <div><h2>{category === "fashion" ? t("shop.product.fit-care", "Fit & care") : category === "food" || category === "treats" ? t("shop.product.how-to-serve", "How to serve it") : t("shop.product.good-to-know", "Good to know")}</h2><p>{descriptionContent.care}</p>{category === "food" && <p className={styles.careTip}><Check aria-hidden="true" />{t("shop.product.switch-foods-tip", "Switch foods over five to seven days, and keep fresh water out all day.")}</p>}</div>
         </section>}
 
         <ul className={styles.section + " " + styles.shipping}>
           {[
-            { Icon: Truck, title: "Delivery", body: "Arrival dates depend on your pincode; check yours above. Every order can be tracked from your Orders page.", href: "/shipping-policy", action: "Shipping details" },
-            { Icon: RefreshCw, title: "Returns & exchange", body: "If it arrives damaged, defective or incorrect, tell us within 24 hours of delivery for an exchange or Kudlz Wallet credit.", href: "/return-exchange", action: "Return policy" },
-            { Icon: Star, title: "Ratings & reviews", body: reviewSummary && reviewSummary.count > 0 ? "Rated " + reviewSummary.average_rating.toFixed(1) + " from " + reviewSummary.count.toLocaleString("en-IN") + " ratings." : "No reviews yet. Tried this with your pet? Be the first to share how it went.", href: user ? "#product-reviews" : "/login?next=" + encodeURIComponent("/product/" + slug), action: user ? (reviewSummary?.count ? "Read reviews" : "Write a review") : "Sign in to review" },
-          ].map(({ Icon, title, body, href, action }) => <li key={title}><Icon aria-hidden="true" /><h3>{title}</h3><p>{body}</p><Link href={href}>{action}<ChevronRight aria-hidden="true" /></Link></li>)}
+            { Icon: Truck, title: t("shop.product.delivery", "Delivery"), body: t("shop.product.delivery-body", "Arrival dates depend on your pincode; check yours above. Every order can be tracked from your Orders page."), href: "/shipping-policy", action: t("shop.product.shipping-details", "Shipping details") },
+            { Icon: RefreshCw, title: t("shop.product.returns", "Returns & exchange"), body: t("shop.product.returns-body", "If it arrives damaged, defective or incorrect, tell us within 24 hours of delivery for an exchange or Kudlz Wallet credit."), href: "/return-exchange", action: t("shop.product.return-policy", "Return policy") },
+            { Icon: Star, title: t("shop.product.ratings-reviews", "Ratings & reviews"), body: reviewSummary && reviewSummary.count > 0 ? t("shop.product.rated", "Rated {rating} from {count} ratings.").replace("{rating}", reviewSummary.average_rating.toFixed(1)).replace("{count}", reviewSummary.count.toLocaleString("en-IN")) : t("shop.product.no-reviews-body", "No reviews yet. Tried this with your pet? Be the first to share how it went."), href: user ? "#product-reviews" : "/login?next=" + encodeURIComponent("/product/" + slug), action: user ? (reviewSummary?.count ? t("shop.product.read-reviews", "Read reviews") : t("shop.product.write-review", "Write a review")) : t("shop.product.sign-in-to-review", "Sign in to review") },
+          ].map(({ Icon, title, body, href, action }) => <li key={title}><Icon aria-hidden="true" /><h3>{title}</h3><p>{body}</p><Link prefetch={false} href={href}>{action}<ChevronRight aria-hidden="true" /></Link></li>)}
         </ul>
 
-        <div id="product-reviews" className={styles.section + " " + styles.reviews}><ProductReviews productId={product.id} initial={reviewSummary} /></div>
+        <div id="product-reviews" className={styles.section + " " + styles.reviews}><LoadWhenNear minHeight={240}><ProductReviews productId={product.id} initial={reviewSummary} /></LoadWhenNear></div>
         <SeoContent content={seoContent} />
         <FaqSection faqs={faqs ?? []} />
-        <div className={styles.recommendations}><FrequentlyBoughtTogether productId={product.id} /><ProductRecommendations productId={product.id} title="You may also like" /></div>
+        <div className={styles.recommendations}><LoadWhenNear><FrequentlyBoughtTogether productId={product.id} /><ProductRecommendations productId={product.id} title={t("shop.product.you-may-also-like", "You may also like")} /></LoadWhenNear></div>
       </div>
       <ProductStickyBar key={product.id} title={displayTitle} price={unitAmount !== null ? formatCurrency(unitAmount * quantity, currencyCode) : formatPrice()}>{buyBar(true)}</ProductStickyBar>
     </div>

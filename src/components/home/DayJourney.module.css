@@ -1,27 +1,77 @@
-.journey { position: fixed; right: 18px; top: 205px; bottom: 110px; width: 48px; z-index: 35; color: #00025a; }
-.thread { position: absolute; inset: -20px 0; width: 100%; height: calc(100% + 40px); overflow: visible; pointer-events: none; }
-.thread path { fill: none; stroke: #f5cba7; stroke-width: 1.5; vector-effect: non-scaling-stroke; transition: stroke .3s; }
-.journey ol { list-style: none; margin: 0; padding: 0; }
-.journey li { position: absolute; left: calc(50% + var(--offset)); top: var(--position); transform: translate(-50%, -50%); }
-.stop, .start { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #00025a14, inset 0 0 0 1px #e6e7ef; transition: transform .2s, box-shadow .2s, background-color .3s, color .3s; }
-.start { width: 40px; height: 40px; background: #f68a38; box-shadow: inset 0 0 0 5px #ffc693, inset 0 0 0 7px #ffad6c; }
-.centre { width: 11px; height: 11px; border-radius: 50%; background: #00025a; }
-.thread .progress { stroke: #f68a38; stroke-width: 2.5; }
-.stop[aria-current="location"] { background: #00025a; color: #fff; box-shadow: 0 2px 8px #00025a33; }
-/* "Now" dot: marks the stop for the visitor's real time of day. */
-.now::after { content: ""; position: absolute; top: -3px; right: -5px; width: 10px; height: 10px; border-radius: 50%; background: #f68a38; pointer-events: none; }
-.journey[data-tone="dark"] .thread path { stroke: #6f71c4; }
-.journey[data-tone="dark"] .thread .progress { stroke: #c9caf6; }
-/* Solid fill so the thread doesn't run through the icon on navy sections. */
-.journey[data-tone="dark"] .stop { width: 32px; height: 32px; background: #000136; color: #fff; box-shadow: inset 0 0 0 1.5px #ffffffb3; }
-.journey[data-tone="dark"] .stop svg { width: 17px; height: 17px; }
-.journey[data-tone="dark"] .stop[aria-current="location"] { background: #fff; color: #00025a; box-shadow: 0 2px 10px #0000004d; }
-.stop:hover, .start:hover { transform: scale(1.08); }
-.stop:focus-visible, .start:focus-visible { outline: 3px solid #ff8526; outline-offset: 4px; }
-.label { position: absolute; right: calc(100% + 12px); padding: 7px 12px; white-space: nowrap; border-radius: 20px; font-size: 12px; font-weight: 600; background: #fff; color: #00025a; box-shadow: 0 3px 14px #00025a14; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s; }
-.journey a:hover .label, .journey a:focus-visible .label { opacity: 1; visibility: visible; }
-@media (max-height: 700px) { .journey { top: 180px; bottom: 80px; } .stop { width: 30px; height: 30px; } .stop svg { width: 17px; height: 17px; } }
-@media (max-width: 1100px), (max-height: 550px) { .journey { display: none; } }
-@media (prefers-reduced-motion: reduce) { .stop, .start, .label { transition: none; } }
-.journey li { z-index: 1; }
-.journey li.traveller { z-index: 0; }
+/* Drop 4 thread styles and physics, isolated to the homepage navigation. */
+.scope { --navy:#00025A; --orange:#FF7B00; --o300:#FFB870; --line:rgba(0,2,90,.09); --ease:cubic-bezier(.16,1,.3,1); --spring:cubic-bezier(.34,1.4,.64,1); color:#00025A; font-family:var(--font-body),Outfit,sans-serif; line-height:1.5; }
+.scope :global(button) { border:0; padding:0; font:inherit; cursor:pointer; background:none; }
+.scope :global(svg) { display:block; max-width:100%; }
+.scope :global(.ms) { display:inline-grid; place-items:center; container-type:size; }
+.scope :global(.ms::before) { content:attr(data-i); font:normal 400 100cqh/1 "KUDLZ Hero Symbols"; font-feature-settings:"liga"; -webkit-font-smoothing:antialiased; }
+
+
+.scope :global(.thread) { position: fixed; z-index: 39; /* just under the sticky header (40), so the thread never draws over it */ right: 14px; top: calc(var(--hh, 166px) + 88px); bottom: 96px; width: 44px; }
+.scope :global(.th-line) { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; cursor: pointer; }
+.scope :global(.th-line path) { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.scope :global(.th-bg) { stroke: var(--navy); stroke-opacity: .1; stroke-width: 3; }
+.scope :global(.th-fg) { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.scope :global(.is-dog .th-bg) { stroke-dasharray: 2 7; stroke-opacity: .25; }
+.scope :global(.is-dog .th-fg) { stroke: var(--orange); stroke-width: 2.6; }
+.scope :global(.is-cat .th-bg) { stroke: var(--orange); stroke-opacity: .3; stroke-width: 2; }
+.scope :global(.is-cat .th-fg) { stroke: var(--orange); stroke-width: 2.6; }
+.scope :global(.th-stops) { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.scope :global(.th-stop) { position: absolute; left: 0; top: 0; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--line); pointer-events: auto; transition: box-shadow .3s, background .3s, color .3s, scale .4s var(--spring); }
+.scope :global(.th-stop .ico) { width: 17px; height: 17px; }
+.scope :global(.th-stop .now) { position: absolute; right: -1px; top: -1px; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 2px #fff; }
+.scope :global(.th-stop[aria-current="step"]) { background: var(--navy); color: #fff; box-shadow: none; }
+.scope :global(.th-stop:hover) { scale: 1.35; }
+.scope :global(.th-stop.passed) { color: var(--orange); }
+.scope :global(.th-stop .tip) { position: absolute; right: calc(100% + 12px); top: 50%; translate: 6px -50%; white-space: nowrap; background: var(--navy); color: #fff; font-size: 13.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; opacity: 0; transition: opacity .2s, translate .3s var(--ease); pointer-events: none; }
+.scope :global(.th-stop:hover .tip), .scope :global(.th-stop:focus-visible .tip), .scope :global(.thread.dragging .th-stop.passed:last-of-type .tip) { opacity: 1; translate: 0 -50%; }
+.scope :global(.th-thumb) { position: absolute; left: 0; top: 0; width: 34px; height: 34px; touch-action: none; cursor: grab; transition: width .3s var(--spring), height .3s var(--spring); will-change: transform; }
+.scope :global(.th-thumb svg) { width: 100%; height: 100%; overflow: visible; }
+.scope :global(.thread:hover:not(:has(.th-teddy:hover)) .th-thumb), .scope :global(.thread.dragging .th-thumb) { width: 42px; height: 42px; }
+.scope :global(.thread.dragging .th-thumb) { cursor: grabbing; }
+.scope :global(.th-pet) { position: absolute; left: 50%; bottom: -78px; width: 58px; translate: -50% 0; transition: transform .5s var(--spring); }
+.scope :global(.thread.at-end .th-pet) { transform: translateY(-6px) rotate(-6deg); }
+.scope :global(.thread:not(.moving):not(:hover) .th-line) { opacity: .55; }
+.scope :global(.th-line) { transition: opacity .6s; }
+@media (max-width: 900px) { .scope :global(.thread) { display: none; } }
+.scope :global(.th-pet .art) { filter: none !important; }
+.scope :global(.th-tail) { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.scope :global(.th-tail path) { fill: none; stroke: var(--orange); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.scope :global(.th-pet) { width: 34px; bottom: -70px; }
+.scope :global(.th-pet img) { width: 100%; height: auto; display: block; }
+
+.scope :global(.thread.is-dog .th-thumb svg) { transition: rotate .45s cubic-bezier(.34, 1.56, .64, 1), scale .35s var(--ease); }
+
+.scope :global(.th-line .th-rev) { fill: none; stroke: #fff; stroke-width: 40; stroke-dasharray: 1 1; stroke-dashoffset: 1; vector-effect: none; }
+.scope :global(.is-dog .th-bg) { stroke-opacity: .55; stroke-width: 3; }
+.scope :global(.th-lead) { position: absolute; left: calc(50% - 1.3px); bottom: 100%; width: 2.6px; height: 88px; /* only the gap from the header's bottom edge down to the thread (matches .thread's top offset) */ border-radius: 2px; background: var(--orange); }
+.scope :global(.is-dog .th-lead) { width: 3px; left: calc(50% - 1.5px); background: repeating-linear-gradient(var(--navy) 0 2px, transparent 2px 9px); opacity: .55; }
+.scope :global(.thread.tucked .th-stops) { z-index: 0; }
+.scope :global(.thread.tucked .th-thumb) { z-index: 3; }
+.scope :global(.is-dog .th-bg) { stroke: var(--orange); stroke-opacity: 1; stroke-dasharray: none; stroke-width: 2.6; }
+.scope :global(.is-dog .th-ghost) { stroke: var(--orange); stroke-opacity: .3; stroke-width: 2; }
+.scope :global(.is-dog .th-lead) { width: 2.6px; left: calc(50% - 1.3px); background: var(--orange); opacity: 1; }
+.scope :global(.th-lead) { left: 0; width: 100%; background: none !important; overflow: visible; }
+.scope :global(.th-lead path) { fill: none; stroke: #E56A00; /* --orange (#FF7B00) 10% darker */ stroke-width: 2.6; vector-effect: non-scaling-stroke; stroke-linecap: butt; }
+.scope :global(.is-dog .th-lead) { left: 0; width: 100%; opacity: 1; }
+
+.scope :global(.th-pet.th-teddy) { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 14px 0 8px; border-radius: 999px; background: #fff; color: var(--navy); font: inherit; font-size: 14.5px; font-weight: 700; white-space: nowrap; box-shadow: inset 0 0 0 2px var(--orange), 0 1px 2px rgba(0, 2, 90, .12); cursor: pointer; transition: scale .4s var(--spring); transform-origin: 100% 50%; }
+.scope :global(.th-pet.th-teddy) { left: auto; right: -4px; bottom: -76px; width: max-content; translate: none; pointer-events: auto; }
+.scope :global(.thread.at-end .th-pet.th-teddy) { transform: none; }
+.scope :global(.th-pet.th-teddy img) { height: 60px; width: auto; display: block; align-self: flex-end; margin: 0 0 -2px -4px; pointer-events: none; }
+.scope :global(.th-pet.th-teddy:hover) { scale: 1.06; }
+@media all {
+  .scope :global(.th-pet.th-teddy) { padding: 0 128px 0 22px; }
+  .scope :global(.th-pet.th-teddy:has(img[src*="cat-head"])) { padding-right: 88px; }
+  .scope :global(.th-pet.th-teddy img) { position: absolute; right: -30px; bottom: -16px; height: 88px; width: auto; margin: 0; pointer-events: auto; transform-origin: 50% 100%; transition: rotate .45s var(--spring), translate .45s var(--spring); }
+  .scope :global(.th-pet.th-teddy) { isolation: isolate; transition: background .25s; }
+  .scope :global(.th-pet.th-teddy::before) { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s; background: var(--kz-tex) 0 0 / 120px; -webkit-mask: linear-gradient(#000, transparent 32%, transparent 68%, #000), linear-gradient(90deg, #000, transparent 16px, transparent calc(100% - 16px), #000); mask: linear-gradient(#000, transparent 32%, transparent 68%, #000), linear-gradient(90deg, #000, transparent 16px, transparent calc(100% - 16px), #000); }
+  .scope :global(.th-pet.th-teddy:hover) { scale: 1; background: var(--orange); }
+  .scope :global(.th-pet.th-teddy:hover::before) { opacity: 1; }
+}
+.scope :global(.thumb-tip) { position:absolute; right:calc(100% + 12px); top:50%; translate:0 -50%; padding:7px 12px; border-radius:999px; background:#fff; color:#00025a; font-size:13px; font-weight:700; white-space:nowrap; box-shadow:0 3px 14px #00025a14; opacity:0; visibility:hidden; pointer-events:none; }
+.scope :global(.thread:not(.away) .th-thumb:hover .thumb-tip), .scope :global(.thread:not(.away) .th-thumb:focus-visible .thumb-tip) { opacity:1; visibility:visible; }
+.scope :global(.th-thumb:focus-visible), .scope :global(.th-stop:focus-visible) { outline:3px solid #ff7b00; outline-offset:4px; }
+.scope[data-tone="dark"] :global(.th-stop) { background:#12167ae6; color:#fff; box-shadow:inset 0 0 0 1.5px #ffffff40; }
+.scope[data-tone="dark"] :global(.th-stop[aria-current="step"]) { background:#fff; color:#00025a; }
+.scope[data-tone="dark"] :global(.is-dog .th-fg), .scope[data-tone="dark"] :global(.th-lead path) { stroke:#fff; }
+@media(prefers-reduced-motion:reduce) { .scope :global(.th-thumb), .scope :global(.th-stop) { transition:none; } }

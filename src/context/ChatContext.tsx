@@ -53,7 +53,7 @@ export interface ChatMessage {
 const INITIAL_MESSAGE: ChatMessage = {
   role: "bot",
   text:
-    "Hi! I'm Teddy. Ask me about your dog's or cat's feeding, grooming, behaviour or health, or ask me to find products from our catalogue.",
+    "Hi! I'm Teddy. Ask me about your dog's or cat's feeding, grooming, behavior or health, or ask me to find products from our catalogue.",
 }
 
 interface ChatContextValue {

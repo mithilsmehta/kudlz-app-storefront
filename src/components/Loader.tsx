@@ -14,7 +14,8 @@ import { runLoader } from "@/lib/loader"
 
 const READY_CAP_MS = 3000
 
-export default function Loader() {
+/** `label` and `line` come from the root layout (Strapi: Page Text "Header & footer"). */
+export default function Loader({ label = "Loading KUDLZ", line = "fetching your pet's day" }: { label?: string; line?: string }) {
   // React's dev double-mount would start two loaders on one element.
   const started = useRef(false)
 
@@ -33,11 +34,11 @@ export default function Loader() {
   }, [])
 
   return (
-    <div id="loader" role="status" aria-live="polite" aria-label="Loading KUDLZ">
+    <div id="loader" role="status" aria-live="polite" aria-label={label}>
       <div className="ld-inner">
         <div className="ld-stage" />
         <p className="ld-copy">
-          <span className="ld-txt">fetching your pet&apos;s day</span> · <span className="ld-pct">0%</span>
+          <span className="ld-txt">{line}</span> · <span className="ld-pct">0%</span>
         </p>
       </div>
     </div>

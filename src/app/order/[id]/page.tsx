@@ -48,7 +48,9 @@ import CancelOrderDialog from "@/components/CancelOrderDialog"
 import ErrorBanner from "@/components/ErrorBanner"
 import Spinner from "@/components/Spinner"
 import OrderFeedbackPrompt from "@/components/order/OrderFeedbackPrompt"
+import OrderItemReview from "@/components/order/OrderItemReview"
 import { frequencyPeriod } from "@/lib/subscriptions"
+import { reviewerDisplayName } from "@/lib/reviews"
 
 const STEPS = [
   { key: "placed", label: "Order Placed", Icon: ShoppingBag },
@@ -77,12 +79,16 @@ const formatDate = (dateStr?: string) => {
   })
 }
 
+/** The parts of an address that make it a different place, to tell billing apart from delivery. */
+const addressKey = (a: any) =>
+  [a?.first_name, a?.last_name, a?.address_1, a?.city, a?.postal_code].map((v) => String(v ?? "").trim().toLowerCase()).join("|")
+
 export default function OrderDetailPage() {
   const params = useParams<{ id: string }>()
   const searchParams = useSearchParams()
   const id = params?.id
   const hasFeedbackToken = !!searchParams.get("feedback_token")
-  const { isReady } = useRequireAuth()
+  const { user, isReady } = useRequireAuth()
 
   const [order, setOrder] = useState<Order | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -148,7 +154,7 @@ export default function OrderDetailPage() {
    * produces a cancellation the backend then refuses.
    *
    * When tracking is unavailable this falls back to Medusa's check alone, which
-   * is the behaviour that shipped before any of this existed.
+   * is the behavior that shipped before any of this existed.
    */
   const canCancel =
     !!order &&
@@ -209,7 +215,7 @@ export default function OrderDetailPage() {
         <ScreenHeader title="Order Details" fallbackHref="/orders" />
         <div className="flex flex-col items-center gap-3 py-16">
           <AlertCircle className="h-10 w-10 text-kudlz-hairline" aria-hidden="true" />
-          <p className="text-[15px] text-kudlz-muted">Order not found</p>
+          <p className="text-[16px] text-kudlz-muted">Order not found</p>
         </div>
       </div>
     )
@@ -260,7 +266,7 @@ export default function OrderDetailPage() {
           <p className="text-xl font-bold text-kudlz-ink">
             {formatOrderReference(order)}
           </p>
-          <p className="mt-0.5 text-[13px] text-kudlz-muted">
+          <p className="mt-0.5 text-[14px] text-kudlz-muted">
             Placed on {formatDate(order.created_at)}
           </p>
         </div>
@@ -278,7 +284,7 @@ export default function OrderDetailPage() {
             </div>
 
             {refund && (refund.to_wallet > 0 || refund.to_original > 0) && (
-              <p className="mt-2 pl-7 text-[13px] text-kudlz-body">
+              <p className="mt-2 pl-7 text-[14px] text-kudlz-body">
                 {refund.to_wallet > 0 && (
                   <>
                     {formatCurrency(refund.to_wallet, order.currency_code)} is in
@@ -329,7 +335,7 @@ export default function OrderDetailPage() {
                   </div>
                   <div className={`ml-3.5 flex-1 ${isLast ? "" : "pb-6"}`}>
                     <p
-                      className={`mt-0.5 text-[15px] font-semibold ${
+                      className={`mt-0.5 text-[16px] font-semibold ${
                         isDone ? "text-kudlz-ink" : "text-kudlz-faint"
                       }`}
                     >
@@ -363,7 +369,7 @@ export default function OrderDetailPage() {
           */}
         {tracking && order.status !== "canceled" && (
           <section className="mb-4 rounded-kudlz-card border border-kudlz-border bg-white p-4">
-            <h2 className="mb-3 text-[15px] font-bold text-kudlz-ink">
+            <h2 className="mb-3 text-[16px] font-bold text-kudlz-ink">
               Delivery
             </h2>
 
@@ -374,7 +380,7 @@ export default function OrderDetailPage() {
                   aria-hidden="true"
                 />
                 <div>
-                  <p className="text-[15px] font-semibold text-kudlz-ink">
+                  <p className="text-[16px] font-semibold text-kudlz-ink">
                     Preparing your order
                   </p>
                   <p className="mt-0.5 text-xs text-kudlz-faint">
@@ -395,7 +401,7 @@ export default function OrderDetailPage() {
                       aria-hidden="true"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-[15px] font-semibold text-kudlz-ink">
+                      <p className="text-[16px] font-semibold text-kudlz-ink">
                         {shipmentStatusLabel(shipment.status)}
                       </p>
 
@@ -450,7 +456,7 @@ export default function OrderDetailPage() {
                 {tracking.returns.map((ret, index) => (
                   <p
                     key={ret.awb_code ?? index}
-                    className="text-[13px] text-kudlz-ink"
+                    className="text-[14px] text-kudlz-ink"
                   >
                     {shipmentStatusLabel(ret.status)}
                     {ret.courier_name ? ` · ${ret.courier_name}` : ""}
@@ -462,9 +468,9 @@ export default function OrderDetailPage() {
         )}
 
         <section className="mb-4 rounded-kudlz-card border border-kudlz-border bg-white p-4">
-          <h2 className="mb-3 text-[15px] font-bold text-kudlz-ink">Items</h2>
+          <h2 className="mb-3 text-[16px] font-bold text-kudlz-ink">Items</h2>
           {order.items?.some((item) => subscriptionOfLine(item)) && (
-            <p className="mb-3 text-[12.5px] text-kudlz-subtle">
+            <p className="mb-3 text-[13.5px] text-kudlz-subtle">
               Part of your Subscribe &amp; Save subscription.{" "}
               <Link href="/profile/subscriptions" className="font-bold text-[#7778a7] underline underline-offset-2">
                 Manage subscription
@@ -472,8 +478,11 @@ export default function OrderDetailPage() {
             </p>
           )}
           <ul>
-            {order.items?.map((item) => (
-              <li key={item.id} className="flex items-center gap-3 py-1.5">
+            {order.items?.map((item, index) => (
+              <li
+                key={item.id}
+                className="grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 py-1.5"
+              >
                 <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-kudlz-surface">
                   <ProductImage
                     src={item.thumbnail}
@@ -494,7 +503,7 @@ export default function OrderDetailPage() {
                     // saving is stated honestly even after prices change.
                     const plan = subscriptionOfLine(item)
                     return plan ? (
-                      <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-kudlz-coral-light px-2 py-0.5 text-[11px] font-bold text-kudlz-coral-ink">
+                      <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-kudlz-coral-light px-2 py-0.5 text-[12px] font-bold text-kudlz-coral-ink">
                         <RefreshCw className="h-3 w-3" aria-hidden="true" />
                         Subscribe &amp; Save · every {frequencyPeriod(plan.frequency_days)} · {plan.discount_percent}% off
                         {plan.original_unit_price > item.unit_price &&
@@ -509,6 +518,21 @@ export default function OrderDetailPage() {
                     order.currency_code
                   )}
                 </span>
+                {/*
+                  Review this product — or see the review already written. Once
+                  per product (an order can hold two lines of it), and not on a
+                  cancelled order, which never counts as a purchase. Same rule
+                  as the iOS order screen.
+                */}
+                {!isCanceled &&
+                  item.product_id &&
+                  order.items?.findIndex((other) => other.product_id === item.product_id) === index && (
+                    <OrderItemReview
+                      productId={item.product_id}
+                      productHandle={item.product_handle}
+                      reviewerName={reviewerDisplayName(user?.first_name, user?.last_name)}
+                    />
+                  )}
               </li>
             ))}
           </ul>
@@ -516,10 +540,10 @@ export default function OrderDetailPage() {
 
         {order.shipping_address && (
           <section className="mb-4 rounded-kudlz-card border border-kudlz-border bg-white p-4">
-            <h2 className="mb-3 text-[15px] font-bold text-kudlz-ink">
+            <h2 className="mb-3 text-[16px] font-bold text-kudlz-ink">
               Delivery Address
             </h2>
-            <address className="space-y-0.5 text-[13px] not-italic text-kudlz-subtle">
+            <address className="space-y-0.5 text-[14px] not-italic text-kudlz-subtle">
               <p>
                 {order.shipping_address.first_name}{" "}
                 {order.shipping_address.last_name}
@@ -534,8 +558,30 @@ export default function OrderDetailPage() {
           </section>
         )}
 
+        {/* Only when it differs from delivery — otherwise it would just repeat the card above. */}
+        {order.billing_address?.address_1 &&
+          addressKey(order.billing_address) !== addressKey(order.shipping_address) && (
+          <section className="mb-4 rounded-kudlz-card border border-kudlz-border bg-white p-4">
+            <h2 className="mb-3 text-[16px] font-bold text-kudlz-ink">
+              Billing Address
+            </h2>
+            <address className="space-y-0.5 text-[14px] not-italic text-kudlz-subtle">
+              <p>
+                {order.billing_address.first_name}{" "}
+                {order.billing_address.last_name}
+              </p>
+              <p>{order.billing_address.address_1}</p>
+              <p>
+                {order.billing_address.city} -{" "}
+                {order.billing_address.postal_code}
+              </p>
+              <p>{order.billing_address.phone}</p>
+            </address>
+          </section>
+        )}
+
         <section className="rounded-kudlz-card border border-kudlz-border bg-white p-4">
-          <h2 className="mb-3 text-[15px] font-bold text-kudlz-ink">
+          <h2 className="mb-3 text-[16px] font-bold text-kudlz-ink">
             Order Summary
           </h2>
           <div className="mb-2 flex justify-between">
@@ -551,6 +597,14 @@ export default function OrderDetailPage() {
               {formatCurrency(orderShippingSubtotal, order.currency_code)}
             </span>
           </div>
+          {(order.platform_fee ?? 0) > 0 && (
+            <div className="mb-2 flex justify-between">
+              <span className="text-sm text-kudlz-muted">Platform fee</span>
+              <span className="text-sm font-semibold text-kudlz-ink">
+                {formatCurrency(order.platform_fee ?? 0, order.currency_code)}
+              </span>
+            </div>
+          )}
           {orderItemDiscountTotal > 0 && (
             <div className="mb-2 flex justify-between">
               <span className="text-sm text-kudlz-muted">
@@ -624,7 +678,7 @@ export default function OrderDetailPage() {
           type="button"
           onClick={handleInvoiceDownload}
           disabled={downloadingInvoice}
-          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-kudlz-primary bg-white text-[15px] font-semibold text-kudlz-primary transition-colors hover:bg-kudlz-primary/5 disabled:opacity-60"
+          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-kudlz-primary bg-white text-[16px] font-semibold text-kudlz-primary transition-colors hover:bg-kudlz-primary/5 disabled:opacity-60"
         >
           {downloadingInvoice ? (
             <Spinner className="h-5 w-5 text-kudlz-primary" label="Preparing invoice" />
@@ -644,7 +698,7 @@ export default function OrderDetailPage() {
               type="button"
               onClick={() => setConfirmCancel(true)}
               disabled={cancelling}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 text-[15px] font-semibold text-kudlz-danger disabled:opacity-60"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 text-[16px] font-semibold text-kudlz-danger disabled:opacity-60"
             >
               {cancelling ? (
                 <Spinner className="h-5 w-5 text-kudlz-danger" label="Cancelling order" />
@@ -652,7 +706,7 @@ export default function OrderDetailPage() {
                 "Cancel this order"
               )}
             </button>
-            <p className="mt-2 text-center text-[11px] text-kudlz-faint">
+            <p className="mt-2 text-center text-[12px] text-kudlz-faint">
               Available until the order is dispatched. Anything already paid is
               refunded to your original payment method.
             </p>

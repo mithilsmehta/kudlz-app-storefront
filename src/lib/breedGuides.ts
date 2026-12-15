@@ -202,7 +202,7 @@ There are three official Labrador colours:
 
 ### Temperament and personality
 
-This is the main reason Labradors are India's favourite dog. Labradors are loving, friendly, intelligent, loyal, playful, and child-friendly.
+This is the main reason Labradors are India's favorite dog. Labradors are loving, friendly, intelligent, loyal, playful, and child-friendly.
 
 They are not aggressive dogs and usually get along with kids, elderly people, other dogs, and cats. This makes them ideal for first-time dog owners.
 
@@ -396,7 +396,7 @@ German Shepherds are strong, muscular, and athletic dogs. They have:
 
 Their powerful build makes them ideal for both working roles and home protection.
 
-### Temperament and behaviour
+### Temperament and behavior
 
 The German Shepherd's agility and trainability make them suitable for many tasks, including search and rescue. They are known for a balanced temperament:
 
@@ -442,7 +442,7 @@ German Shepherds are high-energy dogs. Daily needs:
 - Walking, running, or playing
 - Mental stimulation (training, games)
 
-Without proper exercise, they may develop destructive behaviour.
+Without proper exercise, they may develop destructive behavior.
 
 ### Grooming and maintenance
 
@@ -462,7 +462,7 @@ German Shepherds are generally healthy but prone to certain genetic and lifestyl
 - Degenerative myelopathy
 - Bloat (gastric dilatation)
 
-Organisations such as the American Kennel Club (AKC), the World Small Animal Veterinary Association (WSAVA) and the Orthopedic Foundation for Animals (OFA) note that German Shepherds have a higher risk of joint-related issues due to their body structure.
+Organizations such as the American Kennel Club (AKC), the World Small Animal Veterinary Association (WSAVA) and the Orthopedic Foundation for Animals (OFA) note that German Shepherds have a higher risk of joint-related issues due to their body structure.
 
 Recommended care:
 
@@ -558,7 +558,7 @@ The German Shepherd is one of the most reliable and versatile dogs you can own. 
     },
     {
       question: "Can a German Shepherd stay alone at home?",
-      answer: "They can stay alone for 4–6 hours, but long isolation may cause anxiety and destructive behaviour.",
+      answer: "They can stay alone for 4–6 hours, but long isolation may cause anxiety and destructive behavior.",
     },
     {
       question: "Is the German Shepherd good as a guard dog?",
@@ -959,7 +959,7 @@ Always check for:
 
 - Clear eyes (no discharge)
 - Clean ears
-- Active behaviour
+- Active behavior
 - No breathing noise
 - A vaccination record
 
@@ -1041,7 +1041,7 @@ They are perfect for first-time pet parents.
 
 ### History of the British Shorthair
 
-The British Shorthair is one of the oldest natural cat breeds. Its history dates back over 2,000 years, to when Roman soldiers brought domestic cats to Britain. Over the centuries, the breed developed a thick coat to survive cold weather. Today, it is recognised as one of the most beautiful pedigree cats in the world.
+The British Shorthair is one of the oldest natural cat breeds. Its history dates back over 2,000 years, to when Roman soldiers brought domestic cats to Britain. Over the centuries, the breed developed a thick coat to survive cold weather. Today, it is recognized as one of the most beautiful pedigree cats in the world.
 
 ### Appearance and physical features
 
@@ -1601,6 +1601,187 @@ Heart and eye conditions are seen in the breed, and some Bengals have sensitive 
   ],
 }
 
+const INDIE_CAT: BreedGuide = {
+  content: `
+## Indie Cat: The Complete Guide to India's Beloved Desi Cat
+
+The Indie Cat, also known as the Indian Domestic Cat, Desi Billi, or Indian Street Cat, is one of the most familiar and loved feline companions in India. Known for its alert eyes, playful personality, beautiful coat patterns, and adaptable nature, the Indie Cat has been a part of Indian neighbourhoods and households for generations.
+
+Unlike imported pedigree cats such as Persians, Siamese, or British Shorthairs, Indie Cats are naturally occurring domestic cats that come in a wide variety of colours, sizes, and appearances. They can be found across India, from busy city streets and residential colonies to farms and loving family homes.
+
+What makes Indie Cats special is their individuality. Some are playful and adventurous, while others are calm, affectionate, and enjoy spending time with their favourite humans. Whether adopted as a tiny kitten or welcomed into a home as a rescued adult, an Indie Cat can become a wonderful lifelong companion.
+
+### History and origin
+
+Indie Cats are naturally occurring domestic cats that have lived alongside people in India for generations. They are not a formally standardised pedigree breed with fixed physical characteristics. Because they developed through natural reproduction rather than selective breeding, they display a wide variety of coat colours, patterns, body shapes, and personalities.
+
+They are commonly known by different names, including:
+
+- Indie Cat
+- Indian Domestic Cat
+- Desi Billi
+- Indian Street Cat
+- Indian Domestic Shorthair
+
+Indie Cats are widely loved because they are familiar, adaptable companions. Many are rescued from streets, residential colonies, shelters, or community feeding areas and gradually become comfortable living with families.
+
+### Physical appearance
+
+No two Indie Cats necessarily look alike. Common coat colours and patterns include black, white, grey, brown, orange or ginger, cream, tabby patterns, calico and tortoiseshell, and bi-colour combinations. Their coats may be short or medium-length, depending on their individual genetics.
+
+Indie Cats generally have expressive faces, alert ears, and bright eyes in green, yellow, amber, golden or copper, and occasionally blue. There is no official size or weight standard because they are not a standardised pedigree breed. Adult size depends on genetics, nutrition, age, and overall health.
+
+### Temperament and personality
+
+Indie Cats are often recognised for their independent nature, but independence does not mean they cannot form strong emotional bonds. Many enjoy sitting beside their owners, following familiar people around the house, and seeking affection when they feel comfortable.
+
+They are naturally curious and intelligent, and often show interest in new objects and sounds, interactive toys, climbing, watching birds through windows, puzzle feeders, and playing with their favourite humans. With gentle handling and proper socialisation, many make wonderful family companions and can adjust to households with children and other pets. Introductions should always be gradual and supervised.
+
+### Why Indie Cats suit Indian homes
+
+- **Adaptable:** they can adjust to apartments and independent houses, provided they have a comfortable resting area, clean water, suitable food, a clean litter box, and daily play.
+- **Easy grooming:** many have short coats that are easier to maintain than long-haired varieties.
+- **Adoption:** welcoming a rescued or community cat gives it a safer environment, consistent nutrition, and preventive veterinary care.
+
+### Price and adoption
+
+Unlike pedigree cats, Indie Cats do not have a standard market price. Many are available for adoption through animal welfare organisations, independent rescuers, shelters, and community feeders. Some organisations charge an adoption fee to cover vaccination, sterilisation, deworming, or medical expenses.
+
+Before adopting, consider the cat's age and health, vaccination and deworming history, sterilisation status, previous treatment, behaviour and socialisation, and your ability to provide long-term care. For a rescued kitten or adult with an unknown history, arrange an initial veterinary examination.
+
+### Food and nutrition
+
+Indie Cats need the same essential nutrients as other domestic cats. A healthy diet should include high-quality animal protein, essential amino acids such as taurine, healthy fats, vitamins and minerals, adequate moisture, and a nutritionally complete cat food formula. Choose food according to your cat's age, body condition, activity level, and health.
+
+**Wet food** provides additional moisture, often has an appealing texture and aroma, and helps cats that drink less water. **Dry food** is convenient, easy to measure and store, and can be used in puzzle feeders. A combination can work well, provided the overall diet is complete and balanced.
+
+Avoid feeding chocolate, onion and garlic, grapes and raisins, alcohol, caffeinated drinks, raw dough containing yeast, cooked bones, and excessively salty or spicy food. Cow's milk is not recommended as a regular drink because many adult cats find lactose hard to digest.
+
+Kittens need several small meals through the day, adults usually two or more measured meals, and senior cats a routine adjusted to their health and appetite. Follow the feeding guidelines on the pack and ask your veterinarian about individual needs.
+
+### Grooming
+
+Most Indie Cats have short coats and are easy to groom. Brushing once or twice a week removes loose hair, reduces shedding, helps you check for fleas and skin problems, and strengthens your bond. Cats are naturally clean, so bathe only when necessary, using a cat-safe shampoo if recommended.
+
+Also check nails, ears, eyes and teeth regularly. If you notice unusual odour, redness, excessive scratching, or discharge, seek veterinary advice.
+
+### Training
+
+Most cats learn to use a litter box with the right setup and consistency: place it in a quiet, accessible spot, scoop regularly, choose a litter your cat likes, keep food and water bowls away from it, and never punish accidents.
+
+Indie Cats respond well to patience and positive reinforcement. Reward good behaviour with praise, play, or small treats, and gradually teach them to respond to their name, use scratching posts, enter a carrier, and join interactive games. Interactive toys, puzzle feeders, scratching posts, cat trees, safe climbing spaces and window perches prevent boredom.
+
+### Exercise
+
+Indoor cats need regular chances to play, chase, jump, and explore. Feather wands, interactive balls, tunnels, puzzle toys, climbing platforms and hide-and-seek games all work, and several short play sessions a day keep them active. To prevent obesity, measure portions, limit treats, encourage daily play, and monitor weight.
+
+### Health and preventive care
+
+Indie Cats are not immune to common feline problems, including dental disease, fleas and ticks, intestinal parasites, skin and respiratory infections, urinary tract problems, obesity, and kidney conditions. Not every cat will develop these, but regular monitoring matters.
+
+Responsible care includes regular veterinary examinations, timely vaccinations, deworming as advised, flea and parasite control, sterilisation, dental care, and balanced nutrition.
+
+### Vaccination
+
+Core feline vaccines protect against feline panleukopenia, feline herpesvirus, and feline calicivirus. Rabies vaccination is also important in India and should follow veterinary advice and local requirements. A kitten programme typically begins around 6–8 weeks of age, with boosters at the intervals your veterinarian recommends. Adults need boosters according to their history, health and lifestyle. Never assume a rescued or community cat is vaccinated just because it looks healthy.
+
+### Climate and seasons
+
+Indie Cats are familiar sights across India's varied environments, but they are not immune to extreme temperatures.
+
+- **Summer:** keep fresh water available, provide shaded and ventilated resting spaces, avoid prolonged direct sun, keep your cat indoors during extreme heat, and never leave it in a parked vehicle. Watch for excessive panting, weakness or drooling and seek urgent veterinary help if heatstroke is suspected.
+- **Winter:** provide warm bedding away from cold drafts, keep kittens and seniors comfortable, and monitor appetite and activity.
+
+### Apartment or independent house
+
+Indie Cats can live happily in apartments when the home meets their needs: secure windows and balconies, a clean litter area, scratching surfaces, comfortable sleeping spaces, interactive toys, and safe climbing. Independent houses offer more space, but outdoor access should never be assumed safe. Supervised outdoor time, secure enclosures, or a cat-proofed balcony are safer than unrestricted roaming.
+
+### Children, dogs and other cats
+
+Many Indie Cats bond strongly with children. Teach children to handle cats gently, respect their resting time, and avoid pulling tails or ears. They can live with friendly dogs when introductions are gradual and supervised, and with other cats when each has separate food bowls, resting areas and enough litter boxes. Always give the cat a safe space to retreat to.
+
+### Lifespan and long-term care
+
+Lifespan varies with genetics, lifestyle, nutrition, healthcare and living conditions. Indoor living, preventive care, a balanced diet, and a safe environment support a longer, healthier life. Senior cats may need comfortable and accessible bedding, easy access to food and water, regular health checks, appropriate senior nutrition, closer monitoring of appetite and weight, and gentle play.
+
+### Monthly cost
+
+Costs depend on food quality, litter, city, health needs and lifestyle, and include food, litter, grooming essentials, treats, toys and accessories, and routine healthcare. Adoption may cost little or nothing upfront, but responsible ownership still means ongoing expenses and a provision for unexpected veterinary treatment.
+
+### Common mistakes
+
+- Assuming Indie Cats need less care: they still need proper food, vaccination and veterinary attention.
+- Feeding only milk or home-cooked food: milk is not a complete diet, and home-cooked meals need professional guidance to be balanced.
+- Ignoring indoor safety: open balconies, unsecured windows and traffic are serious risks.
+- Skipping vaccinations and sterilisation.
+- Ignoring changes in appetite, litter habits, grooming, activity or behaviour: see a veterinarian if they persist.
+
+### Travel and leaving your cat at home
+
+Introduce the carrier gradually, keep identification and vaccination records up to date, plan food and water, and ask your veterinarian if your cat gets travel anxiety. Carry a secure carrier, food and treats, water, portable bowls, litter and waste bags, medical records, and a familiar blanket. If you are away, arrange a responsible sitter to visit at least twice daily for food, water, litter, companionship and health checks. Do not leave a cat unattended for an extended period.
+
+### Pros and things to consider
+
+**Pros:** widely available for adoption, no breed-specific grooming, diverse personalities, adapts to apartments, easy to groom if short-haired, and a chance to give a rescued cat a loving home.
+
+**Consider:** temperament varies, rescued cats need time to adjust, an unknown medical history may need extra veterinary attention, outdoor-origin cats may find indoor routines unfamiliar, and like all cats they need daily care and a long-term commitment.
+
+### Every Indie Cat deserves a loving home
+
+Indie Cats are intelligent, curious, affectionate companions who deserve the same love, nutrition, healthcare and protection as any other cat. Whether you adopt a tiny kitten or give a rescued adult a second chance, you make a real difference in an animal's life. From everyday cat food and treats to grooming essentials and accessories, the right products make your cat's days healthier and happier. Because every cat deserves love, care, and a happy home!
+`,
+  faqs: [
+    {
+      question: "Is an Indie Cat a recognised cat breed?",
+      answer: "No. Indie Cat is a commonly used name for India's naturally occurring domestic cats. They do not have a single officially recognised pedigree breed standard.",
+    },
+    {
+      question: "Are Indie Cats good pets for first-time cat owners?",
+      answer: "Yes. Many make wonderful companions for first-time pet parents. They still need proper nutrition, vaccinations, grooming, and regular veterinary care.",
+    },
+    {
+      question: "What is the average price of an Indie Cat in India?",
+      answer: "There is no fixed market price. Many are available for adoption through shelters and rescuers, sometimes with an adoption fee covering medical care.",
+    },
+    {
+      question: "What is the best food for an Indie Cat?",
+      answer: "A complete and balanced cat food with adequate animal protein, taurine, fats, vitamins, and minerals. Choose a formula appropriate for your cat's age and health.",
+    },
+    {
+      question: "Can Indie Cats live in apartments?",
+      answer: "Yes, when they have enough playtime, climbing spaces, scratching posts, clean litter boxes, and a safe indoor environment.",
+    },
+    {
+      question: "Do Indie Cats require regular grooming?",
+      answer: "Most short-haired Indie Cats need relatively little grooming. Regular brushing, nail checks, ear checks, and dental care are still important.",
+    },
+    {
+      question: "Are Indie Cats healthier than foreign cat breeds?",
+      answer: "Not necessarily. Individual health depends on genetics, environment, nutrition, preventive care, and lifestyle, so it is not accurate to assume every Indie Cat is healthier than every pedigree cat.",
+    },
+    {
+      question: "How often should an Indie Cat be vaccinated?",
+      answer: "It depends on age, vaccination history, health, and exposure risk. A veterinarian should prepare the vaccination and booster schedule.",
+    },
+    {
+      question: "Can Indie Cats be kept with dogs?",
+      answer: "Yes. Many live with friendly dogs when introduced slowly and given separate safe spaces.",
+    },
+    {
+      question: "Should Indie Cats be allowed to roam outside?",
+      answer: "Unrestricted roaming exposes cats to traffic, injuries, infections, and fights. A secure indoor environment or supervised outdoor access is safer.",
+    },
+    {
+      question: "Can Indie Cats be left alone at home?",
+      answer: "Not for extended periods without care. Arrange a reliable caregiver to visit at least twice daily when you are away.",
+    },
+    {
+      question: "How can I adopt an Indie Cat in India?",
+      answer: "Contact local animal shelters, rescue organisations, community feeders, and independent rescuers. Check the cat's health, vaccination history, and sterilisation status before adopting.",
+    },
+  ],
+}
+
 export const BREED_GUIDES: Record<string, BreedGuide> = {
   "golden-retriever": GOLDEN_RETRIEVER,
   labrador: LABRADOR,
@@ -1614,4 +1795,5 @@ export const BREED_GUIDES: Record<string, BreedGuide> = {
   indie: INDIE,
   "maine-coon": MAINE_COON,
   bengal: BENGAL,
+  "indie-cat": INDIE_CAT,
 }

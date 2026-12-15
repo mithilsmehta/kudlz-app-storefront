@@ -16,18 +16,21 @@ import ProductImage from "@/components/ProductImage"
 export default function BrandBanner({
   brand,
   products,
+  t,
 }: {
   brand: Brand
   products: Product[]
+  /** The page's text from Strapi (Page Text "Shop by brand"), passed down by the server page. */
+  t: (key: string, fallback: string) => string
 }) {
   const { ink: accent, ground: tint } = wordmarkColours(brand)
   const shots = products.filter((p) => p.thumbnail || p.images?.[0]?.url).slice(0, 3)
-  const pets = brand.pets.map((p) => (p === "dog" ? "dogs" : "cats")).join(" & ")
+  const pets = brand.pets.map((p) => (p === "dog" ? t("shop-by-brand.dogs", "dogs") : t("shop-by-brand.cats", "cats"))).join(" & ")
 
   return (
     <a
       href="#brand-products"
-      aria-label={`Shop ${brand.name} products`}
+      aria-label={t("shop-by-brand.shop-brand", "Shop {brand}").replace("{brand}", brand.name)}
       className="group relative block overflow-hidden rounded-[20px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary focus-visible:ring-offset-2"
       style={{ backgroundColor: tint }}
     >
@@ -52,24 +55,23 @@ export default function BrandBanner({
           </div>
 
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] opacity-80" style={{ color: accent }}>
-              Now at Kudlz
+            <p className="text-[12px] font-bold uppercase tracking-[0.18em] opacity-80" style={{ color: accent }}>
+              {t("shop-by-brand.now-at-kudlz", "Now at Kudlz")}
             </p>
             <p className="kudlz-heading mt-1 text-[30px] leading-[1.05] md:text-[44px]" style={{ color: accent }}>
               {brand.name}
             </p>
             {brand.tagline && (
-              <p className="mt-1.5 text-[14px] font-medium text-[#33357b] md:text-[16px]">{brand.tagline}</p>
+              <p className="mt-1.5 text-[15px] font-medium text-[#33357b] md:text-[16px]">{brand.tagline}</p>
             )}
-            <p className="mt-3 text-[13px] font-semibold text-[#33357b] md:text-[14px]">
-              {products.length} {products.length === 1 ? "product" : "products"}
-              {pets && ` for ${pets}`}
+            <p className="mt-3 text-[14px] font-semibold text-[#33357b] md:text-[15px]">
+              {pets ? t("shop-by-brand.for-pets", "For {pets}").replace("{pets}", pets) : null}
             </p>
             <span
-              className="mt-4 inline-flex h-11 items-center gap-2 rounded-full px-5 text-[14px] font-semibold text-white transition-transform group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0"
+              className="mt-4 inline-flex h-11 items-center gap-2 rounded-full px-5 text-[15px] font-semibold text-white transition-transform group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0"
               style={{ backgroundColor: accent }}
             >
-              Shop {brand.name}
+              {t("shop-by-brand.shop-brand", "Shop {brand}").replace("{brand}", brand.name)}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </span>
           </div>

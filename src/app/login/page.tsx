@@ -28,7 +28,7 @@ function ModeToggle<T extends string>({
   label: string
 }) {
   const tabClass = (isActive: boolean) =>
-    `flex-1 rounded-lg py-2 text-center text-[13px] font-semibold transition-colors ${
+    `flex-1 rounded-lg py-2 text-center text-[14px] font-semibold transition-colors ${
       isActive ? "bg-white text-kudlz-primary shadow-sm" : "text-[#5e5f97]"
     }`
 
@@ -96,7 +96,7 @@ function EmailLoginForm({ next }: { next: string }) {
           </label>
           <Link
             href="/forgot-password"
-            className="text-[12.5px] font-semibold text-kudlz-primary hover:underline"
+            className="text-[13.5px] font-semibold text-kudlz-primary hover:underline"
           >
             Forgot password?
           </Link>
@@ -196,7 +196,8 @@ function CodeLoginForm({ next, channel }: { next: string; channel: LoginMode }) 
           : `${isPhone ? "SMS" : "Email"} delivery isn't configured yet; check the backend log for the code.`
       )
     } catch (e: any) {
-      setError(e?.message || "Could not send a code. Please try again.")
+      // 404 = no account for this number/email: say so and point at Register.
+      setError(e?.status === 404 ? "Account does not exist. Please register first." : e?.message || "Could not send a code. Please try again.")
     } finally {
       setIsLoading(false)
     }
@@ -271,8 +272,8 @@ function CodeLoginForm({ next, channel }: { next: string; channel: LoginMode }) 
   return (
     <form onSubmit={handleVerify} className="mt-2">
       <div className="mb-3.5 flex items-baseline justify-between">
-        <p className="text-[13px] text-[#5e5f97]">
-          Code sent to <span className="font-semibold text-kudlz-primary">{target}</span>
+        <p className="text-[14px] text-[#5e5f97]">
+          Code requested for <span className="font-semibold text-kudlz-primary">{target}</span>
         </p>
         <button
           type="button"
@@ -282,7 +283,7 @@ function CodeLoginForm({ next, channel }: { next: string; channel: LoginMode }) 
             setError(null)
             setInfo(null)
           }}
-          className="text-[12.5px] font-semibold text-kudlz-primary hover:underline"
+          className="text-[13.5px] font-semibold text-kudlz-primary hover:underline"
         >
           {isPhone ? "Change number" : "Change email"}
         </button>
@@ -299,7 +300,7 @@ function CodeLoginForm({ next, channel }: { next: string; channel: LoginMode }) 
         placeholder="123456"
       />
 
-      {info && <p className="mt-2 text-[12.5px] text-[#5e5f97]">{info}</p>}
+      {info && <p className="mt-2 text-[13.5px] text-[#5e5f97]">{info}</p>}
       <ErrorBanner message={error} />
 
       <button
@@ -318,7 +319,7 @@ function CodeLoginForm({ next, channel }: { next: string; channel: LoginMode }) 
         type="button"
         disabled={isLoading || resendAfter > 0}
         onClick={sendCode}
-        className="mt-3 block w-full text-center text-[12.5px] font-semibold text-kudlz-primary hover:underline disabled:opacity-50"
+        className="mt-3 block w-full text-center text-[13.5px] font-semibold text-kudlz-primary hover:underline disabled:opacity-50"
       >
         {resendAfter > 0 ? `Resend code in ${resendAfter}s` : "Resend code"}
       </button>
@@ -337,11 +338,16 @@ function LoginForm() {
     ? rawNext
     : "/profile"
   useRedirectIfSignedIn(next)
+  const coupon = new URLSearchParams(next.split("?")[1]).get("coupon")
 
   return (
     <AuthShell
       title="Welcome back"
-      subtitle="Sign in to your Kudlz account"
+      subtitle={
+        coupon
+          ? `Sign in to apply coupon ${coupon}. We'll take you back to your cart and apply it.`
+          : "Sign in to your Kudlz account"
+      }
       footer={
         <p className="text-center text-sm text-[#5e5f97]">
           Don&apos;t have an account?{" "}

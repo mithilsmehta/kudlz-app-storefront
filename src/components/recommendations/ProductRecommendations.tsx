@@ -6,10 +6,11 @@
  * showing an empty section.
  */
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Product } from "@/lib/api"
 import { getRelatedProducts } from "@/lib/recommendations"
 import ProductCard from "@/components/ProductCard"
+import { filterForSpecies, usePetSpecies } from "@/lib/petSpecies"
 
 export default function ProductRecommendations({
   productId,
@@ -18,7 +19,10 @@ export default function ProductRecommendations({
   productId: string
   title?: string
 }) {
-  const [products, setProducts] = useState<Product[]>([])
+  const [all, setAll] = useState<Product[]>([])
+  // A customer with only a dog (or only a cat) is not shown the other species' products.
+  const species = usePetSpecies()
+  const products = useMemo(() => filterForSpecies(all, species), [all, species])
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
@@ -27,7 +31,7 @@ export default function ProductRecommendations({
     setIsLoading(true)
     getRelatedProducts(productId).then((related) => {
       if (cancelled) return
-      setProducts(related)
+      setAll(related)
       setIsLoading(false)
     })
     return () => {

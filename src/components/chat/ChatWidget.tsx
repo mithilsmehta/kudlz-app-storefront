@@ -18,12 +18,13 @@
  * Not rendered on /chatbot, which shows the same conversation full-size.
  */
 
+import { usePageCopy } from "@/lib/useSiteContent"
 import { usePathname } from "next/navigation"
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
 
 import ChatConversation, { BotAvatar } from "@/components/chat/ChatConversation"
 import { X } from "@/components/icons"
-import { CHAT_TITLE, useChat } from "@/context/ChatContext"
+import { useChat } from "@/context/ChatContext"
 
 export const CHAT_PANEL_ID = "kudlz-chat-panel"
 const TITLE_ID = "kudlz-chat-panel-title"
@@ -58,6 +59,7 @@ function useKeyboardAvoidance(active: boolean): CSSProperties | undefined {
 }
 
 export default function ChatWidget() {
+  const t = usePageCopy("chat")
   const { isOpen, close } = useChat()
   const onChatPage = usePathname() === "/chatbot"
   const visible = isOpen && !onChatPage
@@ -119,14 +121,14 @@ export default function ChatWidget() {
       <div className="flex shrink-0 items-center gap-3 border-b border-kudlz-divider px-4 py-3">
         <BotAvatar />
         <div className="min-w-0 flex-1">
-          <p id={TITLE_ID} className="text-[14px] font-bold text-kudlz-primary">
-            {CHAT_TITLE}
+          <p id={TITLE_ID} className="text-[15px] font-bold text-kudlz-primary">
+            {t("chat.title", "Teddy → AI pet assistant")}
           </p>
         </div>
         <button
           type="button"
           onClick={closeAndReturnFocus}
-          aria-label="Close chat"
+          aria-label={t("chat.close", "Close chat")}
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#606298] transition-colors hover:bg-[#f2f3f8] hover:text-kudlz-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary/25"
         >
           <X className="h-4 w-4" aria-hidden="true" />

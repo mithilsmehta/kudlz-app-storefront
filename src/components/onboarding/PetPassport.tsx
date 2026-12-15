@@ -59,7 +59,7 @@ export const COVERS: Record<"dog" | "cat", CSSProperties> = {
   } as CSSProperties,
 }
 
-export const COVER_LOGO = "/images/logo/kudlz-logo.svg"
+export const COVER_LOGO = "/images/logo/kudlz-logo-navy.svg"
 
 const STAMP_COLOURS = ["#c0452a", "#2a9d90", "#7a4a2e", "#3d5a73", "#e8603b", "#74658a"]
 const SPOTS = [[4, 2, -12], [50, 0, 8], [26, 30, -4], [2, 58, 10], [52, 54, -9], [28, 76, 6]]
@@ -123,12 +123,12 @@ export default function PetPassport({ form, issued = false }: { form: PetForm; i
             className="absolute inset-0 flex flex-col overflow-hidden rounded-[28px] p-6 border border-[var(--pp-border)] shadow-[0_40px_80px_-36px_rgba(74,37,17,.6)] [backface-visibility:hidden]"
             style={COVERS[form.type === "cat" ? "cat" : "dog"]}
           >
-            <div className="flex items-center justify-between text-[10px] font-semibold tracking-[0.2em] opacity-85">
+            <div className="flex items-center justify-between text-[11px] font-semibold tracking-[0.2em] opacity-85">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={COVER_LOGO} alt="Kudlz" className="h-5 w-auto" />
+              <img src={COVER_LOGO} alt="Kudlz" className="h-7 w-auto" />
               <span>{passportNo(name, form.type)}</span>
             </div>
-            <p className="mt-3 text-[10px] font-semibold tracking-[0.2em] opacity-60">PET PASSPORT</p>
+            <p className="mt-3 text-[11px] font-semibold tracking-[0.2em] opacity-60">PET PASSPORT</p>
 
             <div className="mx-auto mt-4 aspect-square w-[58%] overflow-hidden rounded-full bg-[#ffe6da] shadow-[0_0_0_6px_var(--pp-ring),0_0_0_12px_rgba(255,138,101,.25)]">
               {photo ? (
@@ -148,17 +148,17 @@ export default function PetPassport({ form, issued = false }: { form: PetForm; i
             <dl className="mt-auto grid grid-cols-3 gap-2">
               {meta.map(([k, v]) => (
                 <div key={k} className="min-w-0 rounded-xl bg-[var(--pp-panel)] px-2.5 py-2">
-                  <dt className="text-[9px] font-semibold tracking-[0.14em] opacity-60">{k}</dt>
-                  <dd className="truncate text-[12.5px] font-semibold">{v}</dd>
+                  <dt className="text-[10px] font-semibold tracking-[0.14em] opacity-60">{k}</dt>
+                  <dd className="truncate text-[13.5px] font-semibold">{v}</dd>
                 </div>
               ))}
             </dl>
-            <p aria-hidden="true" className="mt-3 overflow-hidden whitespace-nowrap font-mono text-[10px] tracking-[0.18em] opacity-40">
+            <p aria-hidden="true" className="mt-3 overflow-hidden whitespace-nowrap font-mono text-[11px] tracking-[0.18em] opacity-40">
               {mrz}
             </p>
 
             {issued && (
-              <span className="absolute right-5 top-[42%] flex h-[92px] w-[92px] rotate-[-14deg] flex-col items-center justify-center rounded-full border-[3px] border-dashed border-kudlz-coral text-center text-[11px] font-bold uppercase tracking-wider text-kudlz-coral motion-safe:animate-[stampIn_.55s_cubic-bezier(.34,1.56,.64,1)]">
+              <span className="absolute right-5 top-[42%] flex h-[92px] w-[92px] rotate-[-14deg] flex-col items-center justify-center rounded-full border-[3px] border-dashed border-kudlz-coral text-center text-[12px] font-bold uppercase tracking-wider text-kudlz-coral motion-safe:animate-[stampIn_.55s_cubic-bezier(.34,1.56,.64,1)]">
                 <BadgeCheck className="mb-1 h-5 w-5" aria-hidden="true" />
                 Issued
               </span>
@@ -179,8 +179,8 @@ export default function PetPassport({ form, issued = false }: { form: PetForm; i
 
           {/* ── Back ── */}
           <div className="absolute inset-0 overflow-hidden rounded-[28px] bg-[linear-gradient(160deg,#fff7ed,#fbeee2)] p-6 text-kudlz-primary shadow-[0_40px_80px_-36px_rgba(74,37,17,.6)] [backface-visibility:hidden] [transform:rotateY(180deg)]">
-            <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-kudlz-coral-ink">Care stamps</p>
-            <p className="mt-1 text-[12.5px] text-[#69635d]">From diet and personality. They shape what we show.</p>
+            <p className="text-[14px] font-bold uppercase tracking-[0.14em] text-kudlz-coral-ink">Care stamps</p>
+            <p className="mt-1 text-[13.5px] text-[#69635d]">From diet and personality. They shape what we show.</p>
             <div className="relative mt-4 h-[calc(100%-64px)]">
               {stamps.length ? (
                 stamps.slice(0, SPOTS.length).map((s, i) => {
@@ -189,7 +189,7 @@ export default function PetPassport({ form, issued = false }: { form: PetForm; i
                   return (
                     <span
                       key={s}
-                      className={`absolute flex h-[104px] w-[104px] items-center justify-center rounded-full border-[3px] border-dashed p-3 text-center text-[11px] font-bold uppercase leading-tight tracking-wide ${
+                      className={`absolute flex h-[104px] w-[104px] items-center justify-center rounded-full border-[3px] border-dashed p-3 text-center text-[12px] font-bold uppercase leading-tight tracking-wide ${
                         s === fresh ? "motion-safe:animate-[stampIn_.55s_cubic-bezier(.34,1.56,.64,1)]" : ""
                       }`}
                       style={{ left: `${x}%`, top: `${y}%`, color: c, borderColor: c, ["--r" as string]: `${r}deg`, transform: `rotate(${r}deg)` }}
@@ -199,7 +199,7 @@ export default function PetPassport({ form, issued = false }: { form: PetForm; i
                   )
                 })
               ) : (
-                <span className="absolute inset-0 flex items-center justify-center rounded-[20px] border-2 border-dashed border-[#efe4d8] p-6 text-center text-[13px] text-[#a89f96]">
+                <span className="absolute inset-0 flex items-center justify-center rounded-[20px] border-2 border-dashed border-[#efe4d8] p-6 text-center text-[14px] text-[#a89f96]">
                   No stamps yet. Diet and personality on step 3 add them here.
                 </span>
               )}
@@ -211,11 +211,15 @@ export default function PetPassport({ form, issued = false }: { form: PetForm; i
       <button
         type="button"
         onClick={() => setFlipped((f) => !f)}
-        className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[12.5px] font-semibold text-kudlz-primary shadow-[0_8px_24px_-12px_rgba(74,37,17,.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary"
+        className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[13.5px] font-semibold text-kudlz-primary shadow-[0_8px_24px_-12px_rgba(74,37,17,.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary"
       >
         <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
         Flip passport
       </button>
+
+      <p className="max-w-[340px] text-center text-[12.5px] leading-relaxed text-[#69635d]">
+        Please review each product&rsquo;s ingredients and description carefully before purchasing to ensure it is suitable for your pet and does not contain any known allergens.
+      </p>
     </div>
   )
 }

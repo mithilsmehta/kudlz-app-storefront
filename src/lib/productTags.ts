@@ -83,7 +83,7 @@ const DIET_LABELS: Record<string, string> = {
 
 /**
  * Every readable tag label, most specific first: highlights, then what tells
- * one product from its neighbours (stage, size, diet, flavour, style), and the
+ * one product from its neighbors (stage, size, diet, flavour, style), and the
  * broad "Dog nutrition"-style label last. A product card shows only the first
  * two, so this order is what makes cards in one row read differently.
  */

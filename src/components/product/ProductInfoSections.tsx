@@ -87,7 +87,7 @@ function Text({ children }: { children: ReactNode }) {
       className="
         max-w-[860px]
 
-        text-[13px]
+        text-[14px]
         leading-[1.75]
 
         text-[#414284]
@@ -121,9 +121,9 @@ function RowTable({ rows }: { rows: InfoRow[] }) {
             last:border-b-0
           "
         >
-          <dt className="text-[12.5px] text-[#5e5f97]">{row.label}</dt>
+          <dt className="text-[13.5px] text-[#5e5f97]">{row.label}</dt>
 
-          <dd className="text-[12.5px] font-semibold text-kudlz-primary">
+          <dd className="text-[13.5px] font-semibold text-kudlz-primary">
             {row.value}
           </dd>
         </div>
@@ -181,7 +181,7 @@ export default function ProductInfoSections({
             for an allergen needs to know to read the pack instead of trusting
             this.
           */}
-          <p className="mt-3 text-[11px] italic leading-[1.6] text-[#898ab3]">
+          <p className="mt-3 text-[12px] italic leading-[1.6] text-[#898ab3]">
             Ingredients and nutritional information can change between batches.
             Always check the pack you receive before feeding, especially if your
             pet has a known allergy.

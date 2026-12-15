@@ -8,29 +8,47 @@ import { loadCatalogue } from "@/lib/useCatalogue"
 import { brands } from "@/lib/brands"
 import { brandMatcher } from "@/lib/brandStats"
 import { getCheapestPrice, getPetTypes, type PetType } from "@/lib/productFacets"
+import { compareTitles, displayTitle } from "@/lib/productTitle"
+import { usePageCopy } from "@/lib/useSiteContent"
 import ProductCard from "@/components/ProductCard"
 import { ChevronDown } from "@/components/icons"
 
 const PAGE_SIZE = 10
 
-type SortKey = "featured" | "price-asc" | "price-desc" | "newest"
+type SortKey = "featured" | "price-asc" | "price-desc" | "newest" | "name-asc" | "name-desc"
 
-const SORTS: { value: SortKey; label: string }[] = [
-  { value: "featured", label: "Featured" },
-  { value: "price-asc", label: "Price: Low to High" },
-  { value: "price-desc", label: "Price: High to Low" },
-  { value: "newest", label: "Newest first" },
-]
+const SORTS: SortKey[] = ["featured", "price-asc", "price-desc", "newest", "name-asc", "name-desc"]
 
-const COMPARATORS: Record<SortKey, (a: Product, b: Product) => number> = {
-  featured: () => 0,
-  "price-asc": (a, b) => (getCheapestPrice(a) ?? 0) - (getCheapestPrice(b) ?? 0),
-  "price-desc": (a, b) => (getCheapestPrice(b) ?? 0) - (getCheapestPrice(a) ?? 0),
-  newest: (a, b) =>
-    new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime(),
+/** What the list shows until a sort is chosen: every product, A to Z. */
+const DEFAULT_SORT: SortKey = "name-asc"
+
+/** Brands whose page lists every product at once (no "Show more"). */
+const SHOW_ALL_BRANDS = new Set(["groomessence"])
+
+/*
+ * Price sorts compare the cheapest variant's price (what the card shows as
+ * "from") as a number. A product without a price goes last in BOTH directions,
+ * and ties fall back to A to Z, so the order is stable.
+ */
+const byPrice = (direction: 1 | -1, name: (p: Product) => string) => (a: Product, b: Product) => {
+  const pa = getCheapestPrice(a)
+  const pb = getCheapestPrice(b)
+  if (pa === null && pb === null) return compareTitles(name(a), name(b))
+  if (pa === null) return 1
+  if (pb === null) return -1
+  return (pa - pb) * direction || compareTitles(name(a), name(b))
 }
 
-const PET_LABELS: Record<PetType, string> = { dogs: "Dogs", cats: "Cats" }
+/** `name` is the title as the card shows it (brand prefix removed), so A to Z follows what the shopper reads. */
+const comparators = (name: (p: Product) => string): Record<SortKey, (a: Product, b: Product) => number> => ({
+  featured: () => 0,
+  "price-asc": byPrice(1, name),
+  "price-desc": byPrice(-1, name),
+  newest: (a, b) =>
+    new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime() || compareTitles(name(a), name(b)),
+  "name-asc": (a, b) => compareTitles(name(a), name(b)),
+  "name-desc": (a, b) => compareTitles(name(b), name(a)),
+})
 
 /*
  * The same label the product card prints above each title, so a chip reads
@@ -54,7 +72,7 @@ function Chip({
       aria-pressed={active}
       className={`
         inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5
-        text-[13px] font-semibold transition-colors
+        text-[14px] font-semibold transition-colors
         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary focus-visible:ring-offset-1
         ${
           active
@@ -83,12 +101,22 @@ export default function BrandProducts({
   brandName: string
   products: Product[] | null
 }) {
+  const t = usePageCopy("shop-by-brand")
+  const sortLabels: Record<SortKey, string> = {
+    featured: t("shop-by-brand.sort-featured", "Featured"),
+    "price-asc": t("shop-by-brand.sort-price-asc", "Price: Low to High"),
+    "price-desc": t("shop-by-brand.sort-price-desc", "Price: High to Low"),
+    newest: t("shop-by-brand.sort-newest", "Newest first"),
+    "name-asc": t("shop-by-brand.sort-name-asc", "Name: A to Z"),
+    "name-desc": t("shop-by-brand.sort-name-desc", "Name: Z to A"),
+  }
+  const petLabels: Record<PetType, string> = { dogs: t("shop-by-brand.chip-dogs", "Dogs"), cats: t("shop-by-brand.chip-cats", "Cats") }
   const [fetched, setFetched] = useState<Product[] | null>(null)
   const products = serverProducts ?? fetched ?? []
   const loaded = serverProducts !== null || fetched !== null
   const [pet, setPet] = useState<PetType | "all">("all")
   const [category, setCategory] = useState<string>("all")
-  const [sort, setSort] = useState<SortKey>("featured")
+  const [sort, setSort] = useState<SortKey>(DEFAULT_SORT)
   const [visible, setVisible] = useState(PAGE_SIZE)
 
   useEffect(() => {
@@ -135,8 +163,9 @@ export default function BrandProducts({
   const results = useMemo(() => {
     const filtered =
       category === "all" ? byPet : byPet.filter((p) => categoryLabel(p) === category)
-    return [...filtered].sort(COMPARATORS[sort])
-  }, [byPet, category, sort])
+    return [...filtered].sort(comparators((p) => displayTitle(p.title, brandName))[sort])
+  }, [byPet, category, sort, brandName])
+  const shownCount = SHOW_ALL_BRANDS.has(brandSlug) ? results.length : visible
 
   // Any filter or sort change starts the list over from the top page.
   useEffect(() => setVisible(PAGE_SIZE), [pet, category, sort])
@@ -156,26 +185,26 @@ export default function BrandProducts({
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="kudlz-heading text-[22px] leading-tight sm:text-[26px]">
-            Shop {brandName}
+            {t("shop-by-brand.shop-brand", "Shop {brand}").replace("{brand}", brandName)}
           </h2>
-          <p className="mt-1 text-[13px] text-[#7e7fab]" aria-live="polite">
+          <p className="mt-1 text-[14px] text-[#7e7fab]" aria-live="polite">
             {loaded
-              ? `${results.length} ${results.length === 1 ? "product" : "products"}`
-              : "Loading products…"}
+              ? (results.length === 1 ? t("shop-by-brand.one-product", "{count} product") : t("shop-by-brand.n-products", "{count} products")).replace("{count}", String(results.length))
+              : t("shop-by-brand.loading", "Loading products…")}
           </p>
         </div>
 
         {products.length > 1 && (
-          <label className="relative flex h-10 items-center rounded-full border border-[#dcdce8] bg-white pl-4 pr-9 text-[13px] font-semibold text-kudlz-primary hover:border-kudlz-primary">
-            <span className="mr-1.5 font-medium text-[#7e7fab]">Sort:</span>
+          <label className="relative flex h-10 items-center rounded-full border border-[#dcdce8] bg-white pl-4 pr-9 text-[14px] font-semibold text-kudlz-primary hover:border-kudlz-primary">
+            <span className="mr-1.5 font-medium text-[#7e7fab]">{t("shop-by-brand.sort", "Sort:")}</span>
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
               className="cursor-pointer appearance-none bg-transparent font-semibold focus:outline-none"
             >
-              {SORTS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
+              {SORTS.map((value) => (
+                <option key={value} value={value}>
+                  {sortLabels[value]}
                 </option>
               ))}
             </select>
@@ -191,16 +220,16 @@ export default function BrandProducts({
         <div
           className="no-scrollbar -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
           role="group"
-          aria-label={`Filter ${brandName} products`}
+          aria-label={t("shop-by-brand.filter-products", "Filter {brand} products").replace("{brand}", brandName)}
         >
           {petOptions.length > 0 && (
             <>
               <Chip active={pet === "all"} onClick={() => setPet("all")}>
-                All pets
+                {t("shop-by-brand.all-pets", "All pets")}
               </Chip>
-              {petOptions.map((t) => (
-                <Chip key={t} active={pet === t} onClick={() => setPet(t)}>
-                  {PET_LABELS[t]}
+              {petOptions.map((type) => (
+                <Chip key={type} active={pet === type} onClick={() => setPet(type)}>
+                  {petLabels[type]}
                 </Chip>
               ))}
               {categoryOptions.length > 1 && (
@@ -212,7 +241,7 @@ export default function BrandProducts({
           {categoryOptions.length > 1 && (
             <>
               <Chip active={category === "all"} onClick={() => setCategory("all")}>
-                All categories
+                {t("shop-by-brand.all-categories", "All categories")}
               </Chip>
               {categoryOptions.map(([label, count]) => (
                 <Chip key={label} active={category === label} onClick={() => setCategory(label)}>
@@ -239,33 +268,33 @@ export default function BrandProducts({
         </div>
       ) : results.length === 0 ? (
         <div className="rounded-[20px] border border-dashed border-[#d8d9e6] bg-[#f2f3f8] px-6 py-10 text-center">
-          <p className="kudlz-heading text-[18px]">No {brandName} products in stock right now</p>
-          <p className="mx-auto mt-1.5 max-w-[46ch] text-[13.5px] text-[#7e7fab]">
-            We&rsquo;re restocking soon. In the meantime, browse the full catalogue for similar picks.
+          <p className="kudlz-heading text-[18px]">{t("shop-by-brand.empty-title", "No {brand} products in stock right now").replace("{brand}", brandName)}</p>
+          <p className="mx-auto mt-1.5 max-w-[46ch] text-[14.5px] text-[#7e7fab]">
+            {t("shop-by-brand.empty-text", "We’re restocking soon. In the meantime, browse the full catalogue for similar picks.")}
           </p>
           <Link href="/products" className="kudlz-button-primary mt-5">
-            Browse all products
+            {t("shop-by-brand.browse-all", "Browse all products")}
           </Link>
         </div>
       ) : (
         <>
           <div className={grid}>
-            {results.slice(0, visible).map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {results.slice(0, shownCount).map((product) => (
+              <ProductCard variant="reference" key={product.id} product={product} />
             ))}
           </div>
 
-          {results.length > visible && (
+          {results.length > shownCount && (
             <div className="mt-6 flex flex-col items-center gap-2">
-              <p className="text-[12.5px] text-[#7e7fab]">
-                Showing {visible} of {results.length}
+              <p className="text-[13.5px] text-[#7e7fab]">
+                {t("shop-by-brand.showing", "Showing {shown} of {total}").replace("{shown}", String(visible)).replace("{total}", String(results.length))}
               </p>
               <button
                 type="button"
                 onClick={() => setVisible((v) => v + PAGE_SIZE)}
                 className="kudlz-button-secondary min-w-[180px]"
               >
-                Show more
+                {t("shop-by-brand.show-more", "Show more")}
               </button>
             </div>
           )}

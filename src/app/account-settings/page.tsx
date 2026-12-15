@@ -22,6 +22,7 @@
  */
 
 import Link from "next/link"
+import { realEmail } from "@/lib/placeholderEmail"
 import { useEffect, useMemo, useState } from "react"
 import {
   Mail,
@@ -158,7 +159,7 @@ export default function AccountSettingsPage() {
           {saved && (
             <p
               role="status"
-              className="mt-3 flex items-center gap-2 text-[13px] font-medium text-green-700"
+              className="mt-3 flex items-center gap-2 text-[14px] font-medium text-green-700"
             >
               <CheckCircle className="h-4 w-4" aria-hidden="true" />
               Your details have been updated.
@@ -168,7 +169,7 @@ export default function AccountSettingsPage() {
           <button
             type="submit"
             disabled={!isDirty || isSaving || !firstName.trim()}
-            className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-kudlz-primary text-[15px] font-bold text-white transition-colors hover:bg-kudlz-dark disabled:cursor-not-allowed disabled:bg-kudlz-primary/40 md:w-auto md:px-8"
+            className="mt-5 flex h-12 w-full items-center justify-center rounded-xl bg-kudlz-primary text-[16px] font-bold text-white transition-colors hover:bg-kudlz-dark disabled:cursor-not-allowed disabled:bg-kudlz-primary/40 md:w-auto md:px-8"
           >
             {isSaving ? (
               <Spinner className="h-5 w-5 text-white" label="Saving" />
@@ -200,7 +201,7 @@ export default function AccountSettingsPage() {
               />
             }
             title="Email address"
-            value={user.email}
+            value={realEmail(user.email) || "Not added"}
           />
           <MenuRow
             href="/change-password"
@@ -229,14 +230,14 @@ export default function AccountSettingsPage() {
 
         <SectionLabel>Danger zone</SectionLabel>
         <div className="rounded-[28px] border border-red-200 bg-red-50/40 p-4 md:p-5">
-          <h2 className="text-[15px] font-bold text-red-700">Delete account</h2>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-red-900/80">
+          <h2 className="text-[16px] font-bold text-red-700">Delete account</h2>
+          <p className="mt-1.5 text-[14px] leading-relaxed text-red-900/80">
             Permanently removes your profile, addresses, pets and activity
             history.
           </p>
           <Link
             href="/delete-account"
-            className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-5 text-[15px] font-bold text-[#b4482f] transition-colors hover:bg-red-100"
+            className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-5 text-[16px] font-bold text-[#b4482f] transition-colors hover:bg-red-100"
           >
             <Trash2 className="h-[18px] w-[18px]" aria-hidden="true" />
             Delete my account
@@ -278,10 +279,10 @@ function MenuRow({
       >
         {icon}
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold text-kudlz-primary">
+          <span className="block text-[16px] font-semibold text-kudlz-primary">
             {title}
           </span>
-          <span className="mt-0.5 block truncate text-[13px] text-[#4b4d70]">
+          <span className="mt-0.5 block truncate text-[14px] text-[#4b4d70]">
             {value}
           </span>
         </span>

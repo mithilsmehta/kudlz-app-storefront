@@ -215,6 +215,9 @@ export interface FaqInput {
   answerHtml: string
 }
 
+/** FAQ answers may carry "[text](/path)" links; structured data stays plain text. */
+const stripFaqLinks = (answer: string) => answer.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+
 export function faqPageSchema(faqs: FaqInput[]) {
   return {
     "@context": "https://schema.org",
@@ -224,7 +227,7 @@ export function faqPageSchema(faqs: FaqInput[]) {
       name: faq.question,
       acceptedAnswer: {
         "@type": "Answer",
-        text: faq.answerHtml,
+        text: stripFaqLinks(faq.answerHtml),
       },
     })),
   }

@@ -1,6 +1,6 @@
 /**
- * Shared by the Pet Care Journal (/blog), the Kudlz & Care page and the guide
- * detail page (/kudlz-care/[slug]). Articles live on the Kudlz & Care single
+ * Shared by the Pet Care Journal (/blog), the KUDLZ Care page and the guide
+ * detail page (/kudlz-care/[slug]). Articles live on the KUDLZ Care single
  * the Blog Posts collection in Strapi (see getBlogPosts) — this file only
  * reads, renders and pairs them; it never holds article copy of its own.
  */

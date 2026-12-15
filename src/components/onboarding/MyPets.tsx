@@ -6,7 +6,7 @@
  *
  * Editing reuses the onboarding step components rather than duplicating the
  * fields. That is the whole reason those steps take `{ form, patch }` instead
- * of owning their state — the same three panels serve both the wizard and this
+ * of owning their state — the same panels serve both the wizard and this
  * sheet, so a new field added to onboarding shows up here for free and the two
  * can never disagree about, say, which breeds a cat may have.
  *
@@ -15,6 +15,7 @@
  * the sign-in buttons the page already has.
  */
 
+import Link from "next/link"
 import { AnimatePresence, motion } from "framer-motion"
 import { useEffect, useState } from "react"
 import {
@@ -30,6 +31,7 @@ import { deletePet, getPets, Pet, updatePet } from "@/lib/api"
 import {
   ageSummary,
   allergyLabel,
+  coatTags,
   genderLabel,
   personalityLabel,
   petTypeIcon,
@@ -42,6 +44,7 @@ import ErrorBanner from "@/components/ErrorBanner"
 import Spinner from "@/components/Spinner"
 import StepBasicInfo from "./StepBasicInfo"
 import StepBreedAge from "./StepBreedAge"
+import { CoatChips } from "./StepCoat"
 import StepDietLifestyle from "./StepDietLifestyle"
 import { formToDraft, PetForm, petToForm, stepIsValid } from "./petForm"
 import PetPhoto from "@/components/account/PetPhoto"
@@ -54,7 +57,7 @@ function PetCard({ pet, onEdit, onVaccinations, onDelete }: {
   const Icon = petTypeIcon(pet.type)
   const fallback = pet.type === "dog" ? "/profile-design/photos/indie-dog-orange.webp" : pet.type === "cat" ? "/profile-design/photos/tabby-cat-navy.webp" : undefined
   const facts = [["Age", ageSummary(pet) || "Add age"], ["Breed", pet.breed || petTypeLabel(pet.type)], ["Gender", genderLabel(pet.gender)]]
-  const tags = [pet.spayed_neutered ? "Spayed / neutered" : null, ...(pet.personality ?? []).map(personalityLabel)].filter(Boolean)
+  const tags = [pet.spayed_neutered ? "Spayed / neutered" : null, ...coatTags(pet), ...(pet.personality ?? []).map(personalityLabel)].filter(Boolean)
   return (
     <li className="account-pet-card account-passport" style={COVERS[pet.type === "cat" ? "cat" : "dog"]} aria-label={`${pet.name}'s pet passport`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -67,7 +70,7 @@ function PetCard({ pet, onEdit, onVaccinations, onDelete }: {
       <dl className="account-pet-facts">{facts.map(([label, value]) => <div key={label}><dd>{value}</dd><dt>{label}</dt></div>)}</dl>
       {tags.length > 0 && <ul className="account-pet-tags">{tags.map(tag => <li key={tag}>{tag}</li>)}</ul>}
       {!!pet.allergies?.length && <ul className="account-pet-tags">{pet.allergies.map(allergy => <li key={allergy}><Salad className="h-3.5 w-3.5" aria-hidden="true" />{allergyLabel(allergy)}</li>)}</ul>}
-      <div className="account-pet-actions"><button type="button" onClick={onVaccinations}>Wellness &amp; vaccinations</button><button type="button" onClick={onEdit}>Edit profile<ChevronRight aria-hidden="true" /></button></div>
+      <div className="account-pet-actions"><button type="button" onClick={onVaccinations}>Vaccinations</button><button type="button" onClick={onEdit}>Edit profile</button><Link href={`/profile/pets/${pet.id}`}>Open passport<ChevronRight aria-hidden="true" /></Link></div>
       <p className="account-pp-mrz" aria-hidden="true">{mrzLine(pet.name, pet.type)}</p>
     </li>
   )
@@ -75,7 +78,7 @@ function PetCard({ pet, onEdit, onVaccinations, onDelete }: {
 
 /**
  * The vaccination sheet: breed, the dose log and suggested next doses — the
- * same panel as Kudlz & Care's wellness section, on the same pet record.
+ * same panel as KUDLZ Care's wellness section, on the same pet record.
  */
 function PetVaccinationSheet({
   pet,
@@ -95,7 +98,7 @@ function PetVaccinationSheet({
       className="rounded-2xl border-2 border-kudlz-primary bg-white p-4 sm:p-5"
     >
       <div className="flex items-center justify-between">
-        <p className="text-[15px] font-bold text-kudlz-primary">{pet.name}&apos;s vaccinations</p>
+        <p className="text-[16px] font-bold text-kudlz-primary">{pet.name}&apos;s vaccinations</p>
         <button
           type="button"
           onClick={onClose}
@@ -111,7 +114,7 @@ function PetVaccinationSheet({
       <button
         type="button"
         onClick={onClose}
-        className="mt-5 w-full rounded-full border border-[#dddee9] py-2.5 text-[14px] font-semibold text-kudlz-primary transition-colors hover:bg-[#f2f3f8]"
+        className="mt-5 w-full rounded-full border border-[#dddee9] py-2.5 text-[15px] font-semibold text-kudlz-primary transition-colors hover:bg-[#f2f3f8]"
       >
         Done
       </button>
@@ -119,7 +122,7 @@ function PetVaccinationSheet({
   )
 }
 
-/** The edit sheet: all three onboarding panels stacked, saved in one go. */
+/** The edit sheet: the onboarding panels stacked, coat as chips, saved in one go. */
 function EditPet({
   pet,
   onCancel,
@@ -163,7 +166,7 @@ function EditPet({
       className="rounded-2xl border-2 border-kudlz-primary bg-white p-4 sm:p-5"
     >
       <div className="mb-5 flex items-center justify-between">
-        <p className="text-[15px] font-bold text-kudlz-primary">
+        <p className="text-[16px] font-bold text-kudlz-primary">
           Editing {pet.name}
         </p>
         <button
@@ -190,13 +193,16 @@ function EditPet({
         <div className="border-t border-kudlz-divider pt-7">
           <StepDietLifestyle form={form} patch={patch} />
         </div>
+        <div className="border-t border-kudlz-divider pt-7">
+          <CoatChips form={form} patch={patch} />
+        </div>
       </div>
 
       <div className="mt-6 flex gap-2.5 border-t border-kudlz-divider pt-5">
         <button
           type="button"
           onClick={onCancel}
-          className="h-12 flex-1 rounded-2xl border-2 border-kudlz-border bg-white text-[15px] font-bold text-[#414284] transition-colors hover:border-[#e3e4ed]"
+          className="h-12 flex-1 rounded-2xl border-2 border-kudlz-border bg-white text-[16px] font-bold text-[#414284] transition-colors hover:border-[#e3e4ed]"
         >
           Cancel
         </button>
@@ -204,7 +210,7 @@ function EditPet({
           type="button"
           onClick={save}
           disabled={saving || !canSave}
-          className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-kudlz-primary text-[15px] font-bold text-white transition-colors hover:bg-kudlz-dark disabled:cursor-not-allowed disabled:bg-[#e3e4ed]"
+          className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-kudlz-primary text-[16px] font-bold text-white transition-colors hover:bg-kudlz-dark disabled:cursor-not-allowed disabled:bg-[#e3e4ed]"
         >
           {saving ? (
             <>
@@ -354,7 +360,7 @@ export default function MyPets({ signedIn }: { signedIn: boolean }) {
                 <Plus className="h-5 w-5 text-kudlz-primary" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-bold text-kudlz-primary">
+                <span className="block text-[16px] font-bold text-kudlz-primary">
                   Add your first pet
                 </span>
                 <span className="mt-0.5 block text-xs text-[#8283ae]">
@@ -373,7 +379,7 @@ export default function MyPets({ signedIn }: { signedIn: boolean }) {
       <ConfirmDialog
         open={Boolean(pendingDelete)}
         title={`Remove ${pendingDelete?.name ?? "this pet"}?`}
-        message="Their profile and preferences will be deleted. This can't be undone."
+        message="Their profile, passport records, reminders and documents will be deleted. This can't be undone."
         confirmLabel="Remove"
         destructive
         onConfirm={confirmDelete}

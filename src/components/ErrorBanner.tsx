@@ -1,7 +1,7 @@
 import { AlertCircle } from "@/components/icons"
 
 /**
- * Existing error behaviour preserved.
+ * Existing error behavior preserved.
  * KUDLZ styling only.
  */
 
@@ -43,7 +43,7 @@ export default function ErrorBanner({ message }: { message?: string | null }) {
 
       <p
         className="
-          text-[11px]
+          text-[12px]
           font-medium
           leading-5
 

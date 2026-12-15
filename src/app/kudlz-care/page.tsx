@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 import JsonLd from "@/components/seo/JsonLd"
 import { breadcrumbListSchema } from "@/lib/seo/schema"
-import { getLearnPage } from "@/lib/strapi"
+import { getLearnPage, getPageCopy } from "@/lib/strapi"
 import { getArticles, articleSpecies } from "@/lib/articles"
 import { CARE_SEO } from "@/lib/kudlzCareContent"
 import { readingTime } from "@/lib/kudlzCare"
@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = seo?.metaDescription || CARE_SEO.description
 
   return {
-    // `absolute` so the layout's "%s | Kudlz Pet Store" template does not append a second brand name.
+    // `absolute` so the layout's "%s | Kudlz Pets" template does not append a second brand name.
     title: { absolute: title },
     description,
     keywords: seo?.keywords,
@@ -31,11 +31,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 
 export default async function KudlzCarePage() {
-  const articles = await getArticles()
+  const [articles, t] = await Promise.all([getArticles(), getPageCopy("kudlz-care")])
   return <>
-    <JsonLd data={breadcrumbListSchema([{ name: "Home", path: "/" }, { name: "Kudlz & Care", path: "/kudlz-care" }])} />
-    <Suspense fallback={<div className="p-12" role="status">Loading care guides…</div>}>
-      <CareDesign guides={articles.map(a => ({ slug: a.slug, title: a.title, intro: a.excerpt ?? "", topic: a.category?.trim() ?? "Everyday care", species: articleSpecies(a), time: readingTime(a.content) }))} />
+    <JsonLd data={breadcrumbListSchema([{ name: t("kudlz-care.home", "Home"), path: "/" }, { name: t("kudlz-care.kudlz-care", "KUDLZ Care"), path: "/kudlz-care" }])} />
+    <Suspense fallback={<div className="p-12" role="status">{t("kudlz-care.loading", "Loading care guides…")}</div>}>
+      <CareDesign guides={articles.map(a => ({ slug: a.slug, title: a.title, intro: a.excerpt ?? "", topic: a.category?.trim() ?? t("kudlz-care.default-topic", "Everyday care"), species: articleSpecies(a), time: readingTime(a.content) }))} />
     </Suspense>
   </>
 }

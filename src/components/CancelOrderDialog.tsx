@@ -150,7 +150,7 @@ export default function CancelOrderDialog({
           </button>
         </div>
 
-        <p className="mt-2 text-[13px] text-kudlz-muted">
+        <p className="mt-2 text-[14px] text-kudlz-muted">
           This cannot be undone.
           {walletPortion > 0 && (
             <>
@@ -163,7 +163,7 @@ export default function CancelOrderDialog({
 
         {hasCapturedPayment && (
           <>
-            <p className="mt-4 text-[13px] font-semibold text-kudlz-ink">
+            <p className="mt-4 text-[14px] font-semibold text-kudlz-ink">
               Where should the rest be refunded?
             </p>
             <ul className="mt-2 space-y-2">
@@ -191,10 +191,10 @@ export default function CancelOrderDialog({
                         aria-hidden="true"
                       />
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[14px] font-semibold text-kudlz-ink">
+                        <span className="block text-[15px] font-semibold text-kudlz-ink">
                           {label}
                         </span>
-                        <span className="block text-[12px] text-kudlz-muted">
+                        <span className="block text-[13px] text-kudlz-muted">
                           {detail}
                         </span>
                       </span>
@@ -212,7 +212,7 @@ export default function CancelOrderDialog({
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="h-12 flex-1 rounded-xl border border-kudlz-hairline bg-white text-[15px] font-semibold text-kudlz-body disabled:opacity-50"
+            className="h-12 flex-1 rounded-xl border border-kudlz-hairline bg-white text-[16px] font-semibold text-kudlz-body disabled:opacity-50"
           >
             Keep order
           </button>
@@ -220,7 +220,7 @@ export default function CancelOrderDialog({
             type="button"
             onClick={() => onConfirm(destination)}
             disabled={busy}
-            className="h-12 flex-1 rounded-xl bg-kudlz-danger text-[15px] font-semibold text-white disabled:opacity-50"
+            className="h-12 flex-1 rounded-xl bg-kudlz-danger text-[16px] font-semibold text-white disabled:opacity-50"
           >
             {busy ? "Cancelling…" : "Cancel order"}
           </button>

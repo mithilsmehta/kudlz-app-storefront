@@ -42,7 +42,7 @@ export default function BreedAvatar({
       >
         <div className="flex flex-col items-center gap-0.5 text-[var(--breed-green,#00025a)]">
           <PawPrint className="h-[30%] w-[30%] min-h-[14px] min-w-[14px] opacity-70" />
-          <span className="text-[11px] font-bold tracking-tight md:text-[13px]">
+          <span className="text-[12px] font-bold tracking-tight md:text-[14px]">
             {initialsOf(breed.name)}
           </span>
         </div>

@@ -9,11 +9,12 @@
  * we can keep the "we will notify you" promise. The backend
  * (POST /store/product-suggestions) enforces the same rules.
  *
- * Portalled to <body> so it is centred on the viewport and above the sticky
+ * Portalled to <body> so it is centered on the viewport and above the sticky
  * header whatever opened it — the header's search dropdown included.
  */
 
-import { useEffect, useId, useRef, useState, type ComponentPropsWithRef, type FormEvent } from "react"
+import { useEffect, useId, useMemo, useRef, useState, type ComponentPropsWithRef, type FormEvent } from "react"
+import Link from "next/link"
 import { createPortal } from "react-dom"
 
 import { CheckCircle, PackageSearch, X } from "@/components/icons"
@@ -21,6 +22,9 @@ import { fieldClass } from "@/components/FormField"
 import Spinner from "@/components/Spinner"
 import { useAuth } from "@/context/AuthContext"
 import { submitProductSuggestion, type ProductSuggestionSource } from "@/lib/api"
+// Photo limits for a suggestion (the same as the review photos).
+const COMMUNITY_MAX_BYTES = 5 * 1024 * 1024
+const COMMUNITY_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 import { toMobileDigits } from "@/lib/mobileNumber"
 import { useFocusTrap } from "@/lib/useFocusTrap"
 
@@ -34,6 +38,7 @@ type Fields = {
   name: string
   brand_name: string
   product_name: string
+  description: string
   email: string
   phone: string
 }
@@ -53,8 +58,8 @@ const validate = (f: Fields): Errors => {
   return errors
 }
 
-const labelClass = "mb-1.5 block text-[10px] font-semibold text-[#52538f]"
-const errorClass = "mt-1 text-[11px] text-kudlz-danger"
+const labelClass = "mb-1.5 block text-[11px] font-semibold text-[#52538f]"
+const errorClass = "mt-1 text-[12px] text-kudlz-danger"
 
 export default function ProductSuggestionModal({
   open,
@@ -74,11 +79,17 @@ export default function ProductSuggestionModal({
   const firstFieldRef = useRef<HTMLInputElement>(null)
   useFocusTrap(trapRef, open)
 
-  const [fields, setFields] = useState<Fields>({ name: "", brand_name: "", product_name: "", email: "", phone: "" })
+  const [fields, setFields] = useState<Fields>({ name: "", brand_name: "", product_name: "", description: "", email: "", phone: "" })
   const [errors, setErrors] = useState<Errors>({})
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
+  const [photo, setPhoto] = useState<File | null>(null)
+  const [photoError, setPhotoError] = useState<string | null>(null)
+  const [sentPhoto, setSentPhoto] = useState(false)
+  const photoInput = useRef<HTMLInputElement>(null)
+  const preview = useMemo(() => (photo ? URL.createObjectURL(photo) : null), [photo])
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
 
   /* A fresh form each time it opens, pre-filled from the search and the signed-in account. */
   useEffect(() => {
@@ -87,12 +98,16 @@ export default function ProductSuggestionModal({
       name: [user?.first_name, user?.last_name].filter(Boolean).join(" "),
       brand_name: searchTerm.trim(),
       product_name: "",
+      description: "",
       email: user?.email || "",
       phone: user?.phone ? toMobileDigits(user.phone) : "",
     })
     setErrors({})
     setSubmitError(null)
     setDone(false)
+    setPhoto(null)
+    setPhotoError(null)
+    setSentPhoto(false)
     // `user` is read once on open; a sign-in mid-form should not wipe what was typed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, searchTerm])
@@ -124,6 +139,18 @@ export default function ProductSuggestionModal({
     }
   }
 
+  const pickPhoto = (next?: File) => {
+    if (!next) return
+    if (!COMMUNITY_TYPES.includes(next.type)) { setPhotoError("Please choose a JPEG, PNG or WebP photo."); return }
+    if (next.size > COMMUNITY_MAX_BYTES) { setPhotoError("That photo is over 5 MB. Please choose a smaller one."); return }
+    setPhotoError(null)
+    setPhoto(next)
+  }
+
+  const signInHref = `/login?next=${encodeURIComponent(
+    typeof window !== "undefined" ? window.location.pathname + window.location.search : "/",
+  )}`
+
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault()
     if (submitting) return
@@ -139,11 +166,14 @@ export default function ProductSuggestionModal({
         name: fields.name.trim(),
         brand_name: fields.brand_name.trim(),
         product_name: fields.product_name.trim(),
+        description: fields.description.trim() || undefined,
         email: fields.email.trim() || undefined,
         phone: fields.phone || undefined,
         search_term: searchTerm.trim() || undefined,
         source,
+        image: user ? photo : null,
       })
+      setSentPhoto(!!(user && photo))
       setDone(true)
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : "Something went wrong. Please try again.")
@@ -205,11 +235,14 @@ export default function ProductSuggestionModal({
             <h2 id={`${id}-title`} className="kudlz-heading mt-4 text-[18px]">
               Suggestion received
             </h2>
-            <p className="mt-2 max-w-[340px] text-[13px] leading-5 text-[#52538f]">{THANK_YOU}</p>
+            <p className="mt-2 max-w-[340px] text-[14px] leading-5 text-[#52538f]">
+              {THANK_YOU}
+              {sentPhoto ? " We received your photo." : ""}
+            </p>
             <button
               type="button"
               onClick={onClose}
-              className="mt-6 min-h-[42px] rounded-full bg-kudlz-primary px-6 text-[12.5px] font-semibold text-white transition-colors hover:bg-kudlz-dark"
+              className="mt-6 min-h-[42px] rounded-full bg-kudlz-primary px-6 text-[13.5px] font-semibold text-white transition-colors hover:bg-kudlz-dark"
             >
               Close
             </button>
@@ -224,7 +257,7 @@ export default function ProductSuggestionModal({
                 <h2 id={`${id}-title`} className="kudlz-heading text-[18px]">
                   Don&apos;t see your product?
                 </h2>
-                <p className="mt-0.5 text-[12px] leading-5 text-[#8283ae]">
+                <p className="mt-0.5 text-[13px] leading-5 text-[#8283ae]">
                   Tell us what you&apos;re looking for and we&apos;ll try to bring it to KUDLZ.
                 </p>
               </div>
@@ -235,6 +268,20 @@ export default function ProductSuggestionModal({
               <div className="grid gap-3.5 sm:grid-cols-2">
                 {field("brand_name", "Brand Name", { maxLength: 120, placeholder: "e.g. Drools" })}
                 {field("product_name", "Product Name", { maxLength: 200, placeholder: "e.g. Adult dog food 3kg" })}
+              </div>
+              <div>
+                <label htmlFor={`${id}-description`} className={labelClass}>
+                  Product Description
+                </label>
+                <textarea
+                  id={`${id}-description`}
+                  value={fields.description}
+                  onChange={(e) => set("description", e.target.value)}
+                  className={`${fieldClass} !h-24 resize-none py-3`}
+                  disabled={submitting}
+                  maxLength={1000}
+                  placeholder="Size, flavour, life stage or anything else that helps us find it (optional)"
+                />
               </div>
 
               <div className="grid gap-3.5 sm:grid-cols-2">
@@ -250,7 +297,7 @@ export default function ProductSuggestionModal({
                     Phone Number
                   </label>
                   <span className="relative block">
-                    <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-[12px] font-medium text-[#8283ae]">
+                    <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-[13px] font-medium text-[#8283ae]">
                       +91
                     </span>
                     <input
@@ -275,13 +322,66 @@ export default function ProductSuggestionModal({
                 </div>
               </div>
 
-              <p className={errors.contact ? errorClass : "-mt-1 text-[11px] text-[#8283ae]"} role={errors.contact ? "alert" : undefined}>
+              <div>
+                <span id={`${id}-photo-label`} className={labelClass}>
+                  Photo of the product <span className="font-normal text-[#8283ae]">(optional)</span>
+                </span>
+                {user ? (
+                  <>
+                    {preview ? (
+                      <div className="flex items-center gap-3">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={preview} alt="Preview of your product photo" className="h-20 w-20 rounded-[10px] border border-kudlz-border object-cover" />
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => { setPhoto(null); setPhotoError(null) }}
+                          className="min-h-[36px] rounded-full border border-[#e3e4ed] bg-white px-4 text-[12.5px] font-semibold text-[#414284] transition-colors hover:bg-[#f2f3f8]"
+                        >
+                          Remove photo
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={submitting}
+                        aria-describedby={`${id}-photo-hint`}
+                        onClick={() => photoInput.current?.click()}
+                        className="flex min-h-[44px] w-full items-center justify-center rounded-[10px] border border-dashed border-[#c9cadf] px-3 text-[13px] font-medium text-[#52538f] transition-colors hover:bg-[#f2f3f8]"
+                      >
+                        Choose a photo (JPEG, PNG or WebP, up to 5 MB)
+                      </button>
+                    )}
+                    <input
+                      ref={photoInput}
+                      type="file"
+                      hidden
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={(e) => { pickPhoto(e.target.files?.[0]); e.target.value = "" }}
+                    />
+                    <p id={`${id}-photo-hint`} className="mt-1 text-[12px] text-[#8283ae]">
+                      A photo of the pack or label helps us find it.
+                    </p>
+                    <p className={photoError ? errorClass : "sr-only"} aria-live="polite">
+                      {photoError}
+                    </p>
+                  </>
+                ) : (
+                  <p className="rounded-[10px] bg-[#f2f3f8] px-3.5 py-2.5 text-[13px] text-[#52538f]">
+                    <Link href={signInHref} className="font-semibold text-kudlz-primary underline">
+                      Sign in to add a photo
+                    </Link>
+                  </p>
+                )}
+              </div>
+
+              <p className={errors.contact ? errorClass : "-mt-1 text-[12px] text-[#8283ae]"} role={errors.contact ? "alert" : undefined}>
                 {errors.contact || "Email or phone — fill in at least one so we can let you know."}
               </p>
             </div>
 
             {submitError && (
-              <p className="mt-4 rounded-[10px] bg-[#f2f3f8] px-3.5 py-2.5 text-[12px] text-kudlz-danger" role="alert">
+              <p className="mt-4 rounded-[10px] bg-[#f2f3f8] px-3.5 py-2.5 text-[13px] text-kudlz-danger" role="alert">
                 {submitError}
               </p>
             )}
@@ -290,14 +390,14 @@ export default function ProductSuggestionModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[42px] rounded-full border border-[#e3e4ed] bg-white px-5 text-[12.5px] font-semibold text-[#414284] transition-colors hover:bg-[#f2f3f8]"
+                className="min-h-[42px] rounded-full border border-[#e3e4ed] bg-white px-5 text-[13.5px] font-semibold text-[#414284] transition-colors hover:bg-[#f2f3f8]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full bg-kudlz-coral px-6 text-[12.5px] font-semibold text-kudlz-primary transition-colors hover:bg-kudlz-coral-soft disabled:opacity-70"
+                className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full bg-kudlz-coral px-6 text-[13.5px] font-semibold text-kudlz-primary transition-colors hover:bg-kudlz-coral-soft disabled:opacity-70"
               >
                 {submitting && <Spinner className="h-4 w-4 text-white" label="Submitting" />}
                 {submitting ? "Submitting…" : "Submit suggestion"}

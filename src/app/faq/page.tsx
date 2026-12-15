@@ -6,14 +6,21 @@ import JsonLd from "@/components/seo/JsonLd"
 import { ChevronRight } from "@/components/icons"
 import { EmailLink } from "@/lib/emailLinks"
 import { FAQ_CATEGORIES, FAQ_INTRO, type FaqCategory } from "@/lib/faqContent"
+import { localize } from "@/lib/pageText"
 import { breadcrumbListSchema, faqPageSchema } from "@/lib/seo/schema"
-import { getFaqs } from "@/lib/strapi"
+import { getCategorySeo, getFaqs, getPageCopy } from "@/lib/strapi"
+import { strapiSeoOverrides } from "@/lib/seoMetadata"
 
-export const metadata: Metadata = {
-  title: "FAQs",
-  description:
-    "Answers about Kudlz: shopping for dogs and cats, orders and delivery, payments, returns and refunds, offers, subscriptions, rewards and pet care.",
-  alternates: { canonical: "/faq" },
+// Strapi: Category SEO "faq".
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = (await getCategorySeo("faq"))?.seo
+  return {
+    title: "FAQs",
+    description:
+      "Answers about Kudlz: shopping for dogs and cats, orders and delivery, payments, returns and refunds, offers, subscriptions, rewards and pet care.",
+    alternates: { canonical: "/faq" },
+    ...strapiSeoOverrides(seo),
+  }
 }
 
 /** "[text](/url)" to "text", for the structured data, which is plain text. */
@@ -31,8 +38,8 @@ const slug = (title: string) =>
  * order of the built-in set; a category Strapi has that the built-in set does not
  * is shown last under a title made from its value.
  */
-function groupFaqs(rows: Awaited<ReturnType<typeof getFaqs>>): FaqCategory[] {
-  const known = new Map(FAQ_CATEGORIES.map((c) => [c.key, c.title]))
+function groupFaqs(rows: Awaited<ReturnType<typeof getFaqs>>, titles: { key: string; title: string }[]): FaqCategory[] {
+  const known = new Map(titles.map((c) => [c.key, c.title]))
   const order = [...known.keys()]
   for (const r of rows) if (!order.includes(r.category)) order.push(r.category)
 
@@ -46,12 +53,14 @@ function groupFaqs(rows: Awaited<ReturnType<typeof getFaqs>>): FaqCategory[] {
 }
 
 export default async function FaqPage() {
+  const t = await getPageCopy("faq")
   const rows = await getFaqs()
 
   // Strapi wins once it has questions; the built-in set covers an empty or unreachable CMS.
-  const categories = rows.length ? groupFaqs(rows) : FAQ_CATEGORIES
-  const title = "Frequently Asked Questions"
-  const intro = FAQ_INTRO
+  const titles = localize(FAQ_CATEGORIES.map(({ key, title }) => ({ key, title })), t, null, "faq.categories")
+  const categories = rows.length ? groupFaqs(rows, titles) : FAQ_CATEGORIES
+  const title = t("faq.frequently-asked-questions", "Frequently Asked Questions")
+  const intro = t("faq.intro", FAQ_INTRO)
 
   return (
     <div className="kudlz-paper text-[#252672]">
@@ -67,25 +76,25 @@ export default async function FaqPage() {
         ]}
       />
 
-      <section className="border-b border-[#e6e7ef]">
+      <section className="page-intro border-b border-[#e6e7ef]">
         <div className="kudlz-container py-10 md:py-14">
-          <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-[11px] text-[#7e7fab]">
-            <Link href="/" className="transition-colors hover:text-kudlz-primary">
-              Home
+          <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-[12px] text-[#7e7fab]">
+            <Link href="/" className="inline-block py-1 transition-colors hover:text-kudlz-primary">
+              {t("faq.home", "Home")}
             </Link>
             <ChevronRight className="h-3 w-3" aria-hidden="true" />
-            <span className="text-[#3c3e81]">FAQs</span>
+            <span className="text-[#3c3e81]">{t("faq.faqs", "FAQs")}</span>
           </nav>
 
           <h1 className="kudlz-heading text-[34px] leading-[1.08] sm:text-[42px]">{title}</h1>
-          {intro && <p className="mt-3 max-w-[620px] text-[15px] leading-7 text-[#5e5f97]">{intro}</p>}
+          {intro && <p className="mt-3 max-w-[620px] text-[16px] leading-7 text-[#5e5f97]">{intro}</p>}
 
-          <nav aria-label="FAQ topics" className="mt-6 flex flex-wrap gap-2">
+          <nav aria-label={t("faq.faq-topics", "FAQ topics")} className="mt-6 flex flex-wrap gap-2">
             {categories.map((c) => (
               <a
                 key={c.title}
                 href={`#${slug(c.title)}`}
-                className="rounded-full border border-[#dfdfea] bg-white px-3.5 py-1.5 text-[12.5px] font-semibold text-kudlz-primary transition-colors hover:bg-[#f2f3f8]"
+                className="rounded-full border border-[#dfdfea] bg-white px-3.5 py-1.5 text-[13.5px] font-semibold text-kudlz-primary transition-colors hover:bg-[#f2f3f8]"
               >
                 {c.title}
               </a>
@@ -100,11 +109,11 @@ export default async function FaqPage() {
 
       <section className="kudlz-container pb-14 pt-4">
         <div className="rounded-2xl border border-[#f2f3f8] bg-white p-6 text-center">
-          <h2 className="kudlz-heading text-[20px]">Still need help?</h2>
-          <p className="mt-2 text-[14px] leading-7 text-[#5e5f97]">
-            Write to <EmailLink email="support@kudlz.pet" /> or visit our{" "}
+          <h2 className="kudlz-heading text-[20px]">{t("faq.still-need-help", "Still need help?")}</h2>
+          <p className="mt-2 text-[15px] leading-7 text-[#5e5f97]">
+            {t("faq.write-to", "Write to")} <EmailLink email={t("faq.support-email", "support@kudlz.pet")} /> {t("faq.or-visit", "or visit our")}{" "}
             <Link href="/contact" className="font-semibold text-kudlz-primary hover:underline">
-              Contact page
+              {t("faq.contact-page", "Contact page")}
             </Link>
             .
           </p>

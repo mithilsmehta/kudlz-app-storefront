@@ -97,7 +97,7 @@ function ResetPasswordForm() {
         Set a new password
       </h1>
       {email && (
-        <p className="mt-1.5 text-center text-[14px] text-[#5e5f97]">
+        <p className="mt-1.5 text-center text-[15px] text-[#5e5f97]">
           For <span className="font-semibold text-kudlz-primary">{email}</span>
         </p>
       )}
@@ -124,7 +124,7 @@ function ResetPasswordForm() {
           type="button"
           onClick={() => setReveal((r) => !r)}
           aria-pressed={reveal}
-          className="inline-flex items-center gap-1.5 rounded-full border border-kudlz-border bg-white px-3 py-1.5 text-[12px] font-semibold text-kudlz-primary transition-colors hover:bg-[#f2f3f8]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-kudlz-border bg-white px-3 py-1.5 text-[13px] font-semibold text-kudlz-primary transition-colors hover:bg-[#f2f3f8]"
         >
           {reveal ? <EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Eye className="h-3.5 w-3.5" aria-hidden="true" />}
           {reveal ? "Hide passwords" : "Show passwords"}
@@ -153,24 +153,24 @@ function ResetPasswordForm() {
 export default function ResetPasswordPage() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center bg-kudlz-bg px-4 py-10">
-      <div className="w-full max-w-[420px]">
+      <div className="w-full max-w-[560px]">
         <Link href="/" aria-label="KUDLZ home" className="mb-8 flex justify-center">
           <Image
-            src="/images/logo/kudlz-logo-tagline.svg"
+            src="/images/logo/kudlz-logo-navy.svg"
             alt="Kudlz"
-            width={672}
-            height={151}
+            width={1303}
+            height={378}
             priority
-            className="h-[42px] w-auto"
+            className="h-[59px] w-auto"
           />
         </Link>
 
-        <div className="rounded-2xl border border-[#f2f3f8] bg-white p-6 sm:p-8">
+        <div className="auth-recovery auth-form rounded-2xl border border-[#f2f3f8] bg-white p-6 sm:p-8">
           <Suspense fallback={<div className="h-40" aria-hidden="true" />}>
             <ResetPasswordForm />
           </Suspense>
 
-          <Link href="/login" className="mt-5 block text-center text-sm font-semibold text-kudlz-primary">
+          <Link href="/login" className="mt-5 block py-1 text-center text-sm font-semibold text-kudlz-primary">
             <span className="underline">Back to Sign In</span>
           </Link>
         </div>

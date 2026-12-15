@@ -39,12 +39,12 @@ export function FieldLabel({
           {children}
         </span>
         {optional && (
-          <span className="rounded-full bg-[#f2f3f8] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#7e7fab]">
+          <span className="rounded-full bg-[#f2f3f8] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[#7e7fab]">
             Optional
           </span>
         )}
       </div>
-      {hint && <p className="mt-1 text-[13px] leading-snug text-[#5e5f97]">{hint}</p>}
+      {hint && <p className="mt-1 text-[14px] leading-snug text-[#5e5f97]">{hint}</p>}
     </div>
   )
 }
@@ -106,15 +106,60 @@ export function OptionCard({
         </span>
       )}
       <span
-        className={`text-[13.5px] font-semibold leading-tight ${
+        className={`text-[14.5px] font-semibold leading-tight ${
           selected ? "text-kudlz-primary" : "text-kudlz-primary"
         }`}
       >
         {label}
       </span>
       {detail && (
-        <span className="text-[11.5px] leading-tight text-[#7e7fab]">{detail}</span>
+        <span className="text-[12.5px] leading-tight text-[#7e7fab]">{detail}</span>
       )}
+    </button>
+  )
+}
+
+/**
+ * Full-width selectable row with a label and a helper line — coat type. The
+ * app's size and coat rows (mobile-ios app/onboarding.tsx) have the same anatomy.
+ */
+export function OptionRow({
+  selected,
+  onClick,
+  label,
+  detail,
+}: {
+  selected: boolean
+  onClick: () => void
+  label: string
+  detail?: string
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
+      className={`
+        flex w-full items-center gap-3 rounded-[20px] border px-4 py-3.5 text-left
+        transition-colors duration-200
+        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary
+        focus-visible:ring-offset-2 focus-visible:ring-offset-white
+        ${
+          selected
+            ? "border-kudlz-primary bg-kudlz-surface"
+            : "border-kudlz-surface bg-white hover:border-[#d3d4e3]"
+        }
+      `}
+    >
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-bold leading-tight text-kudlz-primary">
+          {label}
+        </span>
+        {detail && (
+          <span className="mt-1 block text-[13px] leading-snug text-[#7e7fab]">{detail}</span>
+        )}
+      </span>
+      {selected && <Check className="h-[18px] w-[18px] shrink-0 text-kudlz-primary" aria-hidden="true" />}
     </button>
   )
 }
@@ -138,7 +183,7 @@ export function PillButton({
       aria-pressed={selected}
       className={`
         inline-flex items-center justify-center gap-1.5 rounded-full border px-5 py-2.5
-        text-[13.5px] font-semibold transition-colors duration-200
+        text-[14.5px] font-semibold transition-colors duration-200
         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary
         focus-visible:ring-offset-2 focus-visible:ring-offset-kudlz-bg
         ${
@@ -171,7 +216,7 @@ export function Chip({
       onClick={onClick}
       aria-pressed={selected}
       className={`
-        inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[13px]
+        inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[14px]
         font-semibold transition-colors duration-200
         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary
         focus-visible:ring-offset-2 focus-visible:ring-offset-kudlz-bg
@@ -214,7 +259,7 @@ export function TextInput({
       maxLength={maxLength}
       autoFocus={autoFocus}
       className="
-        w-full rounded-[14px] border border-kudlz-border bg-white px-4 py-3.5 text-[15px]
+        w-full rounded-[14px] border border-kudlz-border bg-white px-4 py-3.5 text-[16px]
         text-kudlz-primary transition-colors
         placeholder:text-[#9d9ec0]
         focus:border-kudlz-primary focus:outline-none focus:ring-2 focus:ring-kudlz-surface

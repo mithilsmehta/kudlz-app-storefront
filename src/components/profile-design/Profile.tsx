@@ -1,6 +1,6 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { realEmail } from "@/lib/placeholderEmail"
 import { useRouter } from "next/navigation";
 import { createPet, updatePet, deletePet, getCustomerOrders, type Order, type PetDraft } from "@/lib/api";
 import { useActivePet } from "@/context/ActivePetContext";
@@ -227,8 +227,7 @@ export default function ProfilePage({ accountSection, remindersOnly = false, rem
   ) : null;
 
   return (
-    <div className="pf wrap pf-reference">
-      <div className="pf-account-top"><p>Your pets, your orders, and all the little things in between.</p><Link className="link" href="/">Back to the shop <Icon name="arrow" /></Link></div>
+    <div className="pf ac wrap pf-reference">
       <ProfileSidebar />
 
       <section className="pf-main" aria-labelledby={remindersOnly ? "pf-reminders-heading" : accountSection ? "pf-section-heading" : "pf-overview"}>
@@ -326,7 +325,7 @@ export default function ProfilePage({ accountSection, remindersOnly = false, rem
               {family.length ? <p className="pf-ov-parent"><Icon name="heart" />Pet parent to {names(family)}</p> : null}
               <dl>
                 <div><dt>Name</dt><dd>{proper([user.first_name, user.last_name].filter(Boolean).join(" ")) || "Add your name"}</dd></div>
-                <div><dt>Email</dt><dd>{user.email || "Add an email"}</dd></div>
+                <div><dt>Email</dt><dd>{realEmail(user.email) || "Add an email"}</dd></div>
                 <div><dt>Phone</dt><dd>{user.phone || "Add a phone number"}</dd></div>
               </dl>
               <button className="btn white sm" onClick={() => router.push("/privacy-security")}><Icon name="shield" />Privacy &amp; security</button>

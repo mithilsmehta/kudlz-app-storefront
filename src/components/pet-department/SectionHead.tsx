@@ -3,8 +3,7 @@ import type { ReactNode } from "react"
 import { ArrowRight } from "@/components/icons"
 import styles from "./Department.module.css"
 
-export default function SectionHead({ index, eyebrow, title, intro, action, id, tone = "light" }: {
-  index: number
+export default function SectionHead({ eyebrow, title, intro, action, id, tone = "light" }: {
   eyebrow: string
   title: ReactNode
   intro?: string
@@ -15,7 +14,7 @@ export default function SectionHead({ index, eyebrow, title, intro, action, id, 
   return (
     <div className={styles.sectionHead} data-tone={tone}>
       <div>
-        <p className={styles.eyebrow}>{String(index).padStart(2, "0")} · {eyebrow}</p>
+        <p className={styles.eyebrow}>{eyebrow}</p>
         <h2 id={id}>{title}</h2>
         {intro && <p>{intro}</p>}
       </div>

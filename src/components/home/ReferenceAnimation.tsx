@@ -1,10 +1,16 @@
 "use client"
 
 import Image from "next/image"
-import { useEffect, useRef } from "react"
+import { useEffect, useMemo, useRef } from "react"
+import { useHomeImage } from "@/lib/useSiteContent"
 
-/** Supplied frame sequences: load near the viewport, stop offscreen, keep a poster on failure. */
-export default function ReferenceAnimation({ directory, layers, count = 48, start = 1, mode = "loop", label, className = "" }: {
+/**
+ * Supplied frame sequences: load near the viewport, stop offscreen, keep a poster on failure.
+ * With `name`, every frame can be replaced in Strapi (Home Page > Page pictures, key anim.<name>.<file>, e.g.
+ * anim.bowl.b00); a frame Strapi does not have, or that fails to load, comes from `directory` as before.
+ */
+export default function ReferenceAnimation({ name, directory, layers, count = 48, start = 1, mode = "loop", label, className = "" }: {
+  name?: string
   directory: string
   layers: string
   count?: number
@@ -14,6 +20,16 @@ export default function ReferenceAnimation({ directory, layers, count = 48, star
   className?: string
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  const img = useHomeImage()
+  const file = (tag: string, index: number) => `${tag}${String(index + start).padStart(2, "0")}`
+  // [Strapi or built-in address, built-in address] for every frame and layer
+  const sources = layers.split(",").map((tag) => Array.from({ length: count }, (_, index) => {
+    const own = `${directory}/${file(tag, index)}.webp`
+    return [name ? img(`anim.${name}.${file(tag, index)}`, own) : own, own] as const
+  }))
+  const sourceKey = useMemo(() => sources.map((layer) => layer.map(([url]) => url).join(",")).join("|"), [sources])
+  const sourcesRef = useRef(sources)
+  sourcesRef.current = sources
   useEffect(() => {
     const box = ref.current
     const canvas = box?.querySelector("canvas")
@@ -38,9 +54,11 @@ export default function ReferenceAnimation({ directory, layers, count = 48, star
     const load = async (index: number) => {
       const bitmaps: ImageBitmap[] = []
       try {
-        for (const tag of tags) {
-          const response = await fetch(`${directory}/${tag}${String(index + start).padStart(2, "0")}.webp`, { signal: abort.signal })
-          if (!response.ok) throw new Error("Frame unavailable")
+        for (let layer = 0; layer < tags.length; layer++) {
+          const [url, own] = sourcesRef.current[layer][index]
+          let response = await fetch(url, { signal: abort.signal }).catch(() => null)
+          if ((!response || !response.ok) && url !== own) response = await fetch(own, { signal: abort.signal })
+          if (!response || !response.ok) throw new Error("Frame unavailable")
           bitmaps.push(await createImageBitmap(await response.blob()))
         }
         if (disposed) { bitmaps.forEach(b => b.close()); return }
@@ -98,11 +116,11 @@ export default function ReferenceAnimation({ directory, layers, count = 48, star
       window.removeEventListener("resize", scroll)
       frames.forEach(frame => frame?.forEach(bitmap => bitmap.close()))
     }
-  }, [directory, layers, count, start, mode])
+  }, [directory, layers, count, start, mode, sourceKey])
 
   return (
     <div ref={ref} className={`reference-animation ${className}`} role="img" aria-label={label}>
-      {layers.split(",").map(tag => <Image key={tag} src={`${directory}/${tag}${String(start).padStart(2, "0")}.webp`} alt="" fill sizes="(max-width: 700px) 80vw, 550px" />)}
+      {layers.split(",").map((tag, layer) => <Image key={tag} src={sources[layer][0][0]} alt="" fill sizes="(max-width: 700px) 80vw, 550px" unoptimized={sources[layer][0][0].startsWith("http")} />)}
       <canvas width={720} height={720} aria-hidden="true" />
     </div>
   )

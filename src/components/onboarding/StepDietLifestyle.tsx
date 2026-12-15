@@ -1,7 +1,7 @@
 "use client"
 
 /**
- * Step 3 — diet, neuter status and personality. Every field here is optional,
+ * Step 4 — diet, neuter status and personality. Every field here is optional,
  * so this step never blocks Finish.
  */
 

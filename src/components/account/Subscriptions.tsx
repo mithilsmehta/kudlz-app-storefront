@@ -16,7 +16,7 @@
  *   - retry: an earlier attempt's payment failed; shows which attempt is next
  *     and when.
  *   - payment_failed: on hold until the customer re-authorises auto-pay in
- *     Razorpay Checkout (a ₹1 authorisation, refunded straight away).
+ *     Razorpay Checkout (a ₹1 authorization, refunded straight away).
  */
 
 import Link from "next/link"
@@ -115,9 +115,9 @@ export default function Subscriptions() {
       <div className="pf-subscriptions-empty">
         <div className="pf-subscriptions-copy">
           <span className="tag">A happy little routine</span>
-          <h3>Their favourites.<br />Right on time<span>.</span></h3>
+          <h3>Their favorites.<br />Right on time<span>.</span></h3>
           <p>No subscriptions yet. Choose Subscribe &amp; Save on an eligible product page, and manage your recurring deliveries here.</p>
-          <Link href="/products" className="btn navy">Find their favourites<RefreshCw className="ico" aria-hidden="true" /></Link>
+          <Link href="/products" className="btn navy">Find their favorites<RefreshCw className="ico" aria-hidden="true" /></Link>
           <span className="pf-subscriptions-note">Good food. One less thing to remember.</span>
         </div>
         <div className="pf-subscriptions-portrait">
@@ -184,7 +184,7 @@ function SubscriptionCard({
     }
   }
 
-  const reauthorise = async () => {
+  const reauthorize = async () => {
     setBusy("reauth")
     setFeedback(null)
     try {
@@ -194,7 +194,7 @@ function SubscriptionCard({
         orderId: checkout.razorpay_order_id,
         amountInPaise: checkout.amount,
         currency: checkout.currency,
-        storeName: "KUDLZ Pet Store",
+        storeName: "KUDLZ Pets",
         description: "Set up auto-pay for your subscription (₹1, refunded)",
         customer: {
           name: [user?.first_name, user?.last_name].filter(Boolean).join(" "),
@@ -219,11 +219,11 @@ function SubscriptionCard({
     <article data-account-card className="rounded-[28px] border border-[var(--kudlz-border)] bg-white p-4 sm:p-5">
       {/* ---------- HEADER ---------- */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="flex items-center gap-2 text-[14px] font-bold text-kudlz-primary">
+        <p className="flex items-center gap-2 text-[15px] font-bold text-kudlz-primary">
           <RefreshCw className="h-4 w-4 text-kudlz-coral" aria-hidden="true" />
           {frequencyLabel(subscription.frequency_days)} · Save {subscription.discount_percent}%
         </p>
-        <span className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-bold ${badge.className}`}>{badge.label}</span>
+        <span className={`rounded-full px-2.5 py-0.5 text-[12.5px] font-bold ${badge.className}`}>{badge.label}</span>
       </div>
 
       {/* ---------- ITEMS ---------- */}
@@ -234,11 +234,11 @@ function SubscriptionCard({
               <ProductImage src={item.thumbnail} alt={item.product_title} sizes="56px" iconClassName="h-5 w-5" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[14px] font-bold leading-5 text-kudlz-primary">{item.product_title}</span>
+              <span className="block text-[15px] font-bold leading-5 text-kudlz-primary">{item.product_title}</span>
               {item.variant_title && item.variant_title !== "Default Variant" && (
-                <span className="block text-[12.5px] text-[#4b4d70]">{item.variant_title}</span>
+                <span className="block text-[13.5px] text-[#4b4d70]">{item.variant_title}</span>
               )}
-              <span className="block text-[12.5px] text-[#4b4d70]">Quantity: {item.quantity}</span>
+              <span className="block text-[13.5px] text-[#4b4d70]">Quantity: {item.quantity}</span>
             </span>
             {canChange && (
               <select
@@ -252,7 +252,7 @@ function SubscriptionCard({
                     "Quantity updated."
                   )
                 }
-                className="rounded-[8px] border border-[#e3e4ed] bg-white px-2 py-1.5 text-[13px] font-semibold text-[#2f3179]"
+                className="rounded-[8px] border border-[#e3e4ed] bg-white px-2 py-1.5 text-[14px] font-semibold text-[#2f3179]"
               >
                 {Array.from({ length: Math.max(10, item.quantity) }, (_, i) => i + 1).map((n) => (
                   <option key={n} value={n}>
@@ -266,7 +266,7 @@ function SubscriptionCard({
       </ul>
 
       {/* ---------- SCHEDULE ---------- */}
-      <div className="mt-4 space-y-1.5 rounded-[12px] bg-[#fff3e6] px-3.5 py-3 text-[13px]">
+      <div className="mt-4 space-y-1.5 rounded-[12px] bg-[#fff3e6] px-3.5 py-3 text-[14px]">
         {status === "cancelled" ? (
           <p className="text-[#4b4d70]">
             Cancelled {formatIstDate(subscription.cancelled_at)}
@@ -302,14 +302,14 @@ function SubscriptionCard({
 
       {/* ---------- IN PROGRESS / RETRY / ON HOLD ---------- */}
       {inProgress && (
-        <p className="mt-3 rounded-[10px] border border-[#e2e2ec] bg-[#fff3e6] px-3.5 py-2.5 text-[12.5px] leading-5 text-[#595a93]">
+        <p className="mt-3 rounded-[10px] border border-[#e2e2ec] bg-[#fff3e6] px-3.5 py-2.5 text-[13.5px] leading-5 text-[#595a93]">
           <strong>Your order is being processed.</strong> We&apos;ve requested the payment and are waiting for your bank
           to confirm it. Changes are paused until then.
         </p>
       )}
 
       {subscription.retry && (
-        <p className="mt-3 rounded-[10px] border border-[#ff7b00] bg-[#fff3e6] px-3.5 py-2.5 text-[12.5px] leading-5 text-[#595a93]">
+        <p className="mt-3 rounded-[10px] border border-[#ff7b00] bg-[#fff3e6] px-3.5 py-2.5 text-[13.5px] leading-5 text-[#595a93]">
           <strong>
             Payment retry — attempt {subscription.retry.attempt_number} of 3
             {subscription.retry.next_attempt_at ? ` on ${formatIstDate(subscription.retry.next_attempt_at)}` : ""}.
@@ -321,11 +321,11 @@ function SubscriptionCard({
 
       {status === "payment_failed" && (
         <div className="mt-3 rounded-[12px] border border-[#d8d9e6] bg-[#fff3e6] p-3.5">
-          <p className="text-[13px] font-bold text-[#a64d43]">Your subscription is on hold</p>
-          <p className="mt-1 text-[12.5px] leading-5 text-[#5a5b94]">
+          <p className="text-[14px] font-bold text-[#a64d43]">Your subscription is on hold</p>
+          <p className="mt-1 text-[13.5px] leading-5 text-[#5a5b94]">
             {subscription.payment_method.status === "pending"
               ? "Your new payment method is set up; we're waiting for your bank to confirm it. Your subscription restarts as soon as it does."
-              : "We couldn't collect payment for your last order. Set up auto-pay again to restart deliveries. You'll authorise ₹1, which is refunded straight away."}
+              : "We couldn't collect payment for your last order. Set up auto-pay again to restart deliveries. You'll authorize ₹1, which is refunded straight away."}
           </p>
           {subscription.payment_method.status !== "pending" && (
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -333,14 +333,14 @@ function SubscriptionCard({
                 aria-label="Payment method"
                 value={reauthMethod}
                 onChange={(e) => setReauthMethod(e.target.value === "card" ? "card" : "upi")}
-                className="rounded-[8px] border border-[#e3e4ed] bg-white px-2.5 py-2 text-[13px] font-semibold text-[#2f3179]"
+                className="rounded-[8px] border border-[#e3e4ed] bg-white px-2.5 py-2 text-[14px] font-semibold text-[#2f3179]"
               >
                 <option value="upi">UPI Autopay</option>
                 <option value="card">Card</option>
               </select>
               <button
                 type="button"
-                onClick={() => void reauthorise()}
+                onClick={() => void reauthorize()}
                 disabled={busy !== null}
                 className="kudlz-button-primary !min-h-[40px] gap-2"
               >
@@ -363,7 +363,7 @@ function SubscriptionCard({
             aria-label="Delivery frequency"
             value={frequency}
             onChange={(e) => setFrequency(Number(e.target.value))}
-            className="rounded-[8px] border border-[#e3e4ed] bg-white px-2.5 py-2 text-[13px] font-semibold text-[#2f3179]"
+            className="rounded-[8px] border border-[#e3e4ed] bg-white px-2.5 py-2 text-[14px] font-semibold text-[#2f3179]"
           >
             {plans.map((p) => (
               <option key={p.frequency_days} value={p.frequency_days}>
@@ -392,7 +392,7 @@ function SubscriptionCard({
               setFrequency(subscription.frequency_days)
               setEditingFrequency(false)
             }}
-            className="text-[12.5px] text-[#4b4d70] underline underline-offset-2"
+            className="text-[13.5px] text-[#4b4d70] underline underline-offset-2"
           >
             Cancel
           </button>
@@ -447,10 +447,10 @@ function SubscriptionCard({
       {/* ---------- HISTORY ---------- */}
       {subscription.recent_occurrences.length > 0 && (
         <details className="mt-4 border-t border-[#f2f3f8] pt-3">
-          <summary className="cursor-pointer text-[12.5px] font-bold text-[#4b4d70]">Order history</summary>
+          <summary className="cursor-pointer text-[13.5px] font-bold text-[#4b4d70]">Order history</summary>
           <ul className="mt-2 space-y-2">
             {subscription.recent_occurrences.map((o) => (
-              <li key={o.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[12.5px]">
+              <li key={o.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[13.5px]">
                 <span className="text-kudlz-primary">
                   {formatIstDate(o.scheduled_date)}
                   {o.attempt_number > 1 && <span className="text-[#4b4d70]"> · attempt {o.attempt_number}</span>}
@@ -522,7 +522,7 @@ function ActionButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex min-h-[38px] items-center gap-2 rounded-[10px] border px-3.5 text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+      className={`inline-flex min-h-[38px] items-center gap-2 rounded-[10px] border px-3.5 text-[14px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
         destructive
           ? "border-[#d9dae7] bg-white text-[#a64d43] hover:bg-[#fff3e6]"
           : "border-[var(--kudlz-border)] bg-white text-kudlz-primary hover:bg-[#fff3e6]"

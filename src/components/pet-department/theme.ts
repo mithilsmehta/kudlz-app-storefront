@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react"
 
-import type { DepartmentPet } from "@/lib/petDepartment"
+import type { DepartmentPet } from "@/lib/petMenu"
 
 /**
  * The only visual difference between the Dogs and Cats stores: a palette,

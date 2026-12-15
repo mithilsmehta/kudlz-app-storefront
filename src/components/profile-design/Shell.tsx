@@ -1,35 +1,40 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { FOOTER } from "@/components/profile-design/lib/content";
+import { useFooterDetails, usePageCopy, usePageImage } from "@/lib/useSiteContent";
 import { byId, inr, short, pimg } from "@/components/profile-design/lib/catalog";
 import { mountThread } from "@/components/profile-design/lib/thread";
 import { runLoader } from "@/components/profile-design/lib/loader";
 import { CHAPTERS, revealHero } from "@/components/profile-design/lib/motion";
 import { useSite, PetName } from "@/components/profile-design/lib/store";
+import { useConsent } from "@/context/ConsentContext";
 import { Icon, ShimmerBits, ShimmerHi } from "./ui";
 import { ShopLink } from "./Header";
 
 export function Footer() {
   const { me } = useSite();
+  // every part of the footer from Strapi (Store, Footer, Page Text "Header & footer"); FOOTER fills whatever Strapi leaves empty
+  const { tagline, contact, socials, cols, legal, fineStart, fineEnd, whatsappLabel } = useFooterDetails(FOOTER);
+  const img = usePageImage("site");
   return (
     <footer className="site" id="footer">
       <div className="wrap">
         <div className="foot-top">
-          <div className="foot-brand"><img src="/profile-design/kudlz-logo-white.svg" alt="KUDLZ" width={140} height={32} /><p>{FOOTER.tagline}</p>
+          <div className="foot-brand"><img src={img("site.logo-white", "/images/logo/kudlz-logo-white.svg")} alt="KUDLZ" width={1303} height={378} /><p>{tagline}</p>
             <ul className="contact">
-              <li><a href={`mailto:${FOOTER.contact.email}?subject=${encodeURIComponent("Help with my KUDLZ order")}&body=${encodeURIComponent("Hi KUDLZ team,\n\nMy order number (if any): \nHow can you help: \n\nThanks!")}`}><Icon name="mail" />{FOOTER.contact.email}</a></li>
-              <li><a href={`tel:${FOOTER.contact.phone.replace(/[^+\d]/g, "")}`}><Icon name="phone" />{FOOTER.contact.phone}</a></li>
-              <li><a href={`https://wa.me/${FOOTER.contact.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent("Hi KUDLZ, I need help with ")}`} target="_blank" rel="noopener"><Icon name="chat" />WhatsApp {FOOTER.contact.whatsapp}</a></li>
+              <li><a href={`mailto:${contact.email}?subject=${encodeURIComponent("Help with my KUDLZ order")}&body=${encodeURIComponent("Hi KUDLZ team,\n\nMy order number (if any): \nHow can you help: \n\nThanks!")}`}><Icon name="mail" />{contact.email}</a></li>
+              <li><a href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`}><Icon name="phone" />{contact.phone}</a></li>
+              <li><a href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent("Hi KUDLZ, I need help with ")}`} target="_blank" rel="noopener"><Icon name="chat" />{whatsappLabel} {contact.whatsapp}</a></li>
             </ul>
-            <div className="socials">{FOOTER.socials.map((s) => <a key={s.label} href={s.href} aria-label={s.label} target="_blank" rel="noopener" data-magnetic><Icon name={s.icon} /></a>)}</div></div>
-          {FOOTER.cols.map((c) => <div key={c.title}><h6>{c.title}</h6><ul>{c.links.map(([l, h]) => <li key={l}>{
+            <div className="socials">{socials.map((s) => <a key={s.label} href={s.href} aria-label={s.label} target="_blank" rel="noopener" data-magnetic><Icon name={s.icon} /></a>)}</div></div>
+          {cols.map((c) => <div key={c.title}><h6>{c.title}</h6><ul>{c.links.map(([l, h]) => <li key={l}>{
             h === "#shop" ? <ShopLink pet={l === "Cats" ? "cat" : l === "Dogs" ? "dog" : me.species}>{l}</ShopLink>
             : <a href={h} {...(h.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}>{l}</a>}</li>)}</ul></div>)}
         </div>
         
         <div className="foot-bottom">
-          <nav aria-label="Policies">{FOOTER.legal.map(([l, h]) => <a key={l} href={h}>{l}</a>)}</nav>
-          <p className="foot-fine"><span>{FOOTER.legalLine.split(" Operated by ")[0]}</span><span>Operated by {FOOTER.legalLine.split(" Operated by ")[1]}</span></p>
+          <nav aria-label="Policies">{legal.map(([l, h]) => <a key={l} href={h}>{l}</a>)}</nav>
+          <p className="foot-fine"><span>{fineStart}</span><span>{fineEnd}</span></p>
         </div>
       </div>
     </footer>
@@ -65,7 +70,7 @@ export function WishDrawer() {
             ))}</div>
           ) : (
             <>
-              <div className="bag-empty"><img src={me.species === "cat" ? "/profile-design/pets/cat-sit.webp" : "/profile-design/pets/dog-sit.webp"} alt="" loading="lazy" /><p>No favourites yet. Tap a heart and save the good stuff for later.</p></div>
+              <div className="bag-empty"><img src={me.species === "cat" ? "/profile-design/pets/cat-sit.webp" : "/profile-design/pets/dog-sit.webp"} alt="" loading="lazy" /><p>No favorites yet. Tap a heart and save the good stuff for later.</p></div>
               <button className="btn navy" onClick={() => { setWishOpen(false); openShop({ pet: me.species }); }}>Start shopping</button>
             </>
           )}
@@ -169,17 +174,22 @@ export function Thread() {
 }
 
 export function CookieNote() {
+  // Same site-wide ConsentContext record as the main banner, so one choice counts on every page.
+  const { isReady, hasConsented, savePreferences } = useConsent();
   const [show, setShow] = useState(false);
   useEffect(() => {
-    try { if (localStorage.getItem("kz-consent")) return; } catch { return; }
+    if (!isReady || hasConsented) { setShow(false); return; }
     const t = setInterval(() => { if (!document.documentElement.classList.contains("is-loading")) { clearInterval(t); setTimeout(() => setShow(true), 900); } }, 300);
     return () => clearInterval(t);
-  }, []);
-  const accept = () => { try { localStorage.setItem("kz-consent", "accepted"); } catch {  } setShow(false); };
+  }, [isReady, hasConsented]);
+  // Exactly what the note promises: on-device storage yes, tracking no.
+  const accept = () => { savePreferences({ functional: true, analytics: false, advertising: false }); setShow(false); };
+  // the note's words from Strapi (Page Text "Header & footer")
+  const t = usePageCopy("site");
   return (
     <div className={"cookie" + (show ? " show" : "")} role="dialog" aria-label="Cookies" aria-hidden={!show}>
-      <p><b>Just a few crumbs.</b> Your bag and pets stay on this device. No tracking. <a className="link" href="/cookies" tabIndex={show ? 0 : -1}>Settings</a></p>
-      <div className="cookie-btns"><button className="btn buy shim sm" onClick={accept} tabIndex={show ? 0 : -1}><ShimmerBits />Accept<ShimmerHi /></button></div>
+      <p><b>{t("site.cookie-title", "Just a few crumbs.")}</b> {t("site.cookie-text", "Your bag and pets stay on this device. No tracking.")} <a className="link" href={t("site.cookie-settings-url", "/cookie-policy")} tabIndex={show ? 0 : -1}>{t("site.cookie-settings", "Settings")}</a></p>
+      <div className="cookie-btns"><button className="btn buy shim sm" onClick={accept} tabIndex={show ? 0 : -1}><ShimmerBits />{t("site.cookie-accept", "Accept")}<ShimmerHi /></button></div>
     </div>
   );
 }

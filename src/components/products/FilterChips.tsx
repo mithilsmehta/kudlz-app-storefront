@@ -1,10 +1,10 @@
 "use client"
 
+import { usePageCopy, useShopLabel } from "@/lib/useSiteContent"
 import { titleCase } from "@/lib/facetLabels"
 import { X } from "@/components/icons"
 import { BREEDS } from "@/lib/homeContent"
 import { catsMenu, dogsMenu, findItemLabel } from "@/lib/taxonomy"
-import { categoryLabel, CategoryTree } from "@/lib/categoryTree"
 
 import {
   CATEGORY_OPTIONS,
@@ -22,13 +22,16 @@ interface Chip {
 
 export default function FilterChips({
   filters,
-  categoryTree,
+  categoryLabels,
   onChange,
 }: {
   filters: Filters
-  categoryTree: CategoryTree
+  /** Names for the selected category handles (lib/productListing.ts). */
+  categoryLabels: Record<string, string>
   onChange: (next: Filters) => void
 }) {
+  const t = usePageCopy("shop")
+  const label = useShopLabel()
   const chips: Chip[] = []
   for (const tag of filters.tags) {
     chips.push({ key: tag, label: titleCase(tag.slice(tag.lastIndexOf(":") + 1)),
@@ -87,7 +90,7 @@ export default function FilterChips({
   for (const handle of filters.categoryHandles) {
     chips.push({
       key: `catnode-${handle}`,
-      label: categoryLabel(categoryTree, handle),
+      label: categoryLabels[handle] ?? handle,
       remove: () =>
         onChange({
           ...filters,
@@ -141,7 +144,7 @@ export default function FilterChips({
   if (filters.inStockOnly) {
     chips.push({
       key: "stock",
-      label: "In Stock Only",
+      label: t("shop.list.in-stock-only", "In Stock Only"),
       remove: () =>
         onChange({
           ...filters,
@@ -185,18 +188,18 @@ export default function FilterChips({
             px-3
             py-1.5
 
-            text-[10px]
+            text-[11px]
             font-semibold
 
             text-[#3b3d80]
           "
         >
-          {chip.label}
+          {label(chip.label)}
 
           <button
             type="button"
             onClick={chip.remove}
-            aria-label={`Remove ${chip.label} filter`}
+            aria-label={t("shop.list.remove-filter", "Remove {name} filter").replace("{name}", label(chip.label))}
             className="
               flex
               h-4
@@ -228,7 +231,7 @@ export default function FilterChips({
 
             px-1
 
-            text-[10px]
+            text-[11px]
             font-semibold
 
             text-[#8283ae]

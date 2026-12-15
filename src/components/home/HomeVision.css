@@ -1,0 +1,31 @@
+/* Keep the Drop 4 matrices, but composite scenes independently. Filtering the
+   entire 10,000px+ page makes every animated pet repaint that whole surface. */
+html[data-home-vision="dog"] { --home-vision-filter: url(#home-vision-dog); }
+html[data-home-vision="cat"] { --home-vision-filter: url(#home-vision-cat); }
+
+html:is([data-home-vision="dog"], [data-home-vision="cat"]) :is([data-homepage] > *, body > footer, [data-home-vision-surface]) {
+  filter: var(--home-vision-filter);
+}
+
+/* The shared sky and grain are static viewport layers, as in the reference.
+   Their colors still pass through the same matrix as the scene content. */
+[data-homepage] {
+  background-color: transparent;
+  transition: none;
+}
+[data-homepage]::before {
+  position: fixed;
+}
+[data-homepage]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-color: var(--page-sky, #fff);
+  transition: background-color .9s var(--ease);
+}
+html:is([data-home-vision="dog"], [data-home-vision="cat"]) [data-homepage]::before,
+html:is([data-home-vision="dog"], [data-home-vision="cat"]) [data-homepage]::after {
+  filter: var(--home-vision-filter);
+}

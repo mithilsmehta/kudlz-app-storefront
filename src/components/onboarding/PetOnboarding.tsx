@@ -3,7 +3,7 @@
 /**
  * Multi-step pet onboarding.
  *
- * Holds all four steps' state in one `PetForm` object and saves once, on
+ * Holds all five steps' state in one `PetForm` object and saves once, on
  * Finish — not per step. Saving incrementally would leave half-built pet rows
  * behind every time someone abandoned the flow, and there is no partial pet
  * worth keeping.
@@ -30,10 +30,11 @@ import {
   Plus,
   Sparkles,
 } from "@/components/icons"
-import { createPet, Pet } from "@/lib/api"
+import { createPet, Pet, updatePet } from "@/lib/api"
 import ErrorBanner from "@/components/ErrorBanner"
 import StepBasicInfo from "./StepBasicInfo"
 import StepBreedAge from "./StepBreedAge"
+import StepCoat from "./StepCoat"
 import StepDietLifestyle from "./StepDietLifestyle"
 import StepHealth from "./StepHealth"
 import {
@@ -47,6 +48,7 @@ import {
 const STEPS = [
   { title: "Basic Info", short: "Basics" },
   { title: "Breed & Age", short: "Breed" },
+  { title: "Coat", short: "Coat" },
   { title: "Diet & Lifestyle", short: "Lifestyle" },
   { title: "Health & Vaccines", short: "Health" },
 ] as const
@@ -82,7 +84,7 @@ function missingHint(step: number, form: PetForm): string | null {
     if (form.ageMode === "unknown" && !form.approxAge)
       return "Pick an age range to continue."
   }
-  if (step === 3) {
+  if (step === 4) {
     const { error } = formDoses(form)
     return error ? error[0].toUpperCase() + error.slice(1) : null
   }
@@ -113,6 +115,8 @@ export default function PetOnboarding({
   const [error, setError] = useState<string | null>(null)
   const [savedPets, setSavedPets] = useState<Pet[]>([])
   const [complete, setComplete] = useState(false)
+  // Once the passport has been generated the pet exists; later saves from the edit flow update it instead of adding a duplicate.
+  const [savedId, setSavedId] = useState<string | null>(null)
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => onChange?.(form), [form])
@@ -128,13 +132,18 @@ export default function PetOnboarding({
   const canAdvance = stepIsValid(step, form)
   const hint = canAdvance ? null : missingHint(step, form)
 
+  /** "Generate pet passport" on the last step, once every step has been through. */
   const finish = async () => {
     setSaving(true)
     setError(null)
     try {
       const { doses } = formDoses(form)
-      const pet = await createPet({ ...formToDraft(form), vaccinations: doses.length ? doses : null })
-      setSavedPets((prev) => [...prev, pet])
+      const sendDoses = doses.length ? doses : null
+      const pet = savedId
+        ? await updatePet(savedId, formToDraft(form))
+        : await createPet({ ...formToDraft(form), vaccinations: sendDoses })
+      setSavedId(pet.id)
+      setSavedPets((prev) => (savedId ? prev.map((p) => (p.id === pet.id ? pet : p)) : [...prev, pet]))
       onPetSaved?.(pet)
       setComplete(true)
     } catch (e: any) {
@@ -147,6 +156,15 @@ export default function PetOnboarding({
   const addAnother = () => {
     setForm(emptyPetForm())
     setDirection(1)
+    setStep(0)
+    setComplete(false)
+    setSavedId(null)
+    setError(null)
+  }
+
+  /** Back to the form with every answer kept, to change details on the issued passport. */
+  const editDetails = () => {
+    setDirection(-1)
     setStep(0)
     setComplete(false)
     setError(null)
@@ -189,15 +207,18 @@ export default function PetOnboarding({
           </motion.div>
 
           <h2 className="kudlz-heading mt-5 text-[25px] leading-tight sm:text-[29px]">
-            {latest?.name} is all set
+            Your pet passport is ready
           </h2>
-          <p className="mx-auto mt-2.5 max-w-[46ch] text-[14.5px] leading-relaxed text-[#5e5f97]">
+          <p className="mt-2 text-[16px] font-bold text-kudlz-coral-ink" role="status">
+            Here is {latest?.name ? `${latest.name}’s` : "your pet’s"} passport.
+          </p>
+          <p className="mx-auto mt-2.5 max-w-[46ch] text-[15.5px] leading-relaxed text-[#5e5f97]">
             We&apos;ll use {latest?.name}&apos;s profile to suggest the right food, treats
             and care. You can edit it any time from your profile.
           </p>
 
           {savedPets.length > 1 && (
-            <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11.5px] font-semibold text-kudlz-primary">
+            <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12.5px] font-semibold text-kudlz-primary">
               <PawPrint className="h-3.5 w-3.5" aria-hidden="true" />
               {savedPets.length} pets added
             </p>
@@ -210,7 +231,7 @@ export default function PetOnboarding({
             onClick={addAnother}
             className="
               inline-flex h-12 items-center justify-center gap-2 rounded-full border
-              border-[#4a4b8a] bg-white px-6 text-[14px] font-semibold text-kudlz-primary
+              border-[#4a4b8a] bg-white px-6 text-[15px] font-semibold text-kudlz-primary
               transition-colors hover:border-kudlz-primary hover:bg-[#f2f3f8]
               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary
               focus-visible:ring-offset-2 focus-visible:ring-offset-white
@@ -221,10 +242,23 @@ export default function PetOnboarding({
           </button>
           <button
             type="button"
+            onClick={editDetails}
+            className="
+              inline-flex h-12 items-center justify-center gap-2 rounded-full border
+              border-[#4a4b8a] bg-white px-6 text-[15px] font-semibold text-kudlz-primary
+              transition-colors hover:border-kudlz-primary hover:bg-[#f2f3f8]
+              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary
+              focus-visible:ring-offset-2 focus-visible:ring-offset-white
+            "
+          >
+            Edit passport details
+          </button>
+          <button
+            type="button"
             onClick={onDone}
             className="
               group inline-flex h-12 items-center justify-center gap-2 rounded-full
-              bg-kudlz-primary px-6 text-[14px] font-semibold text-white
+              bg-kudlz-primary px-6 text-[15px] font-semibold text-white
               transition-colors hover:bg-kudlz-dark
               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary
               focus-visible:ring-offset-2 focus-visible:ring-offset-white
@@ -260,7 +294,7 @@ export default function PetOnboarding({
               <h2 className="kudlz-heading text-[21px] leading-tight sm:text-[25px]">
                 Tell us about your pet
               </h2>
-              <p className="mt-1.5 text-[13px] leading-snug text-[#5e5f97]">
+              <p className="mt-1.5 text-[14px] leading-snug text-[#5e5f97]">
                 About a minute — and everything we show you gets better.
               </p>
             </div>
@@ -271,7 +305,7 @@ export default function PetOnboarding({
               type="button"
               onClick={onDone}
               className="
-                shrink-0 rounded-full border border-transparent px-3 py-1.5 text-[12px]
+                shrink-0 rounded-full border border-transparent px-3 py-1.5 text-[13px]
                 font-semibold text-[#7e7fab] transition-colors
                 hover:border-kudlz-border hover:bg-white hover:text-kudlz-primary
                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary
@@ -321,7 +355,7 @@ export default function PetOnboarding({
                     <span
                       className={`
                         flex h-5 w-5 shrink-0 items-center justify-center rounded-full
-                        text-[10px] font-bold transition-colors
+                        text-[11px] font-bold transition-colors
                         ${
                           done
                             ? "bg-[#414284] text-white"
@@ -334,7 +368,7 @@ export default function PetOnboarding({
                       {done ? <Check className="h-3 w-3" aria-hidden="true" /> : i + 1}
                     </span>
                     <span
-                      className={`truncate text-[11px] font-semibold sm:text-[12px] ${
+                      className={`truncate text-[12px] font-semibold sm:text-[13px] ${
                         active
                           ? "text-kudlz-primary"
                           : done
@@ -376,8 +410,9 @@ export default function PetOnboarding({
           >
             {step === 0 && <StepBasicInfo form={form} patch={patch} />}
             {step === 1 && <StepBreedAge form={form} patch={patch} />}
-            {step === 2 && <StepDietLifestyle form={form} patch={patch} />}
-            {step === 3 && <StepHealth form={form} patch={patch} />}
+            {step === 2 && <StepCoat form={form} patch={patch} />}
+            {step === 3 && <StepDietLifestyle form={form} patch={patch} />}
+            {step === 4 && <StepHealth form={form} patch={patch} />}
           </motion.div>
         </AnimatePresence>
       </div>
@@ -387,12 +422,12 @@ export default function PetOnboarding({
             shown. */}
         <div aria-live="polite">
           {hint && (
-            <p className="mb-3 text-[12.5px] font-medium text-[#7e7fab]">{hint}</p>
+            <p className="mb-3 text-[13.5px] font-medium text-[#7e7fab]">{hint}</p>
           )}
           {!hint && step === STEPS.length - 1 && (
-            <p className="mb-3 flex items-center gap-1.5 text-[12.5px] font-medium text-[#7e7fab]">
+            <p className="mb-3 flex items-center gap-1.5 text-[13.5px] font-medium text-[#7e7fab]">
               <Sparkles className="h-3.5 w-3.5 text-[var(--kudlz-orange)]" aria-hidden="true" />
-              Everything on this step is optional — save whenever you like.
+              Everything on this step is optional. Generate the passport whenever you&rsquo;re ready.
             </p>
           )}
         </div>
@@ -404,7 +439,7 @@ export default function PetOnboarding({
               onClick={() => go(step - 1)}
               className="
                 inline-flex h-12 items-center gap-1.5 rounded-full border border-transparent
-                px-4 text-[14px] font-semibold text-[#5e5f97] transition-colors
+                px-4 text-[15px] font-semibold text-[#5e5f97] transition-colors
                 hover:border-kudlz-border hover:bg-white hover:text-kudlz-primary
                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary
                 focus-visible:ring-offset-2 focus-visible:ring-offset-kudlz-bg
@@ -417,6 +452,23 @@ export default function PetOnboarding({
             <span />
           )}
 
+          {/* Coat is optional end to end, so it offers Skip as well as Continue. */}
+          {STEPS[step].title === "Coat" && (
+            <button
+              type="button"
+              onClick={() => go(step + 1)}
+              className="
+                ml-auto inline-flex h-12 items-center rounded-full border border-transparent
+                px-4 text-[15px] font-semibold text-[#5e5f97] transition-colors
+                hover:border-kudlz-border hover:bg-white hover:text-kudlz-primary
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary
+                focus-visible:ring-offset-2 focus-visible:ring-offset-kudlz-bg
+              "
+            >
+              Skip
+            </button>
+          )}
+
           {step < STEPS.length - 1 ? (
             <button
               type="button"
@@ -424,7 +476,7 @@ export default function PetOnboarding({
               disabled={!canAdvance}
               className="
                 group inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full
-                bg-kudlz-primary px-7 text-[14px] font-semibold text-white transition-colors
+                bg-kudlz-primary px-7 text-[15px] font-semibold text-white transition-colors
                 hover:bg-kudlz-dark
                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary
                 focus-visible:ring-offset-2 focus-visible:ring-offset-kudlz-bg
@@ -441,11 +493,11 @@ export default function PetOnboarding({
           ) : (
             <button
               type="button"
-              onClick={finish}
+              onClick={() => finish()}
               disabled={saving || !canAdvance}
               className="
                 inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full
-                bg-kudlz-primary px-7 text-[14px] font-semibold text-white transition-colors
+                bg-kudlz-primary px-7 text-[15px] font-semibold text-white transition-colors
                 hover:bg-kudlz-dark
                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary
                 focus-visible:ring-offset-2 focus-visible:ring-offset-kudlz-bg
@@ -456,12 +508,12 @@ export default function PetOnboarding({
               {saving ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  Saving…
+                  Generating…
                 </>
               ) : (
                 <>
-                  <Check className="h-4 w-4" aria-hidden="true" />
-                  Save {form.name.trim() || "pet"}
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  {savedId ? "Update passport" : "Generate pet passport"}
                 </>
               )}
             </button>

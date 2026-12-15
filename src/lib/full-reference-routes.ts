@@ -1,1 +1,1 @@
-export const isFullReferenceRoute = (pathname: string) => ["/dog", "/cat", "/profile"].includes(pathname)
+export const isFullReferenceRoute = (pathname: string) => ["/dog", "/cat", "/profile", "/offers"].includes(pathname)

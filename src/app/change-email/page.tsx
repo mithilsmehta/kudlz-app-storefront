@@ -17,6 +17,7 @@
  */
 
 import { useEffect, useRef, useState } from "react"
+import { realEmail } from "@/lib/placeholderEmail"
 import { useRouter } from "next/navigation"
 import { Mail, Shield, Info, CheckCircle } from "@/components/icons"
 import { useAuth } from "@/context/AuthContext"
@@ -198,11 +199,11 @@ export default function ChangeEmailPage() {
             </p>
 
             <div className="mt-5 rounded-xl border border-kudlz-border bg-kudlz-bg p-3.5">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-kudlz-muted">
+              <p className="text-[12px] font-bold uppercase tracking-wide text-kudlz-muted">
                 Current email
               </p>
-              <p className="mt-1 break-all text-[15px] font-medium text-kudlz-ink">
-                {user.email}
+              <p className="mt-1 break-all text-[16px] font-medium text-kudlz-ink">
+                {realEmail(user.email) || "Not added"}
               </p>
             </div>
 

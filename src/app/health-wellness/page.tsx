@@ -1,5 +1,5 @@
 /**
- * Health & Wellness was renamed — first to Petopedia, now to Kudlz & Care
+ * Health & Wellness was renamed — first to Petopedia, now to KUDLZ Care
  * (see app/kudlz-care/page.tsx).
  * This route stays in place only to redirect old bookmarks/links so they
  * don't 404 — the same treatment /learn already gets.

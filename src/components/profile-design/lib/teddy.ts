@@ -23,18 +23,18 @@ export function answer(input: string, pet: PetKey): Reply {
   const asked: PetKey = /\b(cat|cats|kitten|kittens)\b/.test(q) ? "cat" : /\b(dog|dogs|puppy|puppies|pup)\b/.test(q) ? "dog" : pet;
 
   if (/(breath|collaps|seizure|fit\b|poison|ate something|bleed|blood|vomit|diarrh|not eating|won'?t eat|emergency|urgent)/.test(q))
-    return { text: "That can be serious. If it is sudden or severe (trouble breathing, collapse, seizures, poisoning, bleeding, repeated vomiting or bloody diarrhoea), go to the nearest vet clinic now. For anything less urgent, a KUDLZ vet can talk to you from ₹499.", links: [{ label: "Book a vet consult", href: "/#lunch" }, { label: "Common dog illnesses", href: "/profile-design/guides/common-dog-diseases-india" }] };
+    return { text: "That can be serious. If it is sudden or severe (trouble breathing, collapse, seizures, poisoning, bleeding, repeated vomiting or bloody diarrhoea), go to the nearest vet clinic now. For anything less urgent, a KUDLZ vet can talk to you from ₹499.", links: [{ label: "Book a vet consult", href: "/#lunch" }, { label: "Common dog illnesses", href: "/kudlz-care/common-dog-diseases-india" }] };
   if (/\b(hi|hello|hey|namaste|yo)\b/.test(q) && q.length < 18) return { text: "Hello! What can I help you find today?", chips: START };
   if (/(track|where.*order|order status|shipped|when.*arrive|delivery status)/.test(q))
-    return { text: "You can track any order with your order number and phone. Orders reach you in 5 to 7 days after they ship.", links: [{ label: "Track my order", href: "/track-order" }] };
+    return { text: "You can track any order with your order number and phone. Orders reach you in 5 to 7 days after they ship.", links: [{ label: "Track my order", href: "/orders" }] };
   if (/(return|refund|exchange|damaged|broken|wrong item|expired)/.test(q))
-    return { text: "If something arrives damaged, wrong or expired, tell us within 24 hours with your order number and a photo. We exchange it or credit your Kudlz Wallet. Opened food can't be returned unless it arrived damaged or expired.", links: [{ label: "Returns & exchange", href: "/returns" }] };
+    return { text: "If something arrives damaged, wrong or expired, tell us within 24 hours with your order number and a photo. We exchange it or credit your Kudlz Wallet. Opened food can't be returned unless it arrived damaged or expired.", links: [{ label: "Returns & exchange", href: "/return-exchange" }] };
   if (/(offer|coupon|code|discount|deal|sale|cheap)/.test(q))
     return { text: "Here's what's on right now:\n" + OFFERS.map((o) => `• ${o.title}${o.code ? ` (code ${o.code})` : ""}`).join("\n"), links: [{ label: "See all offers", href: "/#offers" }] };
   if (/(vet|doctor|consult|groom|walker|walking|train|sitting|boarding|service)/.test(q)) {
     const s = SERVICES.filter((x) => x.name.toLowerCase().split(" ").some((w) => w.length > 3 && q.includes(w.slice(0, 5))));
     const list = (s.length ? s : SERVICES.slice(0, 3)).map((x) => `• ${x.name}: from ₹${x.price}, ${x.time}`).join("\n");
-    return { text: `Kudlz & Care services:\n${list}`, links: [{ label: "Book a service", href: "/kudlz-care" }] };
+    return { text: `KUDLZ Care services:\n${list}`, links: [{ label: "Read KUDLZ Care guides", href: "/kudlz-care" }] };
   }
   if (/(human|person|agent|call|phone|whatsapp|email|contact|talk to (you|someone))/.test(q))
     return { text: `A person replies within a working day. WhatsApp ${FOOTER.contact.whatsapp}, call ${FOOTER.contact.phone}, or email ${FOOTER.contact.email}.`, links: [{ label: "WhatsApp us", href: wa }, { label: "Contact page", href: "/contact" }] };

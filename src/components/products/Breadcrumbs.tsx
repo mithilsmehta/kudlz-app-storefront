@@ -1,12 +1,18 @@
+"use client"
+
 import Link from "next/link"
 import { ChevronRight } from "@/components/icons"
+import { usePageCopy } from "@/lib/useSiteContent"
 
 export interface Crumb {
   label: string
   href?: string
 }
 
-export default function Breadcrumbs({ items }: { items: Crumb[] }) {
+export default function Breadcrumbs({ items: given }: { items: Crumb[] }) {
+  // the first crumb, the link home, is named in Strapi (Page Text "Header & footer")
+  const t = usePageCopy("site")
+  const items = given.map((item) => (item.href === "/" ? { ...item, label: t("site.home", item.label) } : item))
   return (
     <nav
       aria-label="Breadcrumb"
@@ -17,7 +23,7 @@ export default function Breadcrumbs({ items }: { items: Crumb[] }) {
         gap-1.5
         overflow-x-auto
 
-        text-[10px]
+        text-[11px]
         font-medium
 
         text-[#8a8bb3]
@@ -49,6 +55,7 @@ export default function Breadcrumbs({ items }: { items: Crumb[] }) {
 
           {item.href ? (
             <Link
+              prefetch={false}
               href={item.href}
               className="
                 inline-flex

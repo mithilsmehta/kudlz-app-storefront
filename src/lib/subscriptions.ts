@@ -52,9 +52,9 @@ export const estimatedNextOrderDate = (frequencyDays: number, from: Date = new D
 /**
  * The gap between deliveries in words: "month", "3 months".
  *
- * Plans are set in whole months in Medusa Admin and stored as 30 days a month
- * (backend: admin/lib/subscription-config.tsx), so this is the same rounding
- * the admin shows. A plan shorter than a month (none today) still reads in days.
+ * Plans are set in Medusa Admin in whole months, stored as 30 days a month, or
+ * as a custom number of days (backend: admin/lib/subscription-config.tsx), so
+ * this is the same rule the admin shows: months when exact, else days.
  */
 export const frequencyPeriod = (days: number): string => {
   // Months only when exact: a 45-day plan rounded to "2 months" would read the same as the 60-day one.

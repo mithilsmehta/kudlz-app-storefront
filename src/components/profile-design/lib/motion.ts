@@ -7,9 +7,9 @@ export const CHAPTERS = [
   { id: "offers", sky: "#FFFFFF", dark: false, label: "", ic: "" },
   { id: "day", sky: "#FFFFFF", dark: false, label: "", ic: "" },
   { id: "morning", sky: "#FFF3E6", dark: false, label: "7:30 am · Breakfast", ic: "sunrise" },
-  { id: "lunch", sky: "#FFFFFF", dark: false, label: "1:00 pm · Lunch", ic: "sun" },
+  { id: "lunch", sky: "#E6F1FF", dark: false, label: "1:00 pm · Lunch", ic: "sun" },
   { id: "sunset", sky: "#FFD8B0", dark: false, label: "6:15 pm · Evening walk", ic: "sunset" },
-  { id: "dusk", sky: "#10137A", dark: true, label: "8:00 pm · Celebrate", ic: "moonstar" },
+  { id: "dusk", sky: "#3B2A7A", dark: true, label: "8:00 pm · Celebrate", ic: "moonstar" },
   { id: "night", sky: "#00025A", dark: true, label: "10:30 pm · Karma", ic: "moon" },
   { id: "care", sky: "#00025A", dark: true, label: "Questions and help", ic: "chat" },
 ];
@@ -68,22 +68,4 @@ export function usePageMotion(fine: boolean, reduce: boolean) {
     addEventListener("pointermove", move, { passive: true });
     return () => removeEventListener("pointermove", move);
   }, [fine]);
-
-  useEffect(() => {
-    if (!fine || reduce) return;
-    let lx = 0, ly = 0, flip = false, last = 0;
-    const move = (e: PointerEvent) => {
-      const now = performance.now();
-      if (Math.hypot(e.clientX - lx, e.clientY - ly) < 90 || now - last < 60) return;
-      const ang = (Math.atan2(e.clientY - ly, e.clientX - lx) * 180) / Math.PI + 90;
-      lx = e.clientX; ly = e.clientY; last = now; flip = !flip;
-      const p = document.createElement("i");
-      p.className = "paw-print";
-      p.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;--r:${ang}deg;--o:${flip ? 7 : -7}px`;
-      document.body.appendChild(p);
-      setTimeout(() => p.remove(), 900);
-    };
-    addEventListener("pointermove", move, { passive: true });
-    return () => removeEventListener("pointermove", move);
-  }, [fine, reduce]);
 }

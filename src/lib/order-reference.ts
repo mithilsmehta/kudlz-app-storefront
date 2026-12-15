@@ -1,42 +1,55 @@
 /**
- * Customer-facing order reference.
+ * Customer-facing order reference: KDZ-YYMM-0000001.
  *
- * Medusa's `display_id` is a single counter shared by every order in the store, so a
- * customer sees their own orders as #1 and #4 and reasonably assumes two of their
- * orders went missing. It also leaks the store's total order volume to anyone who
- * places one.
+ *   KDZ      the KUDLZ store
+ *   YYMM     year and month the order was placed, in Indian time (2611 = Nov 2026)
+ *   0000001  the order's display number, padded to seven digits
  *
- * The reference is derived from the order id instead. Medusa ids are ULIDs whose tail
- * is the random component, so the suffix is effectively unique without being a
- * sequence — no gaps to explain, and nothing disclosed about how many orders exist.
+ * It is derived, not stored, so the same order always produces the same
+ * reference and no migration is needed. The month comes from `created_at` when the
+ * caller has it, otherwise from the time Medusa embeds in every order id (the id
+ * is "order_" + a ULID, whose first ten characters are a millisecond timestamp),
+ * so even a caller holding only an id gets the right month. The number needs
+ * `display_id`; without it the last seven characters of the id stand in.
  *
- * Derived rather than stored, so no migration is needed and the same order always
- * produces the same reference. `display_id` is untouched and still used in Medusa
- * Admin, where a running count is genuinely useful.
- *
- * The prefix changed from KUDL- to KUDLZ- with the brand rename. Because the
- * reference is derived, that re-labels orders placed BEFORE the rename too: an
- * order a customer was emailed as KUDL-A1B2C3D4 now displays as KUDLZ-A1B2C3D4.
- * The suffix is unchanged and is the part that identifies the order, so support
- * can still match an old reference by ignoring the prefix — but a customer
- * quoting an old confirmation email will see a prefix that no longer matches.
+ * The display number is a running count, so the reference now shows how many orders
+ * the store has taken. That is the intended trade for a sequential, readable id.
+ * Orders placed before this format display under it too, because it is derived.
  */
 
-const REFERENCE_LENGTH = 8
+const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000
+
+/** Milliseconds since the epoch encoded in a Medusa id ("order_" + ULID), or null if it is not one. */
+const idTimestamp = (id: string): number | null => {
+  const time = id.replace(/^[a-z]+_/, "").slice(0, 10).toUpperCase()
+  if (time.length < 10) return null
+  let ms = 0
+  for (const ch of time) {
+    const value = CROCKFORD.indexOf(ch)
+    if (value < 0) return null
+    ms = ms * 32 + value
+  }
+  return ms
+}
 
 export const formatOrderReference = (order: {
   id: string
-  display_id?: number
+  display_id?: number | null
+  created_at?: string | Date | null
 }): string => {
-  // Strip Medusa's "order_" prefix so the reference is all signal.
-  const raw = order.id.replace(/^order_/, "")
-  const suffix = raw.slice(-REFERENCE_LENGTH).toUpperCase()
+  const created = order.created_at ? new Date(order.created_at).getTime() : NaN
+  const ms = Number.isFinite(created) ? created : idTimestamp(order.id)
+  const placed = ms === null ? null : new Date(ms + IST_OFFSET_MS)
+  const plausible = placed !== null && placed.getUTCFullYear() >= 2020 && placed.getUTCFullYear() < 2100
+  const yymm = plausible
+    ? `${String(placed!.getUTCFullYear()).slice(-2)}${String(placed!.getUTCMonth() + 1).padStart(2, "0")}`
+    : "0000"
 
-  // A malformed or unusually short id should still yield something usable rather
-  // than an empty reference.
-  if (suffix.length < 4) {
-    return `KUDLZ-${String(order.display_id ?? raw).toUpperCase()}`
-  }
+  const display = Number(order.display_id)
+  const serial = Number.isInteger(display) && display > 0
+    ? String(display).padStart(7, "0")
+    : order.id.replace(/^[a-z]+_/, "").slice(-7).toUpperCase().padStart(7, "0")
 
-  return `KUDLZ-${suffix}`
+  return `KDZ-${yymm}-${serial}`
 }

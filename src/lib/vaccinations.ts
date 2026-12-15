@@ -49,7 +49,7 @@ export const petWellness: PetWellness[] = [
 ]
 
 /* ============================================================
-   VACCINATION SCHEDULE — for a real pet's log (Kudlz & Care › Wellness)
+   VACCINATION SCHEDULE — for a real pet's log (KUDLZ Care › Wellness)
    ============================================================
 
    What the owner can pick for a dog or a cat, and the common spacing between

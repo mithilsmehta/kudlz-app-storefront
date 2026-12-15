@@ -20,13 +20,18 @@
  * the bot can and can't answer.
  */
 
+import { usePageCopy } from "@/lib/useSiteContent"
 import Link from "next/link"
+import { notFound } from "next/navigation"
 
 import ChatConversation, { BotAvatar } from "@/components/chat/ChatConversation"
 import { ChevronRight } from "@/components/icons"
-import { CHAT_NAME, CHAT_TITLE } from "@/context/ChatContext"
 
 export default function ChatbotPage() {
+  const t = usePageCopy("chat")
+  const name = t("chat.name", "Teddy")
+  const title = t("chat.title", "Teddy → AI pet assistant")
+  const ask = t("chat.ask", "Ask {name}").replace("{name}", name)
   return (
     <div className="bg-kudlz-bg text-[#252672]">
       {/* ======================================================
@@ -36,26 +41,25 @@ export default function ChatbotPage() {
         <div className="kudlz-container py-4 md:py-6">
           <nav
             aria-label="Breadcrumb"
-            className="mb-2 flex items-center gap-1.5 text-[11px] text-[#7e7fab] md:mb-3"
+            className="mb-2 flex items-center gap-1.5 text-[12px] text-[#7e7fab] md:mb-3"
           >
             <Link href="/" className="transition-colors hover:text-kudlz-primary">
-              Home
+              {t("chat.home", "Home")}
             </Link>
             <ChevronRight className="h-3 w-3" aria-hidden="true" />
-            <span className="text-[#3c3e81]">Ask {CHAT_NAME}</span>
+            <span className="text-[#3c3e81]">{ask}</span>
           </nav>
 
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7475a5]">
-            Ask {CHAT_NAME}
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7475a5]">
+            {ask}
           </p>
 
           <h1 className="kudlz-heading mt-1.5 text-[26px] leading-[1.05] sm:text-[32px] md:text-[36px]">
-            {CHAT_TITLE}
+            {title}
           </h1>
 
-          <p className="mt-2 max-w-[620px] text-[13.5px] leading-6 text-[#444586] md:text-[15px]">
-            A small product Q&amp;A bot — listings, prices, availability, and
-            dog/cat products, backed by real catalogue data.
+          <p className="mt-2 max-w-[620px] text-[14.5px] leading-6 text-[#444586] md:text-[16px]">
+            {t("chat.intro", "A small product Q&A bot — listings, prices, availability, and dog/cat products, backed by real catalogue data.")}
           </p>
         </div>
       </section>
@@ -87,8 +91,8 @@ export default function ChatbotPage() {
           <div className="flex items-center gap-3 border-b border-kudlz-divider px-4 py-3 md:px-5">
             <BotAvatar />
             <div className="min-w-0">
-              <p className="text-[14px] font-bold text-kudlz-primary">
-                {CHAT_TITLE}
+              <p className="text-[15px] font-bold text-kudlz-primary">
+                {title}
               </p>
             </div>
           </div>

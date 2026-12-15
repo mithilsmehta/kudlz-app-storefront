@@ -1,5 +1,6 @@
 "use client"
 
+import { usePageCopy, useShopLabel } from "@/lib/useSiteContent"
 import { ChevronDown } from "@/components/icons"
 
 import { SORT_OPTIONS, SortKey } from "@/components/products/filterTypes"
@@ -11,9 +12,12 @@ export default function SortDropdown({
   value: SortKey
   onChange: (value: SortKey) => void
 }) {
+  const t = usePageCopy("shop")
+  const label = useShopLabel()
   return (
     <label
       className="
+        catalog-sort
         relative
 
         flex
@@ -29,7 +33,7 @@ export default function SortDropdown({
 
         px-3.5
 
-        text-[12px]
+        text-[13px]
         font-semibold
 
         text-[#52538f]
@@ -39,9 +43,10 @@ export default function SortDropdown({
         hover:border-[#aeafcb]
       "
     >
-      <span className="mr-1.5 whitespace-nowrap text-[12px] font-medium text-[#8283ae]">Sort by</span>
+      <span className="mr-1.5 whitespace-nowrap text-[13px] font-medium text-[#8283ae]">{t("shop.list.sort-by", "Sort by")}</span>
 
       <select
+        aria-label={t("shop.list.sort-products", "Sort products")}
         value={value}
         onChange={(e) => onChange(e.target.value as SortKey)}
         className="
@@ -54,7 +59,7 @@ export default function SortDropdown({
 
           pr-6
 
-          text-[12px]
+          text-[13px]
           font-semibold
 
           text-[#52538f]
@@ -64,7 +69,7 @@ export default function SortDropdown({
       >
         {SORT_OPTIONS.map((opt) => (
           <option key={opt.value} value={opt.value}>
-            {opt.label}
+            {label(opt.label)}
           </option>
         ))}
       </select>

@@ -18,6 +18,7 @@ export default function ConsentScripts() {
   if (!isReady) return null
 
   const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID
+  const gtmId = process.env.NEXT_PUBLIC_GTM_ID
   const clarityId = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID
   const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID
   const adsId = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID
@@ -36,6 +37,20 @@ export default function ConsentScripts() {
               gtag('js', new Date());
               gtag('config', '${gaId}');`}
           </Script>
+        </>
+      )}
+
+      {preferences.analytics && gtmId && (
+        <>
+          <Script id="gtm-init" strategy="afterInteractive">
+            {`window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());`}
+          </Script>
+          <Script
+            src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`}
+            strategy="afterInteractive"
+          />
         </>
       )}
 

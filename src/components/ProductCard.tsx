@@ -15,13 +15,16 @@
  * - Existing accessibility labels
  */
 
+import { usePageCopy } from "@/lib/useSiteContent"
 import Link from "next/link"
+import dynamic from "next/dynamic"
 import { useState } from "react"
 
 import { Product } from "@/lib/api"
 import { formatCurrency } from "@/lib/currency"
 import { getBrand, getCheapestVariant, getMrp, type PetType } from "@/lib/productFacets"
 import { productForPet, productHref } from "@/lib/petVariants"
+import { displayTitle } from "@/lib/productTitle"
 import { getHighlightTag, getProductCardTags } from "@/lib/productTags"
 
 import { useCart } from "@/context/CartContext"
@@ -32,6 +35,9 @@ import { ShoppingBag, Heart, Star } from "@/components/icons"
 
 import ProductImage from "@/components/ProductImage"
 import Spinner from "@/components/Spinner"
+
+/* Loaded on first use, and lazily so ProductCard and the modal (which imports its price helpers) do not import each other. */
+const QuickViewModal = dynamic(() => import("@/components/products/QuickViewModal"), { ssr: false })
 
 /**
  * Existing price logic.
@@ -80,6 +86,7 @@ export default function ProductCard({
   variant = "default",
   compact = false,
   pet,
+  priorityImage = false,
 }: {
   product: Product
   onQuickView?: (product: Product) => void
@@ -94,6 +101,8 @@ export default function ProductCard({
   variant?: "default" | "search" | "reference"
   /** Denser layout for curated offer campaign rows. */
   compact?: boolean
+  /** Load this card's picture eagerly: for the first row, which is on screen at once. */
+  priorityImage?: boolean
   /**
    * The pet the listing is for (Cats › Kurtas, /products?pet=cats). A product
    * made for both pets then shows only that pet's photo, size and price, and
@@ -101,13 +110,24 @@ export default function ProductCard({
    */
   pet?: PetType | null
 }) {
+  const t = usePageCopy("shop")
   const product = productForPet(listedProduct, pet)
+  const shown = formatProductPrice(product)
+  const price = shown === "Price unavailable" ? t("shop.list.price-unavailable", shown) : shown
 
   const { addToCart, lineItemForVariant, updateQuantity, removeItem } = useCart()
 
   const { has, toggle } = useWishlist()
 
   const [isAdding, setIsAdding] = useState(false)
+
+  /*
+   * Quick View on every card, whichever page renders it. A listing that manages its own modal passes
+   * `onQuickView`; every other card (category, brand, mega-menu pages) opens the same modal itself.
+   */
+  const [localQuickView, setLocalQuickView] = useState<Product | null>(null)
+  const openQuickView = onQuickView ?? setLocalQuickView
+  const quickViewModal = localQuickView ? <QuickViewModal product={localQuickView} onClose={() => setLocalQuickView(null)} /> : null
 
   const isWishlisted = has(product.id)
 
@@ -119,7 +139,7 @@ export default function ProductCard({
   const variantId = getCheapestVariant(product)?.id
 
   /**
-   * Existing quick-add behaviour.
+   * Existing quick-add behavior.
    * Adds the first variant directly
    * to the cart.
    */
@@ -139,20 +159,21 @@ export default function ProductCard({
 
   if (variant === "reference") {
     const line = variantId ? lineItemForVariant(variantId, "one_time") : undefined
-    return <article className="card sq" data-pointer-card>
-      <Link href={productHref(product, pet)} className="img"><ProductImage src={product.thumbnail || product.images?.[0]?.url} alt={product.title} sizes="(max-width: 640px) 46vw, 250px" /></Link>
+    return <><article className="card sq" data-pointer-card>
+      <Link prefetch={false} href={productHref(product, pet)} className="img"><ProductImage src={product.thumbnail || product.images?.[0]?.url} alternates={product.images?.map((i) => i.url)} alt={product.title} sizes="(max-width: 640px) 46vw, 250px" priority={priorityImage} /></Link>
       {discount && <span className="off">{discount}% off</span>}
-      <button type="button" className="wish" aria-pressed={isWishlisted} aria-label={`Save ${product.title} to wishlist`} onClick={() => toggle(product.id)}><Heart className="ico" fill={isWishlisted ? "currentColor" : "none"} /></button>
+      <button type="button" className="wish" aria-pressed={isWishlisted} aria-label={t("shop.list.save-to-wishlist", "Save {name} to wishlist").replace("{name}", product.title)} onClick={() => toggle(product.id)}><Heart className="ico" fill={isWishlisted ? "currentColor" : "none"} /></button>
       <p className="brand">{brand || product.categories?.[0]?.name || "Kudlz"}</p>
-      <h4 className="title"><Link href={productHref(product, pet)}>{product.title}</Link></h4>
-      <div className="foot"><span className="price">{formatProductPrice(product)}{formatProductMrp(product) && <s>{formatProductMrp(product)}</s>}</span>
-        {line ? <div className="qty" role="group" aria-label={`${product.title} in bag`}><button type="button" disabled={isAdding} aria-label="Decrease quantity" onClick={async () => { setIsAdding(true); try { if (line.quantity <= 1) await removeItem(line.id); else await updateQuantity(line.id, line.quantity - 1) } catch (error) { console.log("Quantity update failed:", error) } finally { setIsAdding(false) } }}><Minus className="ico" /></button><b aria-live="polite">{line.quantity}</b><button type="button" disabled={isAdding} aria-label="Increase quantity" onClick={quickAdd}><Plus className="ico" /></button></div> : <button type="button" className="add" disabled={isAdding || !variantId} aria-label={`Add ${product.title} to bag`} onClick={quickAdd}>{isAdding ? <Spinner className="h-4 w-4" /> : <Plus className="ico" />}</button>}
+      <h4 className="title"><Link prefetch={false} href={productHref(product, pet)} title={product.title}>{displayTitle(product.title, brand)}</Link></h4>
+      <div className="foot"><span className="price">{price}{formatProductMrp(product) && <s>{formatProductMrp(product)}</s>}</span>
+        {line ? <div className="qty" role="group" aria-label={t("shop.list.in-bag", "{name} in bag").replace("{name}", product.title)}><button type="button" disabled={isAdding} aria-label={t("shop.product.decrease-quantity", "Decrease quantity")} onClick={async () => { setIsAdding(true); try { if (line.quantity <= 1) await removeItem(line.id); else await updateQuantity(line.id, line.quantity - 1) } catch (error) { console.log("Quantity update failed:", error) } finally { setIsAdding(false) } }}><Minus className="ico" /></button><b aria-live="polite">{line.quantity}</b><button type="button" disabled={isAdding} aria-label={t("shop.product.increase-quantity", "Increase quantity")} onClick={quickAdd}><Plus className="ico" /></button></div> : <button type="button" className="add" disabled={isAdding || !variantId} aria-label={t("shop.list.add-to-bag-label", "Add {name} to bag").replace("{name}", product.title)} onClick={quickAdd}>{isAdding ? <Spinner className="h-4 w-4" /> : <Plus className="ico" />}</button>}
       </div>
-      {onQuickView && <button type="button" className="zip-quick" onClick={() => onQuickView(product)}>Quick view</button>}
-    </article>
+      <button type="button" className="zip-quick" onClick={() => openQuickView(product)}>{t("shop.list.quick-view", "Quick view")}</button>
+    </article>{quickViewModal}</>
   }
 
   return (
+    <>
     <div
       data-pointer-card
       className={`
@@ -196,8 +217,8 @@ export default function ProductCard({
         aria-pressed={isWishlisted}
         aria-label={
           isWishlisted
-            ? `Remove ${product.title} from wishlist`
-            : `Add ${product.title} to wishlist`
+            ? t("shop.list.remove-from-wishlist", "Remove {name} from wishlist").replace("{name}", product.title)
+            : t("shop.list.add-to-wishlist", "Add {name} to wishlist").replace("{name}", product.title)
         }
         className="
           absolute
@@ -250,7 +271,7 @@ export default function ProductCard({
           PRODUCT LINK
          ========================================================= */}
 
-      <Link
+      <Link prefetch={false}
         href={productHref(product, pet)}
         className="
           block
@@ -274,8 +295,9 @@ export default function ProductCard({
           `}
         >
           <ProductImage
-            src={product.thumbnail || product.images?.[0]?.url}
+            src={product.thumbnail || product.images?.[0]?.url} alternates={product.images?.map((i) => i.url)}
             alt={product.title}
+            priority={priorityImage}
             sizes="
               (max-width: 767px) 50vw,
               (max-width: 1279px) 33vw,
@@ -317,7 +339,7 @@ export default function ProductCard({
                     px-2
                     py-1
 
-                    text-[9px]
+                    text-[10px]
                     font-semibold
                     uppercase
                     leading-none
@@ -341,7 +363,7 @@ export default function ProductCard({
                     px-2
                     py-1
 
-                    text-[9px]
+                    text-[10px]
                     font-semibold
                     uppercase
                     leading-none
@@ -363,13 +385,13 @@ export default function ProductCard({
               QUICK VIEW
              =============================================== */}
 
-          {onQuickView && (
+          {(
             <button
               type="button"
               onClick={(e) => {
                 e.preventDefault()
 
-                onQuickView(product)
+                openQuickView(product)
               }}
               className="
                 absolute
@@ -389,7 +411,7 @@ export default function ProductCard({
 
                 py-2
 
-                text-[10px]
+                text-[11px]
                 font-semibold
 
                 text-[#3b3d80]
@@ -443,7 +465,7 @@ export default function ProductCard({
               px-2.5
               py-1
 
-              text-[8px]
+              text-[9px]
               font-bold
               uppercase
               tracking-[0.08em]
@@ -451,13 +473,13 @@ export default function ProductCard({
               text-[#5f6097]
             "
           >
-            {product.categories?.[0]?.name || "Collection"}
+            {product.categories?.[0]?.name || t("shop.list.collection", "Collection")}
           </span>
 
           {/* BRAND — search variant only */}
 
           {variant === "search" && brand && (
-            <p className="mt-2 truncate text-[10.5px] font-medium text-[var(--kudlz-muted)]">
+            <p className="mt-2 truncate text-[11.5px] font-medium text-[var(--kudlz-muted)]">
               {brand}
             </p>
           )}
@@ -465,7 +487,7 @@ export default function ProductCard({
           {tagLabels.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
               {tagLabels.map((label) => (
-                <span key={label} className="rounded-full border border-[#e3e4ed] px-2 py-1 text-[9px] font-semibold text-[#4e508d]">{label}</span>
+                <span key={label} className="rounded-full border border-[#e3e4ed] px-2 py-1 text-[10px] font-semibold text-[#4e508d]">{label}</span>
               ))}
             </div>
           )}
@@ -479,16 +501,16 @@ export default function ProductCard({
               line-clamp-2
               ${compact ? "min-h-[30px]" : "min-h-[36px]"}
 
-              text-[11px]
+              text-[12px]
               font-semibold
               leading-[18px]
 
               text-[#101264]
 
-              sm:text-[12px]
+              sm:text-[13px]
             `}
           >
-            {product.title}
+            {variant === "search" ? displayTitle(product.title, brand) : product.title}
           </p>
 
         </div>
@@ -542,17 +564,17 @@ export default function ProductCard({
             items-baseline
             gap-x-1.5
 
-            text-[12px]
+            text-[13px]
             font-bold
 
             text-kudlz-primary
 
-            ${compact ? "text-[10px] sm:text-[11px]" : "sm:text-[13px]"}
+            ${compact ? "text-[11px] sm:text-[12px]" : "sm:text-[14px]"}
           `}
         >
-          <span>{formatProductPrice(product)}</span>
+          <span>{price}</span>
           {formatProductMrp(product) && (
-            <span className="text-[11px] font-medium text-[var(--kudlz-muted)] line-through">
+            <span className="text-[12px] font-medium text-[var(--kudlz-muted)] line-through">
               {formatProductMrp(product)}
             </span>
           )}
@@ -564,7 +586,7 @@ export default function ProductCard({
           type="button"
           onClick={quickAdd}
           disabled={isAdding || !variantId}
-          aria-label={`Add ${product.title} to cart`}
+          aria-label={t("shop.list.add-to-cart-label", "Add {name} to cart").replace("{name}", product.title)}
           className={`
             flex
             ${compact ? "h-7 w-7" : "h-8 w-8"}
@@ -599,7 +621,7 @@ export default function ProductCard({
 
                 text-white
               "
-              label="Adding to cart"
+              label={t("shop.product.adding", "Adding to cart")}
             />
           ) : (
             <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
@@ -607,6 +629,8 @@ export default function ProductCard({
         </button>
       </div>
     </div>
+    {quickViewModal}
+    </>
   )
 }
 

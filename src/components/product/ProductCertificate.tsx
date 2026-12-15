@@ -7,7 +7,7 @@
  * On the wording: this is deliberately KUDLZ's own assurance about how it
  * sources and ships, signed by KUDLZ — not a statement attributed to the
  * manufacturer. A certificate that reads "<Brand> authenticates that KUDLZ is
- * an authorised seller" would be putting a claim in a real company's mouth that
+ * an authorized seller" would be putting a claim in a real company's mouth that
  * only that company can make, on a live storefront. Everything below is a
  * promise KUDLZ makes about itself, which is ours to make and ours to keep.
  *
@@ -15,6 +15,7 @@
  * KUDLZ certificate artwork, rebuilt as markup so it stays crisp and readable.
  */
 
+import { usePageCopy } from "@/lib/useSiteContent"
 import Image from "next/image"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
@@ -65,6 +66,7 @@ export default function ProductCertificate({
   className?: string
 }) {
   const [isOpen, setIsOpen] = useState(false)
+  const t = usePageCopy("shop")
 
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const trapRef = useRef<HTMLDivElement>(null)
@@ -132,7 +134,7 @@ export default function ProductCertificate({
           pl-2.5
           pr-3
 
-          text-[11px]
+          text-[12px]
           font-semibold
 
           text-kudlz-primary
@@ -152,7 +154,7 @@ export default function ProductCertificate({
         `}
       >
         <Shield className="h-3.5 w-3.5 text-kudlz-coral" aria-hidden="true" />
-        100% genuine
+        {t("shop.product.genuine", "100% genuine")}
       </button>
 
       {/* ========================================================
@@ -213,7 +215,7 @@ export default function ProductCertificate({
               ref={closeButtonRef}
               type="button"
               onClick={close}
-              aria-label="Close certificate"
+              aria-label={t("shop.product.certificate-close", "Close certificate")}
               className="
                 absolute
                 right-4
@@ -254,31 +256,20 @@ export default function ProductCertificate({
                   className="font-display text-[26px] font-extrabold uppercase leading-[1.05] md:text-[34px]"
                   style={{ color: BROWN }}
                 >
-                  Certificate of
+                  {t("shop.product.certificate-of", "Certificate of")}
                   <br />
-                  <span style={{ color: CORAL }}>Authenticity</span>
+                  <span style={{ color: CORAL }}>{t("shop.product.certificate-authenticity", "Authenticity")}</span>
                 </h2>
 
                 <AuthenticSeal className="h-20 w-20 shrink-0 md:h-24 md:w-24" />
               </div>
 
-              <div className="mt-6 space-y-4 text-[14px] leading-[1.6] md:text-[15px]" style={{ color: BROWN }}>
-                <p>
-                  <strong>Kudlz</strong> hereby certifies that all products
-                  listed and sold on the Kudlz platform are 100% authentic,
-                  genuine, and sourced directly from verified manufacturers.
-                </p>
+              <div className="mt-6 space-y-4 text-[15px] leading-[1.6] md:text-[16px]" style={{ color: BROWN }}>
+                <p>{t("shop.product.certificate-p1", "Kudlz hereby certifies that all products listed and sold on the Kudlz platform are 100% authentic, genuine, and sourced directly from verified manufacturers.")}</p>
 
-                <p className="font-bold">
-                  At Kudlz, authenticity is not just a claim &ndash; it&rsquo;s a
-                  commitment.
-                </p>
+                <p className="font-bold">{t("shop.product.certificate-p2", "At Kudlz, authenticity is not just a claim – it’s a commitment.")}</p>
 
-                <p>
-                  We stand by our promise to deliver original products at the
-                  right price, ensuring complete peace of mind for every pet
-                  parent.
-                </p>
+                <p>{t("shop.product.certificate-p3", "We stand by our promise to deliver original products at the right price, ensuring complete peace of mind for every pet parent.")}</p>
               </div>
 
               {/* ====================================================
@@ -287,20 +278,20 @@ export default function ProductCertificate({
 
               <div className="mt-6 flex flex-wrap items-center gap-4">
                 <span
-                  className="py-2 pl-4 pr-7 text-[15px] font-bold text-white md:text-[17px]"
+                  className="py-2 pl-4 pr-7 text-[16px] font-bold text-white md:text-[17px]"
                   style={{
                     backgroundColor: CORAL,
                     clipPath: "polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%)",
                   }}
                 >
-                  Kudlz Promise
+                  {t("shop.product.certificate-promise", "Kudlz Promise")}
                 </span>
 
                 <ul
-                  className="border-l-2 pl-4 text-[14px] font-bold leading-snug md:text-[15px]"
+                  className="border-l-2 pl-4 text-[15px] font-bold leading-snug md:text-[16px]"
                   style={{ borderColor: CORAL, color: BROWN }}
                 >
-                  {PROMISES.map((promise) => (
+                  {[t("shop.product.promise-1", PROMISES[0]), t("shop.product.promise-2", PROMISES[1]), t("shop.product.promise-3", PROMISES[2])].map((promise) => (
                     <li key={promise}>{promise}</li>
                   ))}
                 </ul>
@@ -312,11 +303,11 @@ export default function ProductCertificate({
 
               <div className="mt-7">
                 <Image
-                  src="/images/logo/kudlz-logo-tagline.svg"
+                  src="/images/logo/kudlz-logo-navy.svg"
                   alt="KUDLZ"
-                  width={672}
-                  height={151}
-                  className="h-9 w-auto"
+                  width={1303}
+                  height={378}
+                  className="h-[51px] w-auto"
                 />
               </div>
             </div>

@@ -12,16 +12,17 @@
  * subcategory have no control of their own; they still filter when a link
  * sets them in the URL, and FilterChips shows them so they can be cleared.
  *
- * Every count is taken over facetProducts — the products that pass every
- * filter except that group's own — so a number is what ticking it would show.
+ * Every count comes in `counts`, worked out on the server over the products
+ * that pass every filter except that group's own — so a number is what
+ * ticking it would show.
  */
 
-import { getTagValues, TAG_GROUPS, type TagGroup } from "@/lib/productTags"
+import { usePageCopy, useShopLabel } from "@/lib/useSiteContent"
+import { TAG_GROUPS, type TagGroup } from "@/lib/productTags"
 import { titleCase } from "@/lib/facetLabels"
-import { getBrand, getCheapestPrice } from "@/lib/productFacets"
 import FilterGroup from "@/components/products/FilterGroup"
 import {
-  FacetProducts,
+  FacetCounts,
   Filters,
   PRICE_RANGES,
   toggleValue,
@@ -45,7 +46,7 @@ function OptionRow({
 }) {
   return (
     <label
-      className={`flex min-h-[32px] cursor-pointer items-center justify-between gap-2 rounded-[10px] px-2.5 text-[13px] transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#aaaac8] ${
+      className={`flex min-h-[32px] cursor-pointer items-center justify-between gap-2 rounded-[10px] px-2.5 text-[14px] transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#aaaac8] ${
         checked
           ? "bg-[#f2f3f8] font-bold text-[#00025a]"
           : "font-medium text-[#00025a] hover:bg-[#f7f7fb]"
@@ -53,43 +54,30 @@ function OptionRow({
     >
       <input type={type} name={name} checked={checked} onChange={onChange} className="sr-only" />
       <span className="truncate">{label}</span>
-      <span className="shrink-0 text-[11px] font-medium tabular-nums text-[#8283ae]">{count}</span>
+      <span className="shrink-0 text-[12px] font-medium tabular-nums text-[#8283ae]">{count}</span>
     </label>
   )
 }
 
 export default function FilterPanel({
-  facetProducts,
+  counts: facetCounts,
   filters,
   onChange,
 }: {
-  facetProducts: FacetProducts
+  counts: FacetCounts
   filters: Filters
   onChange: (next: Filters) => void
 }) {
-  const brandCounts: Record<string, number> = {}
-  for (const product of facetProducts.brand) {
-    const brand = getBrand(product)
-    if (brand) brandCounts[brand] = (brandCounts[brand] ?? 0) + 1
-  }
+  const t = usePageCopy("shop")
+  const label = useShopLabel()
+  const brandCounts = facetCounts.brand
   const brands = Object.keys(brandCounts).sort((a, b) => brandCounts[b] - brandCounts[a] || a.localeCompare(b))
-
-  const priceCounts: Record<string, number> = {}
-  for (const product of facetProducts.price) {
-    const price = getCheapestPrice(product)
-    if (price === null) continue
-    for (const range of PRICE_RANGES) {
-      if (price >= range.min && price <= range.max) priceCounts[range.id] = (priceCounts[range.id] ?? 0) + 1
-    }
-  }
+  const priceCounts = facetCounts.price
 
   return (
     <div>
       {(Object.keys(TAG_GROUPS) as TagGroup[]).map((group) => {
-        const counts: Record<string, number> = {}
-        for (const product of facetProducts.tags[group]) {
-          for (const value of getTagValues(product, group)) counts[value] = (counts[value] ?? 0) + 1
-        }
+        const counts = facetCounts.tags[group] ?? {}
         const selected = filters.tags.filter((tag) => tag.startsWith(`${group}:`)).map((tag) => tag.slice(group.length + 1))
         const options = [...new Set([...Object.keys(counts), ...selected])].sort()
         if (!options.length) return null
@@ -107,12 +95,12 @@ export default function FilterPanel({
                     aria-pressed={on}
                     disabled={!on && count === 0}
                     onClick={() => onChange({ ...filters, tags: toggleValue(filters.tags, tag) })}
-                    className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#aaaac8] disabled:cursor-not-allowed disabled:opacity-50 ${
+                    className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#aaaac8] disabled:cursor-not-allowed disabled:opacity-50 ${
                       on ? "bg-[#00025a] text-white" : "bg-white text-[#00025a] hover:bg-[#f2f3f8]"
                     }`}
                   >
                     {titleCase(value)}
-                    <span className={`rounded-full px-1.5 text-[10px] font-bold tabular-nums ${on ? "bg-white/20" : "bg-[#f2f3f8]"}`}>
+                    <span className={`rounded-full px-1.5 text-[11px] font-bold tabular-nums ${on ? "bg-white/20" : "bg-[#f2f3f8]"}`}>
                       {count}
                     </span>
                   </button>
@@ -124,7 +112,7 @@ export default function FilterPanel({
       })}
 
       {brands.length > 0 && (
-        <FilterGroup title="Brand">
+        <FilterGroup title={t("shop.list.brand", "Brand")}>
           <div className="max-h-[260px] space-y-0.5 overflow-y-auto pr-1">
             {brands.map((brand) => (
               <OptionRow
@@ -141,14 +129,14 @@ export default function FilterPanel({
         </FilterGroup>
       )}
 
-      <FilterGroup title="Price">
+      <FilterGroup title={t("shop.list.price", "Price")}>
         <div className="space-y-0.5">
           {PRICE_RANGES.map((range) => (
             <OptionRow
               key={range.id}
               type="radio"
               name="price-range"
-              label={range.label}
+              label={label(range.label)}
               count={priceCounts[range.id] ?? 0}
               checked={filters.priceRange === range.id}
               // Clicking the selected range again clears it.

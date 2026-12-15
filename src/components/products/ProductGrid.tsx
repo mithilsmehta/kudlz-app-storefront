@@ -54,6 +54,7 @@ export default function ProductGrid({
             variant={variant}
             compact={compact}
             pet={pet}
+            priorityImage={index < 4}
           />
         </li>
       ))}

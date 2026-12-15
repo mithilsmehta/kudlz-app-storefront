@@ -313,6 +313,13 @@ module.exports = {
      * cost of a slower first encode — which happens once per size, server-side.
      */
     formats: ["image/avif", "image/webp"],
+    /*
+     * Next's default device widths minus 2048 and 3840. Nothing on the site is
+     * shown wider than 1920 CSS px, so those two only added srcset candidates and
+     * cache variants. imageSizes stays default: pimg() in lib/catalog.ts asks for
+     * 64/128/256/384, and a width missing from both lists is rejected with a 400.
+     */
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     // Cache an optimized variant for 30 days instead of the 60-second default,
     // which otherwise re-runs the encode for the same image many times a day.
     minimumCacheTTL: 2592000,

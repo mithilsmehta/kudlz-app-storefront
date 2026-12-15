@@ -124,7 +124,9 @@ export function categoryMegaMenu(
     }
   }
 
-  if (columns.length === 0) return undefined
+  // Fashion is not offered in the primary mega menu.
+  const shown = columns.filter((column) => !/fashion/i.test(column.category))
+  if (shown.length === 0) return undefined
 
-  return [...columns, ...extraColumns]
+  return [...shown, ...extraColumns]
 }

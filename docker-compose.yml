@@ -38,6 +38,7 @@ services:
         # the portal has a real domain — it does not become a required variable
         # that could block a deploy.
         NEXT_PUBLIC_PARTNER_PORTAL_URL: ${NEXT_PUBLIC_PARTNER_PORTAL_URL:-}
+        NEXT_PUBLIC_GTM_ID: ${NEXT_PUBLIC_GTM_ID:-}
     restart: unless-stopped
     environment:
       # Only MEDUSA_BACKEND_INTERNAL_URL belongs here. Every NEXT_PUBLIC_* value
@@ -56,6 +57,7 @@ services:
       # src/lib/strapi.ts). Blank leaves preview off; the site is unaffected.
       PREVIEW_SECRET: ${PREVIEW_SECRET:-}
       STRAPI_PREVIEW_TOKEN: ${STRAPI_PREVIEW_TOKEN:-}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:-}
     # Allow local access alongside routing through the shared Traefik network.
     ports:
       - "127.0.0.1:${STOREFRONT_PORT:-8000}:3000"

@@ -1,8 +1,10 @@
 "use client"
 
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 
 import { useEffect, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 
 import { Product } from "@/lib/api"
 import { getCheapestVariant } from "@/lib/productFacets"
@@ -12,7 +14,7 @@ import { formatProductMrp, formatProductPrice } from "@/components/ProductCard"
 import { useCart } from "@/context/CartContext"
 
 
-import { X, Star, Minus, Plus, ShoppingBag } from "@/components/icons"
+import { X, Star, Minus, Plus, ShoppingBag, Check } from "@/components/icons"
 
 import ProductImage from "@/components/ProductImage"
 import Spinner from "@/components/Spinner"
@@ -25,7 +27,8 @@ export default function QuickViewModal({
   product: Product
   onClose: () => void
 }) {
-  const { addToCart } = useCart()
+  const { addToCart, lineItemForVariant } = useCart()
+  const router = useRouter()
 
   const [quantity, setQuantity] = useState(1)
 
@@ -38,6 +41,8 @@ export default function QuickViewModal({
   const previouslyFocused = useRef<HTMLElement | null>(null)
 
   const variantId = getCheapestVariant(product)?.id
+  // Already in the cart? Add to Cart becomes Go to Cart, as on the product page.
+  const isInCart = Boolean(variantId && lineItemForVariant(variantId))
 
   /**
    * Existing modal transition state.
@@ -85,8 +90,9 @@ export default function QuickViewModal({
     }
   }
 
-  return (
+  const modal = (
     <div
+      data-home-vision-surface
       className="
         fixed
         inset-0
@@ -113,7 +119,8 @@ export default function QuickViewModal({
           w-full
           max-w-[760px]
 
-          overflow-hidden
+          max-h-[calc(100dvh-2rem)]
+          overflow-y-auto
 
           rounded-[22px]
 
@@ -149,7 +156,7 @@ export default function QuickViewModal({
         >
           <p
             className="
-              text-[8px]
+              text-[9px]
               font-bold
               uppercase
               tracking-[0.14em]
@@ -193,9 +200,12 @@ export default function QuickViewModal({
         <div
           className="
             grid
-            gap-6
+            gap-4
 
-            p-5
+            p-4
+
+            md:gap-6
+            md:p-5
 
             md:grid-cols-2
             md:p-6
@@ -209,6 +219,10 @@ export default function QuickViewModal({
 
               aspect-square
               w-full
+              max-w-[150px]
+              mx-auto
+
+              md:max-w-none
 
               overflow-hidden
 
@@ -220,7 +234,8 @@ export default function QuickViewModal({
             <ProductImage
               src={product.thumbnail || product.images?.[0]?.url}
               alt={product.title}
-              sizes="(max-width: 767px) 90vw, 400px"
+              priority
+              sizes="(max-width: 767px) 150px, 380px"
             />
           </div>
 
@@ -244,7 +259,7 @@ export default function QuickViewModal({
                 px-2.5
                 py-1
 
-                text-[8px]
+                text-[9px]
                 font-bold
                 uppercase
                 tracking-[0.1em]
@@ -260,7 +275,8 @@ export default function QuickViewModal({
                 mt-3
 
                 font-display
-                text-[24px]
+                text-[19px]
+                md:text-[24px]
                 font-semibold
                 leading-tight
 
@@ -274,15 +290,17 @@ export default function QuickViewModal({
 
             <p
               className="
-                mt-4
+                mt-2
+                md:mt-4
 
-                text-[22px]
+                text-[18px]
+                md:text-[22px]
                 font-bold
 
                 text-kudlz-primary
               "
             >
-            {formatProductMrp(product) && (<span className="mr-2 text-[13px] text-[#7e7fab] line-through">{formatProductMrp(product)}</span>)}
+            {formatProductMrp(product) && (<span className="mr-2 text-[14px] text-[#7e7fab] line-through">{formatProductMrp(product)}</span>)}
               {formatProductPrice(product)}
             </p>
 
@@ -293,9 +311,10 @@ export default function QuickViewModal({
                 className="
                   mt-3
 
-                  line-clamp-3
+                  line-clamp-2
+                  md:line-clamp-3
 
-                  text-[11px]
+                  text-[12px]
                   leading-5
 
                   text-[#65669b]
@@ -309,7 +328,8 @@ export default function QuickViewModal({
 
             <div
               className="
-                mt-6
+                mt-4
+                md:mt-6
 
                 flex
                 items-center
@@ -359,7 +379,7 @@ export default function QuickViewModal({
                     w-8
 
                     text-center
-                    text-[11px]
+                    text-[12px]
                     font-semibold
 
                     text-[#31337a]
@@ -393,7 +413,7 @@ export default function QuickViewModal({
 
               <button
                 type="button"
-                onClick={quickAdd}
+                onClick={isInCart ? () => { onClose(); router.push("/cart") } : quickAdd}
                 disabled={isAdding || !variantId}
                 className="
                   flex
@@ -409,7 +429,7 @@ export default function QuickViewModal({
 
                   px-4
 
-                  text-[11px]
+                  text-[12px]
                   font-semibold
 
                   text-white
@@ -432,23 +452,25 @@ export default function QuickViewModal({
                     "
                     label="Adding to cart"
                   />
+                ) : isInCart ? (
+                  <Check className="h-4 w-4" aria-hidden="true" />
                 ) : (
                   <ShoppingBag className="h-4 w-4" aria-hidden="true" />
                 )}
-                Add to Cart
+                {isInCart ? "Go to Cart" : "Add to Cart"}
               </button>
             </div>
 
             {/* FULL DETAILS */}
 
-            <Link
+            <Link prefetch={false}
               href={`/product/${product.handle || product.id}`}
               className="
                 mt-5
 
                 w-fit
 
-                text-[10px]
+                text-[11px]
                 font-semibold
 
                 text-[#3b3d80]
@@ -466,6 +488,10 @@ export default function QuickViewModal({
       </div>
     </div>
   )
+  // Scene filters create containing blocks; keep the homepage dialog on the viewport.
+  return typeof document !== "undefined" && document.documentElement.hasAttribute("data-home-vision")
+    ? createPortal(modal, document.body)
+    : modal
 }
 
 

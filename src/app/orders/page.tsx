@@ -53,7 +53,7 @@ import Spinner from "@/components/Spinner"
  *
  * The status logic and the date formatter that used to live here moved to
  * lib/orderStatus.ts when the account overview started showing the same chips
- * against its three most recent orders. Behaviour is unchanged; there is now
+ * against its three most recent orders. Behavior is unchanged; there is now
  * one definition of it instead of two.
  */
 
@@ -184,7 +184,7 @@ export default function OrdersPage() {
             className="
               mt-3
 
-              text-[12px]
+              text-[13px]
 
               text-[#6b6da0]
             "
@@ -206,7 +206,7 @@ export default function OrdersPage() {
         <div>
           <p
             className="
-              text-[10px]
+              text-[11px]
               font-bold
               uppercase
               tracking-[0.15em]
@@ -251,7 +251,7 @@ export default function OrdersPage() {
                 className="
                   mt-1
 
-                  text-[11px]
+                  text-[12px]
                   leading-5
 
                   text-[#4b4d70]
@@ -264,7 +264,7 @@ export default function OrdersPage() {
             {orders.length > 0 && (
               <p
                 className="
-                  text-[10px]
+                  text-[11px]
 
                   text-[#8788b1]
                 "
@@ -318,7 +318,7 @@ export default function OrdersPage() {
                 mt-2
                 max-w-[380px]
 
-                text-[11px]
+                text-[12px]
                 leading-5
 
                 text-[#4b4d70]
@@ -384,7 +384,7 @@ export default function OrdersPage() {
                       px-4
                       py-2
 
-                      text-[10px]
+                      text-[11px]
                       font-semibold
 
                       transition-colors
@@ -466,7 +466,7 @@ export default function OrdersPage() {
                   className="
                     mt-1
 
-                    text-[10px]
+                    text-[11px]
 
                     text-[#7677a6]
                   "
@@ -480,7 +480,7 @@ export default function OrdersPage() {
                   className="
                     mt-4
 
-                    text-[10px]
+                    text-[11px]
                     font-semibold
 
                     text-kudlz-dark
@@ -593,7 +593,7 @@ export default function OrdersPage() {
                             <div>
                               <p
                                 className="
-                                    text-[9px]
+                                    text-[10px]
                                     uppercase
                                     tracking-[0.08em]
 
@@ -607,7 +607,7 @@ export default function OrdersPage() {
                                 className="
                                     mt-0.5
 
-                                    text-[12px]
+                                    text-[13px]
                                     font-semibold
 
                                     text-kudlz-primary
@@ -634,7 +634,7 @@ export default function OrdersPage() {
                                 px-2.5
                                 py-1.5
 
-                                text-[9px]
+                                text-[10px]
                                 font-bold
                                 uppercase
                                 tracking-[0.06em]
@@ -668,7 +668,7 @@ export default function OrdersPage() {
                                 items-center
                                 gap-1.5
 
-                                text-[10px]
+                                text-[11px]
 
                                 text-[#7f80ac]
                               "
@@ -744,7 +744,7 @@ export default function OrdersPage() {
                                             block
                                             truncate
 
-                                            text-[11px]
+                                            text-[12px]
                                             font-semibold
 
                                             text-[#2e3078]
@@ -758,7 +758,7 @@ export default function OrdersPage() {
                                             mt-0.5
                                             block
 
-                                            text-[9px]
+                                            text-[10px]
 
                                             text-[#8182ad]
                                           "
@@ -773,7 +773,7 @@ export default function OrdersPage() {
                                     className="
                                           shrink-0
 
-                                          text-[11px]
+                                          text-[12px]
                                           font-semibold
 
                                           text-[#484988]
@@ -791,7 +791,7 @@ export default function OrdersPage() {
                                 className="
                                     py-3
 
-                                    text-[10px]
+                                    text-[11px]
                                     italic
 
                                     text-[#8f90b7]
@@ -823,7 +823,7 @@ export default function OrdersPage() {
                             <div>
                               <p
                                 className="
-                                    text-[9px]
+                                    text-[10px]
 
                                     text-[#8687b1]
                                   "
@@ -854,7 +854,7 @@ export default function OrdersPage() {
                                   items-center
                                   gap-1
 
-                                  text-[10px]
+                                  text-[11px]
                                   font-semibold
 
                                   text-kudlz-dark

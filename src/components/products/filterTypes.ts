@@ -7,6 +7,7 @@ import { getTagValues, MERCH_TAG_GROUP, TAG_GROUPS, type TagGroup } from "@/lib/
  */
 
 import { Product } from "@/lib/api"
+import { searchWords } from "@/lib/productTitle"
 import { matchesBreedSlug } from "@/lib/breedProducts"
 import { CategoryTree, matchesCategoryFilter } from "@/lib/categoryTree"
 import {
@@ -155,6 +156,8 @@ export type SortKey =
   | "price-asc"
   | "price-desc"
   | "newest"
+  | "name-asc"
+  | "name-desc"
 
 export const SORT_OPTIONS: {
   value: SortKey
@@ -175,6 +178,14 @@ export const SORT_OPTIONS: {
   {
     value: "newest",
     label: "Newest",
+  },
+  {
+    value: "name-asc",
+    label: "Name: A to Z",
+  },
+  {
+    value: "name-desc",
+    label: "Name: Z to A",
   },
 ]
 
@@ -219,15 +230,45 @@ export interface FilterContext {
   medusaCategory: string | null
 }
 
-/** The per-dimension product lists the sidebar counts each group against. */
-export interface FacetProducts {
-  tags: Record<TagGroup, Product[]>
-  petType: Product[]
-  category: Product[]
-  categoryGroup: Product[]
-  breed: Product[]
-  brand: Product[]
-  price: Product[]
+/**
+ * How many results each filter option would give, counted on the server
+ * (lib/productListing.ts) against every OTHER filter already applied.
+ */
+export interface FacetCounts {
+  tags: Record<TagGroup, Record<string, number>>
+  brand: Record<string, number>
+  price: Partial<Record<PriceRangeId, number>>
+}
+
+/*
+ * SEARCHING BY LIFE STAGE ("Senior" in the Dogs / Cats menus links to ?q=senior).
+ *
+ * A plain title substring let in products that merely mention the word and are
+ * meant for a younger animal ("Puppy ... (not for senior dogs)", starter / junior
+ * ranges). For a senior search a product now counts only when its life-stage
+ * tags say senior, or, when it has no life-stage tags, when its title says
+ * senior / mature and does not say it is a puppy / kitten / junior / starter
+ * product. Any other search term keeps the plain title match.
+ */
+const SENIOR_WORDS = /\b(senior|seniors|mature|ageing|aging)\b|\b[78]\+/i
+const YOUNG_WORDS = /\b(puppy|puppies|kitten|kittens|junior|starter|baby|growth)\b/i
+/** Products made for small breeds are not what a senior-dog search is after, so they are left out of it. */
+const SMALL_BREED_WORDS = /\b(small|mini|toy|x[- ]?small)[ -]+(breed|breeds|dog|dogs)\b/i
+
+/*
+ * Every word typed has to appear in the title or the brand, in any order, with
+ * apostrophes ignored ("natures protection" finds "Nature's Protection ...", and
+ * "natures adult" finds adult food whose title no longer repeats the brand).
+ */
+const matchesSearch = (product: Product, needle: string): boolean => {
+  const title = product.title.toLowerCase()
+  const haystack = searchWords(`${product.title} ${getBrand(product) ?? ""}`).join(" ")
+  if (!searchWords(needle).every((word) => haystack.includes(word))) return false
+  if (needle !== "senior" && needle !== "mature") return true
+  if (SMALL_BREED_WORDS.test(title)) return false
+  const stages = getTagValues(product, "life-stage")
+  if (stages.length) return stages.includes("senior")
+  return SENIOR_WORDS.test(title) && !YOUNG_WORDS.test(title)
 }
 
 export const matchesFilters = (
@@ -309,7 +350,8 @@ export const matchesFilters = (
   if (skip !== "price" && filters.priceRange) {
     const range = PRICE_RANGES.find((r) => r.id === filters.priceRange)
     const price = getCheapestPrice(product)
-    if (range && (price === null || price < range.min || price > range.max)) {
+    // Half-open [min, max): a product at exactly ₹500 is in "₹500 to ₹1,000" only, not in "Under ₹500" too.
+    if (range && (price === null || price < range.min || price >= range.max)) {
       return false
     }
   }
@@ -326,7 +368,7 @@ export const matchesFilters = (
   }
 
   const needle = context.search.trim().toLowerCase()
-  if (needle && !product.title.toLowerCase().includes(needle)) return false
+  if (needle && !matchesSearch(product, needle)) return false
 
   return true
 }

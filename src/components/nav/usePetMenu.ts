@@ -1,7 +1,8 @@
 "use client"
 
-import { useMemo } from "react"
+import { useEffect, useMemo, useState } from "react"
 
+import { getMenuCatalogue, type Product } from "@/lib/api"
 import {
   DEPARTMENT_HERO_IMAGE,
   menuStages,
@@ -12,9 +13,28 @@ import {
 import { brandMatcher } from "@/lib/brandStats"
 import { getPetTypes } from "@/lib/productFacets"
 import type { TaxonomyCategory } from "@/lib/taxonomy"
-import { useCatalogue } from "@/lib/useCatalogue"
 import { megaMenuHref, type NavItem } from "@/lib/useNavLinks"
-import { usePetPage } from "@/lib/useSiteContent"
+import { usePageCopy, usePetPage } from "@/lib/useSiteContent"
+
+/** The menu's slim catalogue (getMenuCatalogue): one request per page load, however often the menu opens. */
+function useMenuCatalogue(): { products: Product[]; state: "loading" | "ready" } {
+  const [products, setProducts] = useState<Product[]>([])
+  const [state, setState] = useState<"loading" | "ready">("loading")
+
+  useEffect(() => {
+    let cancelled = false
+    void getMenuCatalogue().then((all) => {
+      if (cancelled) return
+      setProducts(all)
+      setState("ready")
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  return { products, state }
+}
 
 /** Columns the menu draws its own way instead of as a list of category links. */
 const SPECIAL_COLUMNS = new Set(["shop-by-breed", "popular-brands"])
@@ -28,12 +48,13 @@ const SPECIAL_COLUMNS = new Set(["shop-by-breed", "popular-brands"])
  *               narrowed to brands the live catalogue lists for this pet
  *   breeds      Strapi breedGrid, else the breed registry (lib/petMenu)
  *   stages      life stages, linked to their listings
- *   feature     Strapi megaMenuFeature, else the store's first collection
+ *   feature     Strapi megaMenuFeature, else null (no card)
  */
 export function usePetMenu(item: NavItem) {
   const pet = item.pet as DepartmentPet
   const cms = usePetPage(pet)
-  const { products, state } = useCatalogue()
+  const t = usePageCopy("site")
+  const { products, state } = useMenuCatalogue()
 
   return useMemo(() => {
     const menu = item.menu ?? []
@@ -72,10 +93,11 @@ export function usePetMenu(item: NavItem) {
       categories,
       brands,
       breeds: resolveBreeds(pet, cms),
-      stages: menuStages(pet),
-      feature: resolveMenuFeature(pet, cms),
+      // names and ages from Strapi (Page Text "Header & footer", site.menu-stage.<pet>.<id>)
+      stages: menuStages(pet).map((s) => ({ ...s, label: t(`site.menu-stage.${pet}.${s.id}`, s.label), ageRange: t(`site.menu-stage.${pet}.${s.id}.age`, s.ageRange) })),
+      feature: resolveMenuFeature(cms),
     }
-  }, [item, pet, cms, products, state])
+  }, [item, pet, cms, products, state, t])
 }
 
 export type PetMenuData = ReturnType<typeof usePetMenu>

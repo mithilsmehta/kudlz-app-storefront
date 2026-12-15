@@ -28,6 +28,7 @@ import {
   type PetType,
 } from "@/lib/productFacets"
 import { getTagValues } from "@/lib/productTags"
+import { compareTitles } from "@/lib/productTitle"
 
 import {
   ChevronLeft,
@@ -56,6 +57,8 @@ const SORTS = [
   { id: "popular", label: "Popular" },
   { id: "price-asc", label: "Price: low to high" },
   { id: "price-desc", label: "Price: high to low" },
+  { id: "name-asc", label: "Name: A to Z" },
+  { id: "name-desc", label: "Name: Z to A" },
 ] as const
 type SortId = (typeof SORTS)[number]["id"]
 
@@ -95,7 +98,7 @@ const aislesOf = (product: Product): string[] => {
 
 const priceOf = (product: Product) => getCheapestPrice(product) ?? 0
 
-/** 1 2 … 11, keeping the current page and its neighbours visible. */
+/** 1 2 … 11, keeping the current page and its neighbors visible. */
 function pageList(current: number, total: number): (number | "gap")[] {
   const keep = new Set([1, total, current - 1, current, current + 1])
   const out: (number | "gap")[] = []
@@ -206,6 +209,10 @@ export default function ProductShowcase({
       return [...list].sort((a, b) => priceOf(a) - priceOf(b))
     if (sort === "price-desc")
       return [...list].sort((a, b) => priceOf(b) - priceOf(a))
+    if (sort === "name-asc")
+      return [...list].sort((a, b) => compareTitles(a.title, b.title))
+    if (sort === "name-desc")
+      return [...list].sort((a, b) => compareTitles(b.title, a.title))
     return list
   }, [inAisle, stages, brands, bands, query, sort])
 

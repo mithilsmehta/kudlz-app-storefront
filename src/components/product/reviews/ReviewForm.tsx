@@ -260,17 +260,17 @@ export default function ReviewForm({
       className="rounded-[13px] border border-[#e3e3ed] bg-white px-4 py-5 md:px-6 md:py-6"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 id={`${uid}-heading`} className="font-display text-[15px] font-bold text-kudlz-primary md:text-[16px]">
+        <h3 id={`${uid}-heading`} className="font-display text-[16px] font-bold text-kudlz-primary md:text-[16px]">
           Write a review
         </h3>
-        <p className="text-[11.5px] text-[#8283ae]">
+        <p className="text-[12.5px] text-[#8283ae]">
           Posting as <span className="font-semibold text-[#414284]">{reviewerName}</span>
         </p>
       </div>
 
       {/* RATING — native radios, so arrow keys and screen readers work as a group. */}
       <fieldset className="mt-5">
-        <legend className="mb-2 block text-[11px] font-semibold text-[#52538f]">
+        <legend className="mb-2 block text-[12px] font-semibold text-[#52538f]">
           Your rating <span className="text-[#b55b55]" aria-hidden="true">*</span>
         </legend>
         <div className="flex items-center gap-3">
@@ -305,7 +305,7 @@ export default function ReviewForm({
               </label>
             ))}
           </div>
-          <span className="min-w-[70px] text-[12px] font-semibold text-[#414284]" aria-hidden="true">
+          <span className="min-w-[70px] text-[13px] font-semibold text-[#414284]" aria-hidden="true">
             {RATING_LABELS[shown]}
           </span>
         </div>
@@ -314,7 +314,7 @@ export default function ReviewForm({
 
       {/* TITLE */}
       <div className="mt-5">
-        <label htmlFor={`${uid}-title`} className="mb-1.5 block text-[11px] font-semibold text-[#52538f]">
+        <label htmlFor={`${uid}-title`} className="mb-1.5 block text-[12px] font-semibold text-[#52538f]">
           Review title <span className="font-normal text-[#898ab3]">(optional)</span>
         </label>
         <input
@@ -333,7 +333,7 @@ export default function ReviewForm({
 
       {/* BODY */}
       <div className="mt-5">
-        <label htmlFor={`${uid}-body`} className="mb-1.5 block text-[11px] font-semibold text-[#52538f]">
+        <label htmlFor={`${uid}-body`} className="mb-1.5 block text-[12px] font-semibold text-[#52538f]">
           Your review <span className="text-[#b55b55]" aria-hidden="true">*</span>
         </label>
         <textarea
@@ -354,7 +354,7 @@ export default function ReviewForm({
         />
         <div className="mt-1 flex items-start justify-between gap-3">
           {errors.body ? <FieldError id={`${uid}-body-error`}>{errors.body}</FieldError> : <span />}
-          <p id={`${uid}-body-count`} className="shrink-0 pt-1 text-[10.5px] text-[#898ab3]">
+          <p id={`${uid}-body-count`} className="shrink-0 pt-1 text-[11.5px] text-[#898ab3]">
             {bodyLength}/{REVIEW_BODY_MAX}
           </p>
         </div>
@@ -362,7 +362,7 @@ export default function ReviewForm({
 
       {/* MEDIA */}
       <div className="mt-4">
-        <p className="mb-1.5 block text-[11px] font-semibold text-[#52538f]">
+        <p className="mb-1.5 block text-[12px] font-semibold text-[#52538f]">
           Photos & videos <span className="font-normal text-[#898ab3]">(optional)</span>
         </p>
 
@@ -402,7 +402,7 @@ export default function ReviewForm({
 
                   bg-[#f2f3f8]
 
-                  text-[10.5px]
+                  text-[11.5px]
                   font-semibold
                   text-[#595a94]
 
@@ -424,7 +424,7 @@ export default function ReviewForm({
           )}
         </ul>
 
-        <p id={`${uid}-media-hint`} className="mt-2 text-[10.5px] leading-[1.5] text-[#898ab3]">
+        <p id={`${uid}-media-hint`} className="mt-2 text-[11.5px] leading-[1.5] text-[#898ab3]">
           Up to {REVIEW_MEDIA.image.maxCount} photos and {REVIEW_MEDIA.video.maxCount} videos. {REVIEW_MEDIA_HINT}.
         </p>
         {errors.media && <FieldError>{errors.media}</FieldError>}
@@ -458,7 +458,7 @@ export default function ReviewForm({
 
       <ErrorBanner message={submitError} />
 
-      <p className="mt-4 text-[10.5px] leading-[1.6] text-[#898ab3]">
+      <p className="mt-4 text-[11.5px] leading-[1.6] text-[#898ab3]">
         Some reviews are checked by our team before they appear. Please keep it about the product — no links or personal details.
       </p>
 
@@ -467,14 +467,14 @@ export default function ReviewForm({
           type="button"
           onClick={onCancel}
           disabled={submitting}
-          className="h-[46px] rounded-[11px] border border-[#e3e4ed] bg-white px-5 text-[12.5px] font-bold text-[#2f3179] transition-colors hover:border-[#bbbbd3] disabled:opacity-60"
+          className="h-[46px] rounded-[11px] border border-[#e3e4ed] bg-white px-5 text-[13.5px] font-bold text-[#2f3179] transition-colors hover:border-[#bbbbd3] disabled:opacity-60"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={submitting}
-          className="flex h-[46px] items-center justify-center gap-2 rounded-[11px] bg-kudlz-coral px-6 text-[12.5px] font-bold text-kudlz-primary shadow-[0_5px_14px_rgba(255,123,0,0.24)] transition-all hover:bg-[#ff7b00] disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex h-[46px] items-center justify-center gap-2 rounded-[11px] bg-kudlz-coral px-6 text-[13.5px] font-bold text-kudlz-primary shadow-[0_5px_14px_rgba(255,123,0,0.24)] transition-all hover:bg-[#ff7b00] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {submitting ? (
             <>
@@ -492,7 +492,7 @@ export default function ReviewForm({
 
 function FieldError({ id, children }: { id?: string; children: React.ReactNode }) {
   return (
-    <p id={id} role="alert" className="mt-1.5 flex items-start gap-1.5 text-[11px] font-medium text-[#9d4f49]">
+    <p id={id} role="alert" className="mt-1.5 flex items-start gap-1.5 text-[12px] font-medium text-[#9d4f49]">
       <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       {children}
     </p>
@@ -534,7 +534,7 @@ function MediaPreview({
         {item.status === "uploading" && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-white/70">
             <Spinner className="h-4 w-4 text-kudlz-coral-ink" label={`Uploading ${item.file.name}`} />
-            <span className="text-[10px] font-bold text-[#414284]">{Math.round(item.progress * 100)}%</span>
+            <span className="text-[11px] font-bold text-[#414284]">{Math.round(item.progress * 100)}%</span>
           </div>
         )}
 
@@ -543,7 +543,7 @@ function MediaPreview({
             <button
               type="button"
               onClick={onRetry}
-              className="flex items-center gap-1 rounded-full bg-white px-2 py-1 text-[10px] font-bold text-[#9d4f49] shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-coral"
+              className="flex items-center gap-1 rounded-full bg-white px-2 py-1 text-[11px] font-bold text-[#9d4f49] shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-coral"
               aria-label={`Retry uploading ${item.file.name}`}
             >
               <RefreshCw className="h-3 w-3" aria-hidden="true" />
@@ -563,7 +563,7 @@ function MediaPreview({
       </div>
 
       {item.status === "error" ? (
-        <p className="mt-1 line-clamp-3 text-[9.5px] leading-[1.35] text-[#9d4f49]" role="alert">
+        <p className="mt-1 line-clamp-3 text-[10.5px] leading-[1.35] text-[#9d4f49]" role="alert">
           {item.error}
         </p>
       ) : (
@@ -571,7 +571,7 @@ function MediaPreview({
           type="button"
           onClick={onReplace}
           disabled={item.status === "uploading"}
-          className="mt-1 w-full text-center text-[10.5px] font-semibold text-[#595a94] underline-offset-2 hover:text-kudlz-coral-ink hover:underline disabled:opacity-50"
+          className="mt-1 w-full text-center text-[11.5px] font-semibold text-[#595a94] underline-offset-2 hover:text-kudlz-coral-ink hover:underline disabled:opacity-50"
           aria-label={`Replace ${item.file.name}`}
         >
           Replace

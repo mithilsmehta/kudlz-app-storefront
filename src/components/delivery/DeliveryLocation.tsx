@@ -15,6 +15,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { MapPin, ChevronDown, Loader2 } from "@/components/icons"
+import { usePageCopy } from "@/lib/useSiteContent"
 import {
   getServiceability,
   getServiceabilityFromCoords,
@@ -58,6 +59,8 @@ export default function DeliveryLocation({
   /** CMS-editable label shown before any location is detected (Header > deliveryLocationLabel). */
   idleLabel?: string
 }) {
+  // Strapi: Page Text "Header & footer"
+  const t = usePageCopy("site")
   const [open, setOpen] = useState(false)
   /*
    * Two separate flags, not one shared `loading` — GPS detection and pincode
@@ -245,25 +248,25 @@ export default function DeliveryLocation({
         <span className="min-w-0 flex-1 leading-tight">
           {isHeader ? (
             <>
-              <span className="block text-[12px] font-normal text-[#717390]">Deliver to</span>
+              <span className="block text-[13px] font-normal text-[#717390]">{t("site.deliver-to", "Deliver to")}</span>
               <span className="block truncate text-[16px] font-bold text-kudlz-primary">
-                {loading ? "Checking…" : result ? result.serviceable ? [result.city, result.pincode].filter(Boolean).join(" ") : "Not deliverable" : idleLabel}
+                {loading ? t("site.checking", "Checking…") : result ? result.serviceable ? [result.city, result.pincode].filter(Boolean).join(" ") : t("site.not-deliverable", "Not deliverable") : idleLabel}
               </span>
             </>
           ) : loading ? (
-            <span className="block truncate text-[12px] font-medium text-[#5e5f97]">
-              Checking…
+            <span className="block truncate text-[13px] font-medium text-[#5e5f97]">
+              {t("site.checking", "Checking…")}
             </span>
           ) : result ? (
             <span className="block">
-              <span className="block truncate text-[12px] font-semibold text-kudlz-primary">
+              <span className="block truncate text-[13px] font-semibold text-kudlz-primary">
                 {result.serviceable
                   ? isCompact
-                    ? `Deliver to ${result.pincode}${formatLocation(result) ? ` · ${formatLocation(result)}` : ""}`
+                    ? `${t("site.deliver-to", "Deliver to")} ${result.pincode}${formatLocation(result) ? ` · ${formatLocation(result)}` : ""}`
                     : result.pincode
-                  : `${result.pincode ?? "Not deliverable"}`}
+                  : `${result.pincode ?? t("site.not-deliverable", "Not deliverable")}`}
               </span>
-              <span className="block truncate text-[10px] text-[#898ab3]">
+              <span className="block truncate text-[11px] text-[#898ab3]">
                 {!isCompact && result.serviceable && result.eta_days != null
                   ? result.eta_days <= 1
                     ? "Tomorrow"
@@ -272,7 +275,7 @@ export default function DeliveryLocation({
               </span>
             </span>
           ) : (
-            <span className="block truncate text-[12px] font-semibold text-kudlz-primary">
+            <span className="block truncate text-[13px] font-semibold text-kudlz-primary">
               {idleLabel}
             </span>
           )}
@@ -302,7 +305,7 @@ export default function DeliveryLocation({
            * logo — this repeats it in full, since the panel has the room.
            */}
           {result?.serviceable && (
-            <p className="mb-3 text-[12px] leading-snug text-[#5e5f97]">
+            <p className="mb-3 text-[13px] leading-snug text-[#5e5f97]">
               Delivering to <span className="font-semibold text-kudlz-primary">{result.pincode}</span>
               {formatLocation(result) && <>, {formatLocation(result)}</>}
             </p>
@@ -329,7 +332,7 @@ export default function DeliveryLocation({
             className="
               flex w-full items-center justify-center gap-2
               rounded-xl bg-kudlz-primary px-4 py-2.5
-              text-[13px] font-semibold text-white
+              text-[14px] font-semibold text-white
               transition-opacity hover:opacity-90 disabled:opacity-60
             "
           >
@@ -343,7 +346,7 @@ export default function DeliveryLocation({
 
           <div className="my-3 flex items-center gap-3">
             <span className="h-px flex-1 bg-[#f2f3f8]" />
-            <span className="text-[10px] uppercase tracking-[0.1em] text-[#898ab3]">or</span>
+            <span className="text-[11px] uppercase tracking-[0.1em] text-[#898ab3]">or</span>
             <span className="h-px flex-1 bg-[#f2f3f8]" />
           </div>
           */}
@@ -357,7 +360,7 @@ export default function DeliveryLocation({
               maxLength={6}
               className="
                 min-w-0 flex-1 rounded-xl border border-kudlz-border
-                px-3 py-2.5 text-[13px] text-kudlz-primary
+                px-3 py-2.5 text-[14px] text-kudlz-primary
                 outline-none focus:border-[#a6a7c5]
               "
             />
@@ -366,7 +369,7 @@ export default function DeliveryLocation({
               disabled={pincodeLoading}
               className="
                 shrink-0 rounded-xl bg-kudlz-primary px-4 py-2.5
-                text-[13px] font-semibold text-white
+                text-[14px] font-semibold text-white
                 transition-opacity hover:opacity-90 disabled:opacity-60
               "
             >
@@ -374,7 +377,7 @@ export default function DeliveryLocation({
             </button>
           </form>
 
-          {error && <p className="mt-2 text-[11.5px] text-[#b3453a]">{error}</p>}
+          {error && <p className="mt-2 text-[12.5px] text-[#b3453a]">{error}</p>}
         </div>
       )}
     </div>

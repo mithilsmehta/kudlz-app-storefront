@@ -37,7 +37,7 @@ export default function ReadMore({
         type="button"
         onClick={() => setExpanded((v) => !v)}
         aria-expanded={expanded}
-        className="mt-3 text-[13px] font-semibold text-kudlz-primary hover:underline"
+        className="mt-3 text-[14px] font-semibold text-kudlz-primary hover:underline"
       >
         {expanded ? "Show less" : "Read more"}
       </button>

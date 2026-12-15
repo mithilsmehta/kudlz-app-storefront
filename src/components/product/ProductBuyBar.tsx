@@ -6,11 +6,11 @@
  * The redesign puts all three side by side instead of stacking a quantity block
  * above a single full-width button, and the same row has to render twice per
  * page — once in the buy box, once in the pinned mobile bar (where the stepper
- * is left out for room). Both detail pages drive it, so the cart behaviour each
+ * is left out for room). Both detail pages drive it, so the cart behavior each
  * of them already had is passed in rather than reimplemented here:
  *
  * - `inCartQty` > 0 turns the primary button into "Go to Cart", the existing
- *   behaviour on the real-catalogue page.
+ *   behavior on the real-catalogue page.
  * - `justAdded` shows the momentary "Added to cart" confirmation the demo
  *   catalogue page uses, because those items have no Medusa line to detect.
  *
@@ -19,6 +19,7 @@
  * worse than no button.
  */
 
+import { usePageCopy } from "@/lib/useSiteContent"
 import { Check, Minus, Plus, ShoppingBag } from "@/components/icons"
 import Spinner from "@/components/Spinner"
 import type { ReactNode } from "react"
@@ -62,6 +63,7 @@ export default function ProductBuyBar({
   layout?: "default" | "reference"
   wishlist?: ReactNode
 }) {
+  const t = usePageCopy("shop")
   const isInCart = inCartQty > 0
   const busy = isAdding || isBuying
 
@@ -97,7 +99,7 @@ export default function ProductBuyBar({
             type="button"
             onClick={() => onQuantityChange(Math.max(1, quantity - 1))}
             disabled={quantity <= 1}
-            aria-label="Decrease quantity"
+            aria-label={t("shop.product.decrease-quantity", "Decrease quantity")}
             className="
               flex
               h-full
@@ -126,7 +128,7 @@ export default function ProductBuyBar({
 
               text-center
 
-              text-[13px]
+              text-[14px]
               font-bold
 
               text-kudlz-primary
@@ -143,7 +145,7 @@ export default function ProductBuyBar({
                 : onQuantityChange(Math.min(maxQuantity, quantity + 1))
             }
             disabled={quantity >= maxQuantity && !onLimitReached}
-            aria-label="Increase quantity"
+            aria-label={t("shop.product.increase-quantity", "Increase quantity")}
             className={`
               flex
               h-full
@@ -185,7 +187,7 @@ export default function ProductBuyBar({
 
           px-4
 
-          text-[12.5px]
+          text-[13.5px]
           font-bold
 
           transition-all
@@ -197,24 +199,24 @@ export default function ProductBuyBar({
         `}
       >
         {isAdding ? (
-          <Spinner className="h-4 w-4 text-kudlz-coral-ink" label="Adding to cart" />
+          <Spinner className="h-4 w-4 text-kudlz-coral-ink" label={t("shop.product.adding", "Adding to cart")} />
         ) : isInCart ? (
           <>
             <Check className="h-4 w-4" aria-hidden="true" />
-            Go to Cart
-            <span className="text-[10.5px] font-medium opacity-80">
+            {t("shop.product.go-to-cart", "Go to Cart")}
+            <span className="text-[11.5px] font-medium opacity-80">
               ({inCartQty})
             </span>
           </>
         ) : justAdded ? (
           <>
             <Check className="h-4 w-4" aria-hidden="true" />
-            Added to cart
+            {t("shop.product.added", "Added to cart")}
           </>
         ) : (
           <>
             <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-            Add to bag
+            {t("shop.product.add-to-bag", "Add to bag")}
           </>
         )}
       </button>
@@ -245,7 +247,7 @@ export default function ProductBuyBar({
 
             px-4
 
-            text-[12.5px]
+            text-[13.5px]
             font-bold
 
             text-white
@@ -261,9 +263,9 @@ export default function ProductBuyBar({
           `}
         >
           {isBuying ? (
-            <Spinner className="h-4 w-4 text-white" label="Starting checkout" />
+            <Spinner className="h-4 w-4 text-white" label={t("shop.product.starting-checkout", "Starting checkout")} />
           ) : (
-            "Buy now"
+            t("shop.product.buy-now", "Buy now")
           )}
         </button>
       )}

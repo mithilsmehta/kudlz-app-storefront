@@ -19,7 +19,7 @@ export default function SubscriptionsPage() {
   return (
     <ProfilePage accountSection={{
       title: "Subscriptions",
-      description: "Their favourites, right on time. A little less remembering, a little more together.",
+      description: "Their favorites, right on time. A little less remembering, a little more together.",
       content: isReady ? <Subscriptions /> : <div className="pf-section-loading"><Spinner label="Loading subscriptions" /></div>,
     }} />
   )

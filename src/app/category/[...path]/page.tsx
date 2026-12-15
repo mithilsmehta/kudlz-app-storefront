@@ -139,6 +139,13 @@ async function redirectToLiveCategory(pets: { pet: "dogs" | "cats" }[], path: st
 
 const composeSeoHandle = (categorySlug: string, itemSlug: string) => `${categorySlug}-${itemSlug}`
 
+/**
+ * The meta title, description and keywords of /category/dog and /category/cat come from
+ * the Category SEO entries "category-dog" and "category-cat": the "dog" and "cat" entries
+ * belong to /dog and /cat, which have their own SEO. Intro copy and FAQs still use "dog"/"cat".
+ */
+const metaSeoHandle = (slug: string) => (slug === "dog" || slug === "cat" ? `category-${slug}` : slug)
+
 /* Unknown paths 404 here as well as in the page. loading.tsx makes the page
    stream, and a notFound() thrown after streaming starts can only send 200;
    metadata resolves first (always, for crawlers), so this keeps the real
@@ -156,7 +163,7 @@ export async function generateMetadata({
     const staticEntry = findCategoryLandingPage(slug)
     if (staticEntry) {
       await redirectToLiveCategory(staticEntry.pets, path)
-      const categorySeo = await getCategorySeo(slug)
+      const categorySeo = await getCategorySeo(metaSeoHandle(slug))
       const seo = categorySeo?.seo
       const petLabel =
         staticEntry.pets.length === 1
@@ -166,7 +173,7 @@ export async function generateMetadata({
           : "Dogs & Cats"
 
       return {
-        title: seo?.metaTitle || `${staticEntry.name} for ${petLabel} | Kudlz`,
+        title: seo?.metaTitle ? { absolute: seo.metaTitle } : `${staticEntry.name} for ${petLabel} | Kudlz`,
         description:
           seo?.metaDescription ||
           `Shop ${staticEntry.name.toLowerCase()} for ${petLabel.toLowerCase()}: curated picks across every brand Kudlz stocks, with reviews and fast delivery.`,
@@ -179,12 +186,12 @@ export async function generateMetadata({
 
     const live = await resolveLiveCategory(slug, false)
     if (live) {
-      const categorySeo = await getCategorySeo(slug)
+      const categorySeo = await getCategorySeo(metaSeoHandle(slug))
       const seo = categorySeo?.seo
       const petLabel = live.node.pets.length === 1 ? (live.node.pets[0] === "dogs" ? "Dogs" : "Cats") : "Dogs & Cats"
 
       return {
-        title: seo?.metaTitle || `${live.node.name} for ${petLabel} | Kudlz`,
+        title: seo?.metaTitle ? { absolute: seo.metaTitle } : `${live.node.name} for ${petLabel} | Kudlz`,
         description:
           seo?.metaDescription ||
           `Shop ${live.node.name.toLowerCase()} for ${petLabel.toLowerCase()}: curated picks across every brand Kudlz stocks, with reviews and fast delivery.`,
@@ -211,7 +218,7 @@ export async function generateMetadata({
       entry.pets.length === 1 ? (entry.pets[0].pet === "dogs" ? "Dogs" : "Cats") : "Dogs & Cats"
 
     return {
-      title: seo?.metaTitle || `${entry.name} for ${petLabel} | Kudlz`,
+      title: seo?.metaTitle ? { absolute: seo.metaTitle } : `${entry.name} for ${petLabel} | Kudlz`,
       description:
         seo?.metaDescription ||
         `Shop ${entry.name.toLowerCase()} for ${petLabel.toLowerCase()}: part of our ${entry.categoryName.toLowerCase()} range, with reviews and fast delivery.`,
@@ -257,6 +264,8 @@ async function StaticCategoryPage({
     )),
   ])
   const faqs = categorySeo?.faqs ?? []
+  // Nothing in stock under this category: remove the page instead of showing it empty.
+  if (productsByPet.every((list) => list.length === 0)) notFound()
 
   return (
     <div className="bg-[var(--kudlz-bg)] pb-4">
@@ -276,7 +285,7 @@ async function StaticCategoryPage({
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: entry.name }]} />
       </div>
 
-      <section className="border-b border-[#f2f3f8] bg-[#f2f3f8] py-8 md:py-10">
+      <section className="page-intro border-b border-[#f2f3f8] bg-[#f2f3f8] py-8 md:py-10">
         <div className="kudlz-container">
           <h1
             className="text-[clamp(28px,4.2vw,42px)] font-semibold leading-[1.05] text-kudlz-primary"
@@ -286,11 +295,11 @@ async function StaticCategoryPage({
           </h1>
 
           {categorySeo?.heroIntro ? (
-            <p className="mt-3 max-w-[70ch] text-[14px] leading-relaxed text-[#8283ae]">
+            <p className="mt-3 max-w-[70ch] text-[15px] leading-relaxed text-[#8283ae]">
               {categorySeo.heroIntro}
             </p>
           ) : (
-            <p className="mt-3 max-w-[70ch] text-[14px] leading-relaxed text-[#8283ae]">
+            <p className="mt-3 max-w-[70ch] text-[15px] leading-relaxed text-[#8283ae]">
               Everything under {entry.name.toLowerCase()}
               {pets.length === 1
                 ? ` for ${pets[0].pet === "dogs" ? "dogs" : "cats"}`
@@ -301,10 +310,10 @@ async function StaticCategoryPage({
 
           <div className="mt-6 flex flex-wrap gap-3">
             {dedupeBySlug(pets.flatMap(({ category }) => category.items)).map((item) => (
-              <Link
+              <Link prefetch={false}
                 key={item.slug}
                 href={withPet(`/category/${slug}/${item.slug}`, scope)}
-                className="rounded-full border border-[#dddee9] bg-white px-4 py-2 text-[13px] font-semibold text-kudlz-primary transition-colors hover:border-kudlz-primary"
+                className="rounded-full border border-[#dddee9] bg-white px-4 py-2 text-[14px] font-semibold text-kudlz-primary transition-colors hover:border-kudlz-primary"
               >
                 {item.name}
               </Link>
@@ -366,6 +375,7 @@ async function StaticSubcategoryPage({
     )),
   ])
   const faqs = categorySeo?.faqs ?? []
+  if (productsByPet.every((list) => list.length === 0)) notFound()
 
   return (
     <div className="bg-[var(--kudlz-bg)] pb-4">
@@ -402,11 +412,11 @@ async function StaticSubcategoryPage({
           </h1>
 
           {categorySeo?.heroIntro ? (
-            <p className="mt-3 max-w-[70ch] text-[14px] leading-relaxed text-[#8283ae]">
+            <p className="mt-3 max-w-[70ch] text-[15px] leading-relaxed text-[#8283ae]">
               {categorySeo.heroIntro}
             </p>
           ) : (
-            <p className="mt-3 max-w-[70ch] text-[14px] leading-relaxed text-[#8283ae]">
+            <p className="mt-3 max-w-[70ch] text-[15px] leading-relaxed text-[#8283ae]">
               Part of {parentCategory?.name ?? entry.categoryName}
               {pets.length === 1
                 ? ` for ${pets[0].pet === "dogs" ? "dogs" : "cats"}`
@@ -439,10 +449,10 @@ async function StaticSubcategoryPage({
 
           <div className="no-scrollbar -mx-4 mt-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
             {siblings.map((sibling) => (
-              <Link
+              <Link prefetch={false}
                 key={sibling.slug}
                 href={`/category/${slug}/${sibling.slug}`}
-                className="flex shrink-0 items-center rounded-[14px] border border-[#dddee9] bg-white px-4 py-3 text-[13px] font-semibold text-kudlz-primary transition hover:border-kudlz-primary hover:bg-[#f2f3f8]"
+                className="flex shrink-0 items-center rounded-[14px] border border-[#dddee9] bg-white px-4 py-3 text-[14px] font-semibold text-kudlz-primary transition hover:border-kudlz-primary hover:bg-[#f2f3f8]"
               >
                 {sibling.name}
               </Link>
@@ -460,14 +470,14 @@ async function StaticSubcategoryPage({
             >
               Looking for something else?
             </h2>
-            <p className="mt-1.5 max-w-[56ch] text-[13px] leading-relaxed text-white/80">
+            <p className="mt-1.5 max-w-[56ch] text-[14px] leading-relaxed text-white/80">
               Browse all of {entry.categoryName.toLowerCase()}, or the whole
               catalogue with filters for price, brand and rating.
             </p>
           </div>
-          <Link
+          <Link prefetch={false}
             href={`/category/${slug}`}
-            className="inline-flex shrink-0 items-center gap-2 rounded-[10px] bg-white px-5 py-3 text-[13.5px] font-semibold text-kudlz-primary transition hover:bg-white/90"
+            className="inline-flex shrink-0 items-center gap-2 rounded-[10px] bg-white px-5 py-3 text-[14.5px] font-semibold text-kudlz-primary transition hover:bg-white/90"
           >
             All {entry.categoryName}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -493,6 +503,12 @@ async function LiveCategoryPageView({ live, scope }: { live: LiveCategoryPage; s
   const faqs = categorySeo?.faqs ?? []
 
   const petLabel = pets.length === 1 ? (pets[0] === "dogs" ? "Dogs" : "Cats") : "Dogs & Cats"
+
+  // Nothing in stock for the pet(s) shown: remove the page instead of showing "Nothing stocked here yet".
+  if (pets.every((pet) => liveCategoryProducts(live, pet).length === 0)) notFound()
+  // A subcategory the channel's menu counts as empty is not offered as a shortcut.
+  const subtotal = (n: typeof node): number => n.count + n.children.reduce((sum, c) => sum + subtotal(c), 0)
+  const visibleChildren = live.inMenu ? node.children.filter((child) => subtotal(child) > 0) : node.children
 
   const crumbTrail = [
     { name: "Home", path: "/" },
@@ -530,18 +546,18 @@ async function LiveCategoryPageView({ live, scope }: { live: LiveCategoryPage; s
             {node.name}
           </h1>
 
-          <p className="mt-3 max-w-[70ch] text-[14px] leading-relaxed text-[#8283ae]">
+          <p className="mt-3 max-w-[70ch] text-[15px] leading-relaxed text-[#8283ae]">
             {categorySeo?.heroIntro ||
               `Everything under ${node.name.toLowerCase()} for ${petLabel.toLowerCase()}, picked from every brand Kudlz stocks.`}
           </p>
 
-          {node.children.length > 0 && (
+          {visibleChildren.length > 0 && (
             <nav aria-label={`${node.name} subcategories`} className="mt-6 flex flex-wrap gap-2.5">
-              {node.children.map((child) => (
-                <Link
+              {visibleChildren.map((child) => (
+                <Link prefetch={false}
                   key={child.handle}
                   href={withPet(`/category/${child.handle}`, scope)}
-                  className="rounded-full border border-[#dddee9] bg-white px-4 py-2.5 text-[13px] font-semibold text-kudlz-primary transition-colors hover:border-kudlz-primary hover:bg-[#f2f3f8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6a6b9e]"
+                  className="rounded-full border border-[#dddee9] bg-white px-4 py-2.5 text-[14px] font-semibold text-kudlz-primary transition-colors hover:border-kudlz-primary hover:bg-[#f2f3f8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6a6b9e]"
                 >
                   {child.name}
                 </Link>
@@ -570,12 +586,12 @@ async function LiveCategoryPageView({ live, scope }: { live: LiveCategoryPage; s
                 <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#f2f3f8] text-[#6a6b9e]">
                   <PawPrint className="h-6 w-6" aria-hidden="true" />
                 </div>
-                <p className="text-[15px] font-semibold text-kudlz-primary">Nothing stocked here yet</p>
-                <p className="mx-auto mt-2 max-w-[52ch] text-[13px] leading-relaxed text-[#8283ae]">
+                <p className="text-[16px] font-semibold text-kudlz-primary">Nothing stocked here yet</p>
+                <p className="mx-auto mt-2 max-w-[52ch] text-[14px] leading-relaxed text-[#8283ae]">
                   We haven&apos;t brought in products for {node.name.toLowerCase()} so far.
                   The full {pet === "dogs" ? "dog" : "cat"} range is still worth a look.
                 </p>
-                <Link href={`/products?pet=${pet}`} className="kudlz-button-primary mt-5">
+                <Link prefetch={false} href={`/products?pet=${pet}`} className="kudlz-button-primary mt-5">
                   Browse all {pet === "dogs" ? "dog" : "cat"} products
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
@@ -584,12 +600,12 @@ async function LiveCategoryPageView({ live, scope }: { live: LiveCategoryPage; s
               <div>
                 <div className={LISTING_GRID}>
                   {products.slice(0, 12).map((product) => (
-                    <ProductCard key={product.id} product={product} pet={pet} />
+                    <ProductCard variant="reference" key={product.id} product={product} pet={pet} />
                   ))}
                 </div>
 
                 <div className="mt-6 flex justify-center">
-                  <Link
+                  <Link prefetch={false}
                     href={`/products?pet=${pet}&c=${encodeURIComponent(node.handle)}`}
                     className="flex items-center gap-2 rounded-full border border-kudlz-primary px-6 py-2.5 text-sm font-semibold text-kudlz-primary transition-colors hover:bg-kudlz-primary hover:text-white"
                   >
@@ -622,14 +638,14 @@ function BackToCatalogue() {
           >
             Looking for something else?
           </h2>
-          <p className="mt-1.5 max-w-[56ch] text-[13px] leading-relaxed text-white/80">
+          <p className="mt-1.5 max-w-[56ch] text-[14px] leading-relaxed text-white/80">
             Browse the whole catalogue with filters for price, brand, rating and
             category.
           </p>
         </div>
-        <Link
+        <Link prefetch={false}
           href="/products"
-          className="inline-flex shrink-0 items-center gap-2 rounded-[10px] bg-white px-5 py-3 text-[13.5px] font-semibold text-kudlz-primary transition hover:bg-white/90"
+          className="inline-flex shrink-0 items-center gap-2 rounded-[10px] bg-white px-5 py-3 text-[14.5px] font-semibold text-kudlz-primary transition hover:bg-white/90"
         >
           Browse &amp; filter
           <ArrowRight className="h-4 w-4" aria-hidden="true" />

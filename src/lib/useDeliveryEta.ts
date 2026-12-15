@@ -58,7 +58,8 @@ export function useDeliveryEta(pincode?: string | null): Date | null {
         }
 
         const eta = new Date()
-        eta.setDate(eta.getDate() + result.eta_days)
+        // Promise is 5–6 days: never earlier than day 5, and the date shown is the end of that window.
+        eta.setDate(eta.getDate() + Math.max(Math.ceil(result.eta_days), 5) + 1)
         setDate(eta)
       })
       .catch(() => {

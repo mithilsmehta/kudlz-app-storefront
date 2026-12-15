@@ -17,6 +17,7 @@
  * including one still awaiting moderation — needs their token.
  */
 
+import { usePageCopy } from "@/lib/useSiteContent"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useCallback, useEffect, useId, useRef, useState } from "react"
@@ -24,6 +25,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react"
 import {
   deleteProductReview,
   fetchProductReviews,
+  hasPurchasedProduct,
   type OwnProductReview,
   type ProductReview,
   type ProductReviewSummary,
@@ -38,7 +40,7 @@ import ConfirmDialog from "@/components/ConfirmDialog"
 import ErrorBanner from "@/components/ErrorBanner"
 import SuccessBanner from "@/components/SuccessBanner"
 import Spinner from "@/components/Spinner"
-import { BadgeCheck, Clock, MessageCircle, Trash2, XCircle } from "@/components/icons"
+import { BadgeCheck, Clock, MessageCircle, ShoppingBag, Trash2, XCircle } from "@/components/icons"
 
 const PAGE_SIZE = 5
 
@@ -62,6 +64,7 @@ export default function ProductReviews({
   initial?: ProductReviewSummary | null
   className?: string
 }) {
+  const t = usePageCopy("shop")
   const uid = useId()
   const pathname = usePathname()
   const { user, isLoading: authLoading } = useAuth()
@@ -79,6 +82,8 @@ export default function ProductReviews({
   const [loadError, setLoadError] = useState<string | null>(null)
 
   const [writing, setWriting] = useState(false)
+  /** Only buyers may review — same rule as the iOS app. */
+  const [purchase, setPurchase] = useState<"checking" | "yes" | "no" | "error">("checking")
   const [notice, setNotice] = useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -109,7 +114,7 @@ export default function ProductReviews({
       try {
         await load(nextSort, 0)
       } catch (e) {
-        setLoadError(e instanceof Error ? e.message : "Reviews could not be loaded.")
+        setLoadError(e instanceof Error ? e.message : t("shop.reviews.load-error", "Reviews could not be loaded."))
       } finally {
         setLoading(false)
       }
@@ -124,7 +129,22 @@ export default function ProductReviews({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [productId, user?.id, authLoading])
 
-  const onSort = (next: ReviewSort) => {
+  const checkPurchase = useCallback(async () => {
+    if (!user) return
+    setPurchase("checking")
+    try {
+      setPurchase((await hasPurchasedProduct(productId)) ? "yes" : "no")
+    } catch {
+      setPurchase("error")
+    }
+  }, [productId, user])
+
+  useEffect(() => {
+    if (!authLoading && user) checkPurchase()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [productId, user?.id, authLoading])
+
+  const onSort =(next: ReviewSort) => {
     setSort(next)
     reload(next)
   }
@@ -135,7 +155,7 @@ export default function ProductReviews({
     try {
       await load(sort, reviews.length)
     } catch (e) {
-      setLoadError(e instanceof Error ? e.message : "More reviews could not be loaded.")
+      setLoadError(e instanceof Error ? e.message : t("shop.reviews.more-error", "More reviews could not be loaded."))
     } finally {
       setLoadingMore(false)
     }
@@ -146,8 +166,8 @@ export default function ProductReviews({
     setOwn(review)
     setNotice(
       review.status === "published"
-        ? "Thanks, your review is live."
-        : "Thanks, your review has been received and will appear once our team has checked it.",
+        ? t("shop.reviews.thanks-live", "Thanks, your review is live.")
+        : t("shop.reviews.thanks-pending", "Thanks, your review has been received and will appear once our team has checked it."),
     )
     // Pull in the new summary (a published review changes the average).
     if (review.status === "published") reload(sort)
@@ -162,10 +182,10 @@ export default function ProductReviews({
     try {
       await deleteProductReview(productId, own.id)
       setOwn(null)
-      setNotice("Your review has been deleted.")
+      setNotice(t("shop.reviews.deleted", "Your review has been deleted."))
       reload(sort)
     } catch (e) {
-      setDeleteError(e instanceof Error ? e.message : "Your review could not be deleted.")
+      setDeleteError(e instanceof Error ? e.message : t("shop.reviews.delete-error", "Your review could not be deleted."))
     } finally {
       setDeleting(false)
     }
@@ -176,7 +196,28 @@ export default function ProductReviews({
   const loginHref = `/login?next=${encodeURIComponent(`${pathname}#product-reviews`)}`
 
   const writeButton = !own && !writing && (
-    user ? (
+    !user ? (
+      <Link prefetch={false} href={loginHref} className={primaryButton}>
+        {t("shop.reviews.sign-in", "Sign in to write a review")}
+      </Link>
+    ) : purchase === "checking" ? null : purchase === "no" ? (
+      <div className="flex items-start gap-2.5 text-[13px] leading-[1.6] text-[#5d5e96]">
+        <ShoppingBag className="mt-0.5 h-4 w-4 shrink-0 text-[#8283ae]" aria-hidden="true" />
+        <p>
+          {t(
+            "shop.reviews.buyers-only",
+            "Only customers who have bought this product can review it. Once you have ordered it, you can share how it went here.",
+          )}
+        </p>
+      </div>
+    ) : purchase === "error" ? (
+      <p className="text-[13px] text-[#9d4f49]">
+        {t("shop.reviews.purchase-check-error", "We couldn't check your orders for this product.")}{" "}
+        <button type="button" onClick={checkPurchase} className="font-bold underline underline-offset-2">
+          {t("shop.reviews.try-again", "Try again")}
+        </button>
+      </p>
+    ) : (
       <button
         type="button"
         onClick={() => {
@@ -185,12 +226,8 @@ export default function ProductReviews({
         }}
         className={primaryButton}
       >
-        Write a review
+        {t("shop.reviews.write", "Write a review")}
       </button>
-    ) : (
-      <Link href={loginHref} className={primaryButton}>
-        Sign in to write a review
-      </Link>
     )
   )
 
@@ -209,7 +246,7 @@ export default function ProductReviews({
           md:text-[17.5px]
         "
       >
-        Ratings & reviews
+        {t("shop.reviews.heading", "Ratings & reviews")}
       </h2>
 
       {/* ========================================================
@@ -223,12 +260,12 @@ export default function ProductReviews({
             <div className="mt-2">
               <StarRating rating={average} className="h-3.5 w-3.5" />
             </div>
-            <p className="mt-1.5 text-[11px] text-[#8283ae]">
-              Based on {count.toLocaleString("en-IN")} {count === 1 ? "review" : "reviews"}
+            <p className="mt-1.5 text-[12px] text-[#8283ae]">
+              {t("shop.reviews.based-on", "Based on")} {count.toLocaleString("en-IN")} {count === 1 ? t("shop.reviews.review", "review") : t("shop.reviews.reviews", "reviews")}
             </p>
           </div>
 
-          <ul className="max-w-[420px] space-y-1.5" aria-label="Rating distribution">
+          <ul className="max-w-[420px] space-y-1.5" aria-label={t("shop.reviews.distribution", "Rating distribution")}>
             {(["5", "4", "3", "2", "1"] as const).map((star) => {
               const n = distribution[star] ?? 0
               const pct = count ? Math.round((n / count) * 100) : 0
@@ -238,13 +275,13 @@ export default function ProductReviews({
                   className="grid grid-cols-[34px_minmax(0,1fr)_34px] items-center gap-2.5"
                   aria-label={`${star} star: ${n} ${n === 1 ? "review" : "reviews"} (${pct}%)`}
                 >
-                  <span className="text-[11.5px] font-semibold text-[#414284]" aria-hidden="true">
+                  <span className="text-[12.5px] font-semibold text-[#414284]" aria-hidden="true">
                     {star} ★
                   </span>
                   <span className="h-2 overflow-hidden rounded-full bg-[#e8e8f0]" aria-hidden="true">
                     <span className="block h-full rounded-full bg-[#ff7b00]" style={{ width: `${pct}%` }} />
                   </span>
-                  <span className="text-right text-[11px] text-[#8283ae]" aria-hidden="true">
+                  <span className="text-right text-[12px] text-[#8283ae]" aria-hidden="true">
                     {n}
                   </span>
                 </li>
@@ -258,9 +295,9 @@ export default function ProductReviews({
           <div className="mt-4 flex items-start gap-3 rounded-[13px] border border-dashed border-[#d9dae7] bg-[#f2f3f8] px-5 py-4">
             <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-kudlz-coral-ink" aria-hidden="true" />
             <div>
-              <p className="text-[12.5px] font-bold text-kudlz-primary">No reviews yet</p>
-              <p className="mt-0.5 text-[12px] leading-[1.6] text-[#5d5e96]">
-                Tried this with your pet? Be the first to share how it went.
+              <p className="text-[13.5px] font-bold text-kudlz-primary">{t("shop.reviews.none", "No reviews yet")}</p>
+              <p className="mt-0.5 text-[13px] leading-[1.6] text-[#5d5e96]">
+                {t("shop.reviews.none-line", "Tried this with your pet? Be the first to share how it went.")}
               </p>
             </div>
           </div>
@@ -295,10 +332,10 @@ export default function ProductReviews({
           ref={ownCardRef}
           tabIndex={-1}
           className="mt-5 rounded-[13px] border border-[#d9dae7] bg-[#f2f3f8] px-5 py-4 outline-none"
-          aria-label="Your review"
+          aria-label={t("shop.reviews.yours", "Your review")}
         >
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#5f6097]">Your review</p>
+            <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#5f6097]">{t("shop.reviews.yours", "Your review")}</p>
             <OwnStatus review={own} />
           </div>
           <ReviewBody review={own} />
@@ -307,10 +344,10 @@ export default function ProductReviews({
               type="button"
               onClick={() => setConfirmDelete(true)}
               disabled={deleting}
-              className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[#9d4f49] hover:underline disabled:opacity-60"
+              className="flex items-center gap-1.5 text-[12.5px] font-semibold text-[#9d4f49] hover:underline disabled:opacity-60"
             >
-              {deleting ? <Spinner className="h-3.5 w-3.5 text-[#9d4f49]" label="Deleting review" /> : <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
-              Delete review
+              {deleting ? <Spinner className="h-3.5 w-3.5 text-[#9d4f49]" label={t("shop.reviews.deleting", "Deleting review")} /> : <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
+              {t("shop.reviews.delete", "Delete review")}
             </button>
           </div>
           <ErrorBanner message={deleteError} />
@@ -323,18 +360,18 @@ export default function ProductReviews({
 
       {count > 1 && (
         <div className="mt-6 flex items-center justify-end gap-2">
-          <label htmlFor={`${uid}-sort`} className="text-[11.5px] font-semibold text-[#52538f]">
-            Sort by
+          <label htmlFor={`${uid}-sort`} className="text-[12.5px] font-semibold text-[#52538f]">
+            {t("shop.reviews.sort-by", "Sort by")}
           </label>
           <select
             id={`${uid}-sort`}
             value={sort}
             onChange={(e) => onSort(e.target.value as ReviewSort)}
-            className="h-9 rounded-[10px] border border-[#e3e4ed] bg-white px-3 text-[12px] font-medium text-[#101264] outline-none focus:border-[#4e508d] focus:ring-2 focus:ring-[#4e508d]/10"
+            className="h-9 rounded-[10px] border border-[#e3e4ed] bg-white px-3 text-[13px] font-medium text-[#101264] outline-none focus:border-[#4e508d] focus:ring-2 focus:ring-[#4e508d]/10"
           >
             {(Object.keys(SORT_LABELS) as ReviewSort[]).map((key) => (
               <option key={key} value={key}>
-                {SORT_LABELS[key]}
+                {key === "newest" ? t("shop.reviews.sort-newest", SORT_LABELS[key]) : key === "highest" ? t("shop.reviews.sort-highest", SORT_LABELS[key]) : t("shop.reviews.sort-lowest", SORT_LABELS[key])}
               </option>
             ))}
           </select>
@@ -343,7 +380,7 @@ export default function ProductReviews({
 
       {loading && reviews.length === 0 ? (
         <div className="mt-6 flex justify-center py-6">
-          <Spinner className="h-5 w-5 text-kudlz-coral-ink" label="Loading reviews" />
+          <Spinner className="h-5 w-5 text-kudlz-coral-ink" label={t("shop.reviews.loading", "Loading reviews")} />
         </div>
       ) : (
         visibleReviews.length > 0 && (
@@ -363,9 +400,9 @@ export default function ProductReviews({
           <button
             type="button"
             onClick={() => (reviews.length ? onLoadMore() : reload(sort))}
-            className="mt-2 text-[12px] font-semibold text-kudlz-coral-ink hover:underline"
+            className="mt-2 text-[13px] font-semibold text-kudlz-coral-ink hover:underline"
           >
-            Try again
+            {t("shop.reviews.try-again", "Try again")}
           </button>
         </div>
       )}
@@ -376,19 +413,19 @@ export default function ProductReviews({
             type="button"
             onClick={onLoadMore}
             disabled={loadingMore}
-            className="flex h-[42px] items-center gap-2 rounded-[11px] border border-[#e3e4ed] bg-white px-5 text-[12.5px] font-bold text-[#2f3179] transition-colors hover:border-[#bbbbd3] disabled:opacity-60"
+            className="flex h-[42px] items-center gap-2 rounded-[11px] border border-[#e3e4ed] bg-white px-5 text-[13.5px] font-bold text-[#2f3179] transition-colors hover:border-[#bbbbd3] disabled:opacity-60"
           >
-            {loadingMore && <Spinner className="h-4 w-4 text-kudlz-coral-ink" label="Loading more reviews" />}
-            Show more reviews
+            {loadingMore && <Spinner className="h-4 w-4 text-kudlz-coral-ink" label={t("shop.reviews.loading-more", "Loading more reviews")} />}
+            {t("shop.reviews.show-more", "Show more reviews")}
           </button>
         </div>
       )}
 
       <ConfirmDialog
         open={confirmDelete}
-        title="Delete your review?"
-        message="Your rating, review and any photos or videos will be removed. You can write a new review afterwards."
-        confirmLabel="Delete"
+        title={t("shop.reviews.delete-title", "Delete your review?")}
+        message={t("shop.reviews.delete-message", "Your rating, review and any photos or videos will be removed. You can write a new review afterwards.")}
+        confirmLabel={t("shop.reviews.delete-confirm", "Delete")}
         destructive
         onConfirm={onDelete}
         onCancel={() => setConfirmDelete(false)}
@@ -409,7 +446,7 @@ const primaryButton = `
 
   px-5
 
-  text-[12.5px]
+  text-[13.5px]
   font-bold
   text-kudlz-primary
 
@@ -435,6 +472,7 @@ function displayName(first?: string, last?: string): string {
 }
 
 function ReviewBody({ review }: { review: ProductReview }) {
+  const t = usePageCopy("shop")
   const name = review.reviewer_name || "KUDLZ customer"
   const date = formatReviewDate(review.created_at)
 
@@ -442,10 +480,10 @@ function ReviewBody({ review }: { review: ProductReview }) {
     <article>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <StarRating rating={review.rating} className="h-3.5 w-3.5" />
-        {review.title && <h3 className="text-[12.5px] font-bold text-kudlz-primary">{review.title}</h3>}
+        {review.title && <h3 className="text-[13.5px] font-bold text-kudlz-primary">{review.title}</h3>}
       </div>
 
-      <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#8283ae]">
+      <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-[#8283ae]">
         <span className="font-semibold text-[#414284]">{name}</span>
         {date && (
           <>
@@ -456,13 +494,13 @@ function ReviewBody({ review }: { review: ProductReview }) {
         {review.verified_purchase && (
           <span className="inline-flex items-center gap-1 font-semibold text-[#3f8a55]">
             <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            Verified purchase
+            {t("shop.reviews.verified", "Verified purchase")}
           </span>
         )}
       </p>
 
       {review.body && (
-        <p className="mt-2.5 max-w-[900px] whitespace-pre-line break-words text-[12.5px] leading-[1.7] text-[#414284]">
+        <p className="mt-2.5 max-w-[900px] whitespace-pre-line break-words text-[13.5px] leading-[1.7] text-[#414284]">
           {review.body}
         </p>
       )}
@@ -471,8 +509,8 @@ function ReviewBody({ review }: { review: ProductReview }) {
 
       {review.admin_response && (
         <div className="mt-3 rounded-[10px] border-l-[3px] border-kudlz-coral bg-[#f2f3f8] px-3.5 py-2.5">
-          <p className="text-[11px] font-bold text-[#5f6097]">Response from KUDLZ</p>
-          <p className="mt-1 whitespace-pre-line text-[12px] leading-[1.6] text-[#414284]">{review.admin_response}</p>
+          <p className="text-[12px] font-bold text-[#5f6097]">{t("shop.reviews.response", "Response from KUDLZ")}</p>
+          <p className="mt-1 whitespace-pre-line text-[13px] leading-[1.6] text-[#414284]">{review.admin_response}</p>
         </div>
       )}
     </article>
@@ -480,26 +518,27 @@ function ReviewBody({ review }: { review: ProductReview }) {
 }
 
 function OwnStatus({ review }: { review: OwnProductReview }) {
+  const t = usePageCopy("shop")
   if (review.status === "published") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-[#f2f3f8] px-2.5 py-1 text-[10.5px] font-bold text-[#3f8a55]">
+      <span className="inline-flex items-center gap-1 rounded-full bg-[#f2f3f8] px-2.5 py-1 text-[11.5px] font-bold text-[#3f8a55]">
         <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
-        Published
+        {t("shop.reviews.published", "Published")}
       </span>
     )
   }
   if (review.status === "rejected") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-[#f2f3f8] px-2.5 py-1 text-[10.5px] font-bold text-[#9d4f49]">
+      <span className="inline-flex items-center gap-1 rounded-full bg-[#f2f3f8] px-2.5 py-1 text-[11.5px] font-bold text-[#9d4f49]">
         <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-        Not published{review.moderation_reason ? `: ${review.moderation_reason}` : ""}
+        {t("shop.reviews.not-published", "Not published")}{review.moderation_reason ? `: ${review.moderation_reason}` : ""}
       </span>
     )
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-[#f2f3f8] px-2.5 py-1 text-[10.5px] font-bold text-[#6f70a2]">
+    <span className="inline-flex items-center gap-1 rounded-full bg-[#f2f3f8] px-2.5 py-1 text-[11.5px] font-bold text-[#6f70a2]">
       <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-      Awaiting approval — only you can see this
+      {t("shop.reviews.awaiting", "Awaiting approval — only you can see this")}
     </span>
   )
 }

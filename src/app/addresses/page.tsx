@@ -185,21 +185,21 @@ export default function AddressesPage() {
                         addresses with the same name on them.
                       */}
                       {addr.address_name && (
-                        <span className="rounded-full bg-kudlz-surface px-2.5 py-0.5 text-[11px] font-bold text-[#4b4d70]">
+                        <span className="rounded-full bg-kudlz-surface px-2.5 py-0.5 text-[12px] font-bold text-[#4b4d70]">
                           {addr.address_name}
                         </span>
                       )}
 
-                      <p className="text-[15px] font-bold text-kudlz-primary">
+                      <p className="text-[16px] font-bold text-kudlz-primary">
                         {addr.first_name} {addr.last_name}
                       </p>
                       {addr.is_default_shipping && (
-                        <span className="rounded bg-kudlz-coral-light px-1.5 py-0.5 text-[10px] font-extrabold text-kudlz-primary">
+                        <span className="rounded bg-kudlz-coral-light px-1.5 py-0.5 text-[11px] font-extrabold text-kudlz-primary">
                           DEFAULT
                         </span>
                       )}
                     </div>
-                    <address className="mt-1 space-y-0.5 text-[13px] not-italic text-[#4b4d70]">
+                    <address className="mt-1 space-y-0.5 text-[14px] not-italic text-[#4b4d70]">
                       <p>{addr.address_1}</p>
                       <p>
                         {addr.city} - {addr.postal_code}
@@ -212,7 +212,7 @@ export default function AddressesPage() {
                         <button
                           type="button"
                           onClick={() => handleSetDefault(addr)}
-                          className="flex items-center gap-1.5 text-[13px] font-semibold text-kudlz-primary"
+                          className="flex items-center gap-1.5 text-[14px] font-semibold text-kudlz-primary"
                         >
                           <CheckCircle
                             className="h-3.5 w-3.5"
@@ -228,7 +228,7 @@ export default function AddressesPage() {
                           setEditingId(addr.id)
                           setShowForm(true)
                         }}
-                        className="flex items-center gap-1.5 text-[13px] font-semibold text-[#4b4d70]"
+                        className="flex items-center gap-1.5 text-[14px] font-semibold text-[#4b4d70]"
                       >
                         <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
                         Edit
@@ -236,7 +236,7 @@ export default function AddressesPage() {
                       <button
                         type="button"
                         onClick={() => setPendingDelete(addr)}
-                        className="flex items-center gap-1.5 text-[13px] font-semibold text-[#b4482f]"
+                        className="flex items-center gap-1.5 text-[14px] font-semibold text-[#b4482f]"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         Delete
@@ -254,7 +254,7 @@ export default function AddressesPage() {
                 setEditingId(null)
                 setShowForm(true)
               }}
-              className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-kudlz-primary bg-white text-[15px] font-semibold text-kudlz-primary transition-colors hover:bg-kudlz-coral-light"
+              className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-kudlz-primary bg-white text-[16px] font-semibold text-kudlz-primary transition-colors hover:bg-kudlz-coral-light"
             >
               <Plus className="h-[18px] w-[18px]" aria-hidden="true" />
               Add New Address

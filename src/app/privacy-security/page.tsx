@@ -22,6 +22,7 @@
  */
 
 import Link from "next/link"
+import { realEmail } from "@/lib/placeholderEmail"
 import { useCallback, useEffect, useState } from "react"
 import {
   Package,
@@ -139,7 +140,7 @@ export default function PrivacySecurityPage() {
 {/* Hidden: Your data summary and Permissions toggles.
         <SectionLabel>Your data</SectionLabel>
         <div className="mb-6 rounded-[28px] border border-kudlz-border bg-white p-4 md:p-5">
-          <p className="text-[13px] text-[#4b4d70]">
+          <p className="text-[14px] text-[#4b4d70]">
             What KUDLZ currently stores against your account.
           </p>
           <div className="mt-3.5 grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -218,7 +219,7 @@ export default function PrivacySecurityPage() {
                 aria-hidden="true"
               />
             }
-            title="Personalised recommendations"
+            title="Personalized recommendations"
             description={
               settings?.activity_tracking === false
                 ? "Uses your saved activity to pick products for you. Nothing new is being recorded while tracking is off."
@@ -255,7 +256,7 @@ export default function PrivacySecurityPage() {
               />
             }
             title="Change sign-in email"
-            value={user.email}
+            value={realEmail(user.email) || "Not added"}
             isLast
           />
 */}
@@ -275,10 +276,10 @@ export default function PrivacySecurityPage() {
               aria-hidden="true"
             />
             <span className="min-w-0 flex-1">
-              <span className="block text-[15px] font-semibold text-kudlz-primary">
+              <span className="block text-[16px] font-semibold text-kudlz-primary">
                 Clear activity history
               </span>
-              <span className="mt-0.5 block text-[13px] text-[#4b4d70]">
+              <span className="mt-0.5 block text-[14px] text-[#4b4d70]">
                 {summary?.activity_events
                   ? `Delete ${summary.activity_events} saved activity records`
                   : "Nothing saved right now"}
@@ -300,7 +301,7 @@ export default function PrivacySecurityPage() {
         {notice && (
           <p
             role="status"
-            className="mb-4 text-[13px] font-medium text-green-700"
+            className="mb-4 text-[14px] font-medium text-green-700"
           >
             {notice}
           </p>
@@ -322,7 +323,7 @@ export default function PrivacySecurityPage() {
         */}
         <Link
           href="/delete-account"
-          className="flex h-12 items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 text-[15px] font-bold text-[#b4482f] transition-colors hover:bg-red-100"
+          className="flex h-12 items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 text-[16px] font-bold text-[#b4482f] transition-colors hover:bg-red-100"
         >
           <Trash2 className="h-[18px] w-[18px]" aria-hidden="true" />
           Delete my account
@@ -398,7 +399,7 @@ function ToggleRow({
     >
       {icon}
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-semibold text-kudlz-primary">
+        <span className="block text-[16px] font-semibold text-kudlz-primary">
           {title}
         </span>
         <span className="mt-0.5 block text-xs leading-relaxed text-[#4b4d70]">
@@ -456,10 +457,10 @@ function MenuRow({
       >
         {icon}
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold text-kudlz-primary">
+          <span className="block text-[16px] font-semibold text-kudlz-primary">
             {title}
           </span>
-          <span className="mt-0.5 block truncate text-[13px] text-[#4b4d70]">
+          <span className="mt-0.5 block truncate text-[14px] text-[#4b4d70]">
             {value}
           </span>
         </span>

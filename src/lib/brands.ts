@@ -71,6 +71,12 @@ export type Brand = {
   catalogueNames?: string[]
 }
 
+/** Other ways the catalogue spells a brand's name, matched as whole words by lib/brandStats.ts. */
+const CATALOGUE_SPELLINGS: Record<string, string[]> = {
+  groomessence: ["GroomEssence", "Groom Essence", "Groom's Essence", "Grooms Essence"],
+  "natures-protection": ["Natures Protection", "Nature's Protection", "Nature Protection"],
+}
+
 export const brands: Brand[] = [
   {
     slug: "royal-canin",
@@ -210,7 +216,7 @@ export const brands: Brand[] = [
   newBrand("vetlife", "VetLife"),
   newBrand("sipp", "SIPP"),
   {
-    ...newBrand("moe", "MOE"),
+    ...newBrand("moe", "MOE", ["dog", "cat"], ["grooming"], "Grooming for dogs & cats"),
     // Black wordmark, from the logo.
     tint: "#f1f1f1",
     accent: "#3d3d3d",
@@ -236,6 +242,7 @@ export const brands: Brand[] = [
   },
   {
     ...newBrand("orijen", "Orijen", ["dog"], ["food"], "Nourish as nature intended"),
+    catalogueNames: ["Orijen", "Origen"],
     tint: "#fbe8e6",
     accent: "#c42f25",
   },
@@ -245,19 +252,39 @@ export const brands: Brand[] = [
     accent: "#1d7a35",
   },
 
-  // Kudlz's own bundles. The supplier sheets tag dog bundles "Kudlz Combo" and
-  // cat bundles plain "Combo"; the longer name wins, so the two never overlap.
+  /*
+   * Brands of the live catalogue that came without a logo file. The tagline is
+   * what Kudlz stocks from each (no claims of their own were supplied); the
+   * logo is left empty so the tile shows the brand's wordmark until one is
+   * uploaded in Strapi.
+   */
+  ...(
+    [
+      ["acana", "Acana", ["dog", "cat"], ["food"], "Dry food for dogs & cats"],
+      ["tauro-pro", "Tauro Pro", ["dog", "cat"], ["grooming"], "Grooming & skin care for dogs & cats"],
+      ["natures-protection", "Natures Protection", ["dog"], ["food"], "Dry food for dogs"],
+      ["inaba", "Inaba", ["cat", "dog"], ["treats"], "Treats for cats & dogs"],
+      ["go-native", "Go Native", ["dog"], ["food"], "Dry food for dogs"],
+      ["groomessence", "GroomEssence", ["dog", "cat"], ["grooming"], "Grooming for dogs & cats"],
+      ["little-big-paw", "Little Big Paw", ["dog"], ["food"], "Wet food for dogs"],
+      ["bonacibo", "Bonacibo", ["cat"], ["food"], "Dry food for cats"],
+      ["leader", "Leader", ["dog"], ["food"], "Dry food for dogs"],
+      ["fabled", "Fabled", ["dog"], ["food"], "Dry food for dogs"],
+      ["story-tails", "Story Tails", ["dog"], ["hygiene"], "Hygiene care for dogs"],
+    ] as [string, string, PetKind[], BrandCategory[], string][]
+  ).map(([slug, name, pets, categories, tagline]) => ({
+    ...newBrand(slug, name, pets, categories, tagline),
+    logo: undefined,
+    // Spellings the supplier sheets use for the same brand (see BRAND_ALIASES in productFacets.ts).
+    ...(CATALOGUE_SPELLINGS[slug] ? { catalogueNames: CATALOGUE_SPELLINGS[slug] } : {}),
+  })),
+
+  // Kudlz's own bundles, one brand. The supplier sheets tag dog bundles
+  // "Kudlz Combo" and cat bundles plain "Combo"; both land here.
   {
-    ...newBrand("dogs-combo", "Dogs Combo", ["dog"], ["treats"], "Treat bundles by Kudlz"),
-    catalogueNames: ["Kudlz Combo"],
-    logo: "/images/brands/dogs-combo.webp",
-    tint: "#fdf1e8",
-    accent: "#00025a",
-  },
-  {
-    ...newBrand("kudlz-combo", "Kudlz Combo", ["cat"], ["treats"], "Treat bundles by Kudlz"),
-    catalogueNames: ["Combo"],
-    logo: "/images/brands/cats-combo.webp",
+    ...newBrand("kudlz-combo", "Kudlz Combo", ["dog", "cat"], ["treats"], "Treat bundles by Kudlz"),
+    catalogueNames: ["Kudlz Combo", "Combo"],
+    logo: "/images/logo/kudlz-logo-navy.svg",
     tint: "#fdf1e8",
     accent: "#00025a",
   },

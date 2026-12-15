@@ -9,7 +9,7 @@
  *
  *   1. An active pet profile  → catalogue ranked against that pet's species,
  *      breed, life stage, allergies and personality (lib/petRecommendations).
- *   2. No pet, but a history  → the behavioural engine's personalized strategy
+ *   2. No pet, but a history  → the behavioral engine's personalized strategy
  *      (lib/recommendations), which learns from what this visitor viewed.
  *   3. Neither                → popular products, plus an "Add your pet" CTA
  *      that explains what the section would become.
@@ -61,7 +61,7 @@ export default function PersonalizedRecommendations({
     isLoading: petsLoading,
   } = useActivePet()
 
-  /** Tier 2/3 results — only fetched when there is no pet to personalise for. */
+  /** Tier 2/3 results — only fetched when there is no pet to personalize for. */
   const [fallback, setFallback] = useState<Product[] | null>(null)
   const [fallbackTitle, setFallbackTitle] = useState("Trending Now")
 
@@ -143,7 +143,7 @@ export default function PersonalizedRecommendations({
   const subtitle = profileLine
 
   /*
-   * Nothing personalised AND nothing popular means the catalogue is empty —
+   * Nothing personalized AND nothing popular means the catalogue is empty —
    * the Featured Products section below handles that message, so staying hidden
    * avoids showing the same empty state twice. The pet CTA is the exception: a
    * visitor with no pet is worth prompting even on a thin catalogue.
@@ -169,7 +169,7 @@ export default function PersonalizedRecommendations({
             {heading}
           </h2>
 
-          <p className="mt-1.5 max-w-[540px] text-[12px] leading-5 text-[var(--kudlz-muted)] md:text-[13px]">
+          <p className="mt-1.5 max-w-[540px] text-[13px] leading-5 text-[var(--kudlz-muted)] md:text-[14px]">
             {subtitle}
           </p>
         </div>
@@ -186,9 +186,9 @@ export default function PersonalizedRecommendations({
           <Link
             href="/profile/pets"
             className="
-              shrink-0 text-[12px] font-semibold text-[var(--kudlz-orange)]
+              shrink-0 text-[13px] font-semibold text-[var(--kudlz-orange)]
               transition-opacity hover:opacity-75
-              md:text-[13px]
+              md:text-[14px]
             "
           >
             Manage My Pets
@@ -225,7 +225,7 @@ export default function PersonalizedRecommendations({
                   aria-pressed={isActive}
                   className={`
                     flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2
-                    text-[12px] font-semibold transition-colors
+                    text-[13px] font-semibold transition-colors
                     ${
                       isActive
                         ? "border-kudlz-primary bg-kudlz-primary text-white"
@@ -283,10 +283,10 @@ export default function PersonalizedRecommendations({
               <p className="font-display text-[16px] font-semibold text-kudlz-primary md:text-[18px]">
                 {pets.length === 0
                   ? "Make this list about your pet"
-                  : "Choose a pet to personalise this"}
+                  : "Choose a pet to personalize this"}
               </p>
 
-              <p className="mt-1 max-w-[460px] text-[12px] leading-5 text-[#616299] md:text-[13px]">
+              <p className="mt-1 max-w-[460px] text-[13px] leading-5 text-[#616299] md:text-[14px]">
                 Tell us your pet&apos;s breed, age and any dietary needs, and
                 we&apos;ll match food, treats and toys to them instead of
                 showing everyone the same shelf.
@@ -296,7 +296,7 @@ export default function PersonalizedRecommendations({
 
           <Link
             href="/onboarding"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-kudlz-primary px-5 py-2.5 text-[12px] font-semibold text-white shadow-sm transition-all duration-200 hover:bg-kudlz-dark hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary focus-visible:ring-offset-2"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-kudlz-primary px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition-all duration-200 hover:bg-kudlz-dark hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary focus-visible:ring-offset-2"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Add your pet
@@ -312,7 +312,7 @@ export default function PersonalizedRecommendations({
         <div className="mt-5">
           <Link
             href={`/products?pet=${activePet!.type === "cat" ? "cats" : "dogs"}`}
-            className="inline-flex items-center gap-1 text-[12px] font-semibold text-kudlz-primary transition-opacity hover:opacity-70"
+            className="inline-flex items-center gap-1 text-[13px] font-semibold text-kudlz-primary transition-opacity hover:opacity-70"
           >
             Shop everything for {activePet!.name}
             <ChevronRight className="h-4 w-4" aria-hidden="true" />

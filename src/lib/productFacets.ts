@@ -23,10 +23,38 @@ export type ProductCategory =
   | "accessories"
   | "fashion"
 
+/**
+ * A product's brand: `metadata.brand` when set, else its Medusa collection
+ * (brands are managed as collections in admin, and the live catalogue sets no
+ * `metadata.brand`), else a `brand` tag.
+ */
 export const getBrand = (product: Product): string | null => {
   const brand = product.metadata?.brand
-  return typeof brand === "string" && brand.trim() ? brand.trim() : getTagValues(product, "brand")[0]?.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ") ?? null
+  if (typeof brand === "string" && brand.trim()) return canonicalBrand(brand.trim())
+  const collection = product.collection?.title?.trim()
+  if (collection) return canonicalBrand(collection)
+  const fromTag = getTagValues(product, "brand")[0]?.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ")
+  return fromTag ? canonicalBrand(fromTag) : null
 }
+
+/*
+ * One spelling per brand. The supplier sheets and Medusa Admin spell a few
+ * brands several ways ("Nature's Protection" / "Natures Protection",
+ * "Groom's Essence" / "GroomEssence", "Origen" for Orijen), and each spelling
+ * became its own entry in the Brand filter, its own brand-page match and its own
+ * search keyword. Keys are letters and digits only, lower case; values are the
+ * names lib/brands.ts registers.
+ */
+const BRAND_ALIASES: Record<string, string> = {
+  groomessence: "GroomEssence",
+  groomsessence: "GroomEssence",
+  naturesprotection: "Natures Protection",
+  natureprotection: "Natures Protection",
+  origen: "Orijen",
+}
+
+const canonicalBrand = (name: string): string =>
+  BRAND_ALIASES[name.toLowerCase().replace(/[^a-z0-9]+/g, "")] ?? name
 
 /**
  * Every pet type a product is for.

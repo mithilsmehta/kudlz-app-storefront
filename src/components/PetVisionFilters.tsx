@@ -13,6 +13,14 @@ const DICHROMAT = "0.29 0.71 0 0 0  0.29 0.71 0 0 0  -0.02 0.02 1 0 0  0 0 0 1 0
 export default function PetVisionFilters() {
   return (
     <svg aria-hidden="true" width="0" height="0" className="absolute">
+      {/* Exact whole-page matrices from the Drop 4 reference. */}
+      <filter id="home-vision-dog">
+        <feColorMatrix type="matrix" values="0.625 0.375 0 0 0  0.7 0.3 0 0 0  0 0.3 0.7 0 0  0 0 0 1 0" />
+      </filter>
+      <filter id="home-vision-cat">
+        <feColorMatrix type="matrix" values="0.45 0.45 0.1 0 0.04  0.45 0.45 0.1 0 0.04  0.1 0.25 0.65 0 0.06  0 0 0 1 0" />
+        <feGaussianBlur stdDeviation="0.6" />
+      </filter>
       <filter id="dog-vision" colorInterpolationFilters="sRGB">
         <feColorMatrix type="matrix" values={DICHROMAT} />
       </filter>

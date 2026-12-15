@@ -75,7 +75,7 @@ export default function PhotoCropper({
     if (!img) return
     const next = Math.min(3, Math.max(1, z))
     const k = next / zoom
-    // Zoom around the frame centre so the face stays put.
+    // Zoom around the frame center so the face stays put.
     setPos({ x: VIEW / 2 - (VIEW / 2 - at.x) * k, y: VIEW / 2 - (VIEW / 2 - at.y) * k })
     setZoom(next)
   }
@@ -101,7 +101,7 @@ export default function PhotoCropper({
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id="crop-title" className="kudlz-heading text-[19px]">Adjust photo</h2>
-        <p className="mt-1 text-[12.5px] text-[#7e7fab]">Drag to move, zoom to fit their face in the circle.</p>
+        <p className="mt-1 text-[13.5px] text-[#7e7fab]">Drag to move, zoom to fit their face in the circle.</p>
 
         <div
           ref={frame}
@@ -155,10 +155,10 @@ export default function PhotoCropper({
         </div>
 
         <div className="mt-5 flex gap-2.5">
-          <button type="button" onClick={onCancel} className="h-11 flex-1 rounded-full border border-kudlz-border text-[14px] font-semibold text-[#5e5f97] hover:bg-[#f2f3f8]">
+          <button type="button" onClick={onCancel} className="h-11 flex-1 rounded-full border border-kudlz-border text-[15px] font-semibold text-[#5e5f97] hover:bg-[#f2f3f8]">
             Cancel
           </button>
-          <button type="button" onClick={save} disabled={!img} className="h-11 flex-1 rounded-full bg-kudlz-primary text-[14px] font-semibold text-white hover:bg-kudlz-dark disabled:opacity-60">
+          <button type="button" onClick={save} disabled={!img} className="h-11 flex-1 rounded-full bg-kudlz-primary text-[15px] font-semibold text-white hover:bg-kudlz-dark disabled:opacity-60">
             Use photo
           </button>
         </div>

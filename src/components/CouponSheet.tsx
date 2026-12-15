@@ -140,7 +140,7 @@ export default function CouponSheet({
           <div>
             <p
               className="
-                text-[8px]
+                text-[9px]
                 font-bold
                 uppercase
                 tracking-[0.12em]
@@ -239,7 +239,7 @@ export default function CouponSheet({
 
             <p
               className="
-                text-[11px]
+                text-[12px]
                 font-medium
 
                 text-[#9d4f49]
@@ -335,7 +335,7 @@ export default function CouponSheet({
                 className="
                   mt-1
 
-                  text-[10px]
+                  text-[11px]
 
                   text-[#7576a6]
                 "
@@ -417,7 +417,7 @@ export default function CouponSheet({
 
                           <span
                             className="
-                              text-[9px]
+                              text-[10px]
                               font-bold
                               tracking-[0.08em]
 
@@ -432,7 +432,7 @@ export default function CouponSheet({
                           className="
                             mt-2.5
 
-                            text-[12px]
+                            text-[13px]
                             font-bold
 
                             text-[#101264]
@@ -445,7 +445,7 @@ export default function CouponSheet({
                           className="
                             mt-1
 
-                            text-[10px]
+                            text-[11px]
                             leading-5
 
                             text-[#7071a2]
@@ -459,7 +459,7 @@ export default function CouponSheet({
                             className="
                                 mt-2
 
-                                text-[9px]
+                                text-[10px]
                                 font-semibold
 
                                 text-[#7475a5]
@@ -475,7 +475,7 @@ export default function CouponSheet({
                             className="
                                 mt-2
 
-                                text-[9px]
+                                text-[10px]
                                 font-semibold
 
                                 text-[#7475a5]
@@ -512,7 +512,7 @@ export default function CouponSheet({
 
                               px-3
 
-                              text-[9px]
+                              text-[10px]
                               font-bold
 
                               text-[#4f508d]
@@ -545,7 +545,12 @@ export default function CouponSheet({
                         ) : (
                           <button
                             type="button"
-                            onClick={() => handle(() => onApply(c.code))}
+                            onClick={() =>
+                              handle(async () => {
+                                await onApply(c.code)
+                                onClose()
+                              })
+                            }
                             disabled={busy || !c.eligible}
                             className="
                               flex
@@ -560,7 +565,7 @@ export default function CouponSheet({
 
                               px-3
 
-                              text-[9px]
+                              text-[10px]
                               font-bold
 
                               text-white
@@ -608,7 +613,7 @@ export default function CouponSheet({
             px-5
             py-3
 
-            text-[8px]
+            text-[9px]
             leading-4
 
             text-[#8788b1]

@@ -1,5 +1,5 @@
 /**
- * Petopedia was renamed to Kudlz & Care (see app/kudlz-care/[slug]/page.tsx).
+ * Petopedia was renamed to KUDLZ Care (see app/kudlz-care/[slug]/page.tsx).
  * This route stays in place only to redirect old article links so they don't
  * 404. The slug is preserved, so a guide shared under the old name still opens
  * the same guide.

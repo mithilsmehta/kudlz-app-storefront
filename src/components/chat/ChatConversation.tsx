@@ -20,6 +20,7 @@
  * back to ProductImage's placeholder.
  */
 
+import { usePageCopy } from "@/lib/useSiteContent"
 import Link from "next/link"
 import { useEffect, useLayoutEffect, useRef } from "react"
 
@@ -33,15 +34,15 @@ import {
 } from "@/components/icons"
 import { formatINR } from "@/lib/formatINR"
 import type { ChatbotProductRef } from "@/lib/api"
-import { CHAT_NAME, useChat, type ChatMessage } from "@/context/ChatContext"
+import { useChat, type ChatMessage } from "@/context/ChatContext"
 
 /** Starter prompts shown until the first message is sent. They are plain
  *  messages — the same thing a shopper could type. */
-const SUGGESTIONS = [
-  "What should I feed my 2-month-old kitten?",
-  "How often should I bathe my dog?",
-  "Show me cat food under ₹500",
-  "Help",
+const SUGGESTIONS: [string, string][] = [
+  ["chat.suggestion-1", "What should I feed my 2-month-old kitten?"],
+  ["chat.suggestion-2", "How often should I bathe my dog?"],
+  ["chat.suggestion-3", "Show me cat food under ₹500"],
+  ["chat.suggestion-4", "Help"],
 ]
 
 /**
@@ -84,10 +85,11 @@ function ProductResults({
   compact: boolean
   onNavigate?: () => void
 }) {
+  const t = usePageCopy("chat")
   return (
     <ul
       className={`mt-2.5 grid gap-2 ${compact ? "" : "sm:grid-cols-2"}`}
-      aria-label="Matching products"
+      aria-label={t("chat.matching-products", "Matching products")}
     >
       {products.map((p) => (
         <li key={p.id} className="min-w-0">
@@ -112,19 +114,19 @@ function ProductResults({
             </span>
 
             <span className="min-w-0 flex-1">
-              <span className="line-clamp-2 text-[13px] font-semibold leading-[1.35] text-[#252672] group-hover:text-kudlz-primary">
+              <span className="line-clamp-2 text-[14px] font-semibold leading-[1.35] text-[#252672] group-hover:text-kudlz-primary">
                 {p.title}
               </span>
               {(p.price != null || soldOut[p.id]) && (
                 <span className="mt-1 flex flex-wrap items-baseline gap-x-2">
                   {p.price != null && (
-                    <span className="text-[13px] font-bold text-kudlz-primary">
+                    <span className="text-[14px] font-bold text-kudlz-primary">
                       {formatINR(p.price)}
                     </span>
                   )}
                   {soldOut[p.id] && (
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#7e7fab]">
-                      Out of stock
+                    <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#7e7fab]">
+                      {t("chat.out-of-stock", "Out of stock")}
                     </span>
                   )}
                 </span>
@@ -154,6 +156,8 @@ export default function ChatConversation({
   /** Called when a product card is followed, e.g. so the panel can close. */
   onNavigate?: () => void
 }) {
+  const t = usePageCopy("chat")
+  const name = t("chat.name", "Teddy")
   const { messages, input, setInput, loading, error, thumbnails, soldOut, send } = useChat()
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -211,7 +215,7 @@ export default function ChatConversation({
         {messages.map((m, i) =>
           m.role === "user" ? (
             <div key={i} data-chat-role="user" className="flex justify-end">
-              <div className={`max-w-[85%] whitespace-pre-line break-words rounded-[18px] rounded-br-[6px] bg-kudlz-primary px-4 py-2.5 text-[14px] leading-6 text-white [overflow-wrap:anywhere] ${compact ? "" : "sm:max-w-[75%]"}`}>
+              <div className={`max-w-[85%] whitespace-pre-line break-words rounded-[18px] rounded-br-[6px] bg-kudlz-primary px-4 py-2.5 text-[15px] leading-6 text-white [overflow-wrap:anywhere] ${compact ? "" : "sm:max-w-[75%]"}`}>
                 {m.text}
               </div>
             </div>
@@ -219,9 +223,9 @@ export default function ChatConversation({
             <div key={i} data-chat-role="bot" className="flex items-start gap-2.5">
               <BotAvatar />
               <div className="min-w-0 flex-1">
-                {textWithoutProductLines(m) && (
-                  <div className={`inline-block max-w-full whitespace-pre-line break-words rounded-[18px] rounded-tl-[6px] border border-kudlz-divider bg-kudlz-bg px-4 py-2.5 text-[14px] leading-6 text-[#252672] [overflow-wrap:anywhere] ${compact ? "" : "sm:max-w-[85%]"}`}>
-                    {textWithoutProductLines(m)}
+                {(i === 0 ? t("chat.greeting", "Hi! I'm Teddy. Ask me about your dog's or cat's feeding, grooming, behavior or health, or ask me to find products from our catalogue.") : textWithoutProductLines(m)) && (
+                  <div className={`inline-block max-w-full whitespace-pre-line break-words rounded-[18px] rounded-tl-[6px] border border-kudlz-divider bg-kudlz-bg px-4 py-2.5 text-[15px] leading-6 text-[#252672] [overflow-wrap:anywhere] ${compact ? "" : "sm:max-w-[85%]"}`}>
+                    {i === 0 ? t("chat.greeting", "Hi! I'm Teddy. Ask me about your dog's or cat's feeding, grooming, behavior or health, or ask me to find products from our catalogue.") : textWithoutProductLines(m)}
                   </div>
                 )}
                 {m.products && m.products.length > 0 && (
@@ -240,12 +244,12 @@ export default function ChatConversation({
 
         {showSuggestions && (
           <div className="flex flex-wrap gap-2 pl-[42px]">
-            {SUGGESTIONS.map((s) => (
+            {SUGGESTIONS.map(([key, text]) => t(key, text)).map((s) => (
               <button
                 key={s}
                 type="button"
                 onClick={() => send(s)}
-                className="rounded-full border border-kudlz-border bg-white px-3.5 py-1.5 text-[12.5px] font-semibold text-kudlz-primary transition-colors hover:border-[#c4c5d9] hover:bg-[#f2f3f8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary/25"
+                className="rounded-full border border-kudlz-border bg-white px-3.5 py-1.5 text-[13.5px] font-semibold text-kudlz-primary transition-colors hover:border-[#c4c5d9] hover:bg-[#f2f3f8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kudlz-primary/25"
               >
                 {s}
               </button>
@@ -260,7 +264,7 @@ export default function ChatConversation({
               className="flex items-center gap-1.5 rounded-[18px] rounded-tl-[6px] border border-kudlz-divider bg-kudlz-bg px-4 py-3.5"
               role="status"
             >
-              <span className="sr-only">{CHAT_NAME} is thinking…</span>
+              <span className="sr-only">{t("chat.thinking", "{name} is thinking…").replace("{name}", name)}</span>
               {[0, 150, 300].map((delay) => (
                 <span
                   key={delay}
@@ -278,7 +282,7 @@ export default function ChatConversation({
       <div className={`shrink-0 border-t border-kudlz-divider bg-white py-3 ${pad} ${compact ? "" : "md:py-4"}`}>
         {error && (
           <p
-            className="mb-2.5 flex items-start gap-2 rounded-[10px] border border-[#dadae7] bg-[#f2f3f8] px-3 py-2 text-[13px] leading-5 text-[#9b2c20]"
+            className="mb-2.5 flex items-start gap-2 rounded-[10px] border border-[#dadae7] bg-[#f2f3f8] px-3 py-2 text-[14px] leading-5 text-[#9b2c20]"
             role="alert"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -296,11 +300,11 @@ export default function ChatConversation({
             // The backend refuses longer messages (MAX_MESSAGE_CHARS in
             // backend src/api/store/chatbot/route.ts).
             maxLength={1000}
-            placeholder="Ask about a product…"
-            aria-label={`Message ${CHAT_NAME}`}
+            placeholder={t("chat.placeholder", "Ask about a product…")}
+            aria-label={t("chat.message-label", "Message {name}").replace("{name}", name)}
             enterKeyHint="send"
             disabled={loading}
-            className="min-w-0 flex-1 rounded-[10px] border border-kudlz-border bg-white px-4 py-2.5 text-[16px] text-[#252672] outline-none transition-colors placeholder:text-[#9c9dbf] focus:border-kudlz-primary focus:ring-2 focus:ring-kudlz-primary/10 disabled:cursor-not-allowed disabled:bg-[#f2f3f8] disabled:text-[#7e7fab] sm:text-[14px]"
+            className="min-w-0 flex-1 rounded-[10px] border border-kudlz-border bg-white px-4 py-2.5 text-[16px] text-[#252672] outline-none transition-colors placeholder:text-[#9c9dbf] focus:border-kudlz-primary focus:ring-2 focus:ring-kudlz-primary/10 disabled:cursor-not-allowed disabled:bg-[#f2f3f8] disabled:text-[#7e7fab] sm:text-[15px]"
           />
           <button
             type="button"
@@ -313,8 +317,8 @@ export default function ChatConversation({
             ) : (
               <Send className="h-4 w-4" aria-hidden="true" />
             )}
-            <span className="hidden sm:inline">{loading ? "Sending…" : "Send"}</span>
-            <span className="sr-only sm:hidden">{loading ? "Sending" : "Send"}</span>
+            <span className="hidden sm:inline">{loading ? t("chat.sending", "Sending…") : t("chat.send", "Send")}</span>
+            <span className="sr-only sm:hidden">{loading ? t("chat.sending-short", "Sending") : t("chat.send", "Send")}</span>
           </button>
         </div>
       </div>
