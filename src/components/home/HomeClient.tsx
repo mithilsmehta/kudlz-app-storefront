@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ComponentType } from "react"
 import type { Product } from "@/lib/api"
 import { loadCatalogue } from "@/lib/useCatalogue"
 import { useActivePet } from "@/context/ActivePetContext"
@@ -18,9 +18,41 @@ import SeoContent from "@/components/seo/SeoContent"
 import styles from "./Home.module.css"
 import { installDefs } from "@/lib/referenceHomeArt"
 import "./HomeVision.css"
+import { SeasonProvider, useSeason } from "@/components/seasonal/SeasonContext"
+import type { ResolvedSeason } from "@/lib/seasonal"
+
+/*
+ * Festive decorations (CHRISTMAS_IMPLEMENTATION_PLAN.md). A separate chunk, requested only
+ * from this homepage, after hydration, and only while a season is live; it unmounts with the
+ * page, taking every portal, listener and timer with it. A plain import() rather than
+ * next/dynamic({ ssr: false }), whose client-only helper would land in a chunk other routes share.
+ */
+function SeasonalLayer() {
+  const { christmas } = useSeason()
+  const [Decorations, setDecorations] = useState<ComponentType | null>(null)
+  useEffect(() => {
+    if (!christmas) return
+    let live = true
+    import("@/components/seasonal/christmas/ChristmasHome")
+      .then((module) => { if (live) setDecorations(() => module.default) })
+      .catch((error) => console.log("Festive decorations unavailable:", error))
+    return () => { live = false }
+  }, [christmas])
+  return christmas && Decorations ? <Decorations /> : null
+}
 
 /** Drop 3 composition, with the real catalogue and account providers retained. */
-export default function HomeClient({ seoContent, guides = [], helpFaqs = [] }: {
+export default function HomeClient({ season, ...props }: {
+  seoContent?: string
+  guides?: HomeGuide[]
+  helpFaqs?: HomeHelpFaq[]
+  season?: Pick<ResolvedSeason, "season" | "features" | "intensity" | "campaign">
+}) {
+  if (!season) return <Home {...props} />
+  return <SeasonProvider initial={season}><Home {...props} /><SeasonalLayer /></SeasonProvider>
+}
+
+function Home({ seoContent, guides = [], helpFaqs = [] }: {
   seoContent?: string
   guides?: HomeGuide[]
   helpFaqs?: HomeHelpFaq[]

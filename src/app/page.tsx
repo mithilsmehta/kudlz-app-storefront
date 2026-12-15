@@ -5,6 +5,7 @@ import { getHomePage } from "@/lib/strapi"
 import HomeClient from "@/components/home/HomeClient"
 import JsonLd from "@/components/seo/JsonLd"
 import { faqPageSchema } from "@/lib/seo/schema"
+import { resolveSeason } from "@/lib/seasonal"
 
 /**
  * Server wrapper around the client homepage. HomeClient stays "use client"
@@ -33,6 +34,8 @@ export default async function Page() {
   const homePage = await getHomePage()
   const faqs = homePage?.faqs ?? []
   const chapters = await getHomeChapters(faqs)
+  // Festive homepage theme (lib/seasonal). Decided here so seasonal copy is in the first HTML; ISR re-decides every 60s.
+  const { season, features, intensity, campaign } = resolveSeason(new Date())
 
   return (
     <>
@@ -43,7 +46,7 @@ export default async function Page() {
           )}
         />
       )}
-      <HomeClient seoContent={homePage?.seoContent} guides={chapters.guides} helpFaqs={chapters.helpFaqs} />
+      <HomeClient seoContent={homePage?.seoContent} guides={chapters.guides} helpFaqs={chapters.helpFaqs} season={{ season, features, intensity, campaign }} />
     </>
   )
 }

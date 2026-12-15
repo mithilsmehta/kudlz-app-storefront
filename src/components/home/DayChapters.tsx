@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { ArrowRight, Gift, Heart, Moon, Sparkles, Wallet } from "lucide-react"
 import { useActivePet } from "@/context/ActivePetContext"
+import { useSeason } from "@/components/seasonal/SeasonContext"
 import { useSiteContent } from "@/components/SiteContentProvider"
 // import { useChat } from "@/context/ChatContext" // chatbot hidden for now
 import { useHomepageField, useHomeCopy, useHomeImage } from "@/lib/useSiteContent"
@@ -143,6 +144,13 @@ function KarmaForm() {
   )
 }
 
+/* Inline rather than lucide's Snowflake: lucide icons share a chunk with other routes, and this one is homepage-only. */
+const Snowflake = ({ size = 18 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 2v20M4.9 6.5l14.2 11M19.1 6.5 4.9 17.5M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.3 9.6l3.3.9-1 3.2M20.7 14.4l-3.3-.9 1-3.2M3.3 14.4l3.3-.9-1-3.2M20.7 9.6l-3.3.9 1 3.2" />
+  </svg>
+)
+
 export default function DayChapters({ products }: { products: Product[] }) {
   const t = useHomeCopy()
   const img = useHomeImage()
@@ -156,9 +164,20 @@ export default function DayChapters({ products }: { products: Product[] }) {
   const [burst, setBurst] = useState(false)
   const clearBurst = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => () => { if (clearBurst.current) clearTimeout(clearBurst.current) }, [])
-  const festive = products.filter((p) => getPetTypes(p).includes(pet) && /kurta|lehenga|sherwani|frock|ethnic|festive/i.test(p.title)).slice(0, 4)
+  /*
+   * Christmas campaign (lib/seasonal): the Celebrate stop swaps its Diwali copy, the
+   * "Throw marigolds" burst becomes "Make it snow" (drawn by the festive layer), and
+   * Christmas outfits lead the picks when the catalogue has any. With the season off
+   * every line below falls through to the original Diwali implementation.
+   */
+  const { christmas, features } = useSeason()
+  const xmas = christmas && features.seasonalContent
+  const snow = xmas && features.snowfall
+  const xmasPicks = xmas ? products.filter((p) => getPetTypes(p).includes(pet) && /christmas|xmas|santa|reindeer|snow|winter|sweater|jumper|hoodie|scarf/i.test(p.title)) : []
+  const festive = (xmasPicks.length ? xmasPicks : products.filter((p) => getPetTypes(p).includes(pet) && /kurta|lehenga|sherwani|frock|ethnic|festive/i.test(p.title))).slice(0, 4)
   const treats = products.filter((p) => getPetTypes(p).includes(pet) && /treat|chew|biscuit/i.test([p.title, ...(p.categories ?? []).map((c) => c.name)].join(" "))).slice(0, 4)
   const name = activePet?.name.trim()
+  const makeItSnow = () => window.dispatchEvent(new CustomEvent("kz:make-it-snow"))
   const throwFlowers = () => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     if (clearBurst.current) clearTimeout(clearBurst.current)
@@ -175,11 +194,13 @@ export default function DayChapters({ products }: { products: Product[] }) {
           <div className={styles.festive}>
             <div className={styles.festiveArt}><Image src={img("evening.festive-photo", "/images/photos/festive-pair.webp")} alt={t("evening.festive-photo-alt", "A dog and a cat dressed up with marigold garlands")} fill sizes="(max-width: 760px) 100vw, 45vw" /></div>
             <div className={styles.festiveCopy}>
-              <h2 id="dusk-heading" className="h-lg">{duskTitle}</h2>
-              <p>{t("evening.diwali-kurtas-and-lehengas-plus-treats", "Diwali kurtas and lehengas, plus treats for the four-legged guests.")}</p>
+              <h2 id="dusk-heading" className="h-lg">{xmas ? t("christmas.dusk-title", "Santa Paws is coming to town!") : duskTitle}</h2>
+              <p>{xmas ? t("christmas.dusk-copy", "Festive outfits for the photos, plus treats for the four-legged guests.") : t("evening.diwali-kurtas-and-lehengas-plus-treats", "Diwali kurtas and lehengas, plus treats for the four-legged guests.")}</p>
               <div className={styles.actions}>
                 <Link prefetch={false} href={`/products?pet=${pet}&cat=fashion`} className={styles.navy}>{t("evening.shop-festive-wear", "Shop festive wear")} <ArrowRight size={18} aria-hidden="true" /></Link>
-                <button type="button" onClick={throwFlowers} className={styles.white}><Gift size={18} aria-hidden="true" />{t("evening.throw-marigolds", "Throw marigolds")}</button>
+                {snow
+                  ? <button type="button" onClick={makeItSnow} className={styles.white}><Snowflake size={18} />{t("christmas.make-it-snow", "Make it snow")}</button>
+                  : <button type="button" onClick={throwFlowers} className={styles.white}><Gift size={18} aria-hidden="true" />{t("evening.throw-marigolds", "Throw marigolds")}</button>}
               </div>
             </div>
             {burst && <div key={flowers} className={styles.marigolds} aria-hidden="true">{Array.from({ length: 26 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 6) * 0.06}s`, background: i % 2 ? "#ffc34d" : "#e65c00" }} />)}</div>}
@@ -208,7 +229,7 @@ export default function DayChapters({ products }: { products: Product[] }) {
             </div>
           </div>
           <div id="karma" className={styles.karma}>
-            <div className={styles.karmaCopy}><span className={styles.badge}><Heart size={18} aria-hidden="true" /> {t("evening.kudlz-karma", "KUDLZ Karma")}</span><h3>{t("evening.for-people-who-feed-community-dogs", "For people who feed community dogs and foster rescues.")}</h3><p>{t("evening.a-little-support-for-the-people", "A little support for the people who keep showing up. Join our pilot interest list to hear about Karma when it opens.")}</p><ul className={styles.types}>{[["Feeder", "You feed street dogs."], ["Foster", "You foster rescues."], ["Guardian", "You do both."]].map(([title, note]) => <li key={title}><b>{t(`evening.type-${title.toLowerCase()}-title`, title)}</b><small>{t(`evening.type-${title.toLowerCase()}-note`, note)}</small></li>)}</ul><p className={styles.karmaLine}>{t("evening.every-bowl-makes-a-difference", "Every bowl makes a difference.")}</p></div>
+            <div className={styles.karmaCopy}><span className={styles.badge}><Heart size={18} aria-hidden="true" /> {t("evening.kudlz-karma", "KUDLZ Karma")}</span><h3>{t("evening.for-people-who-feed-community-dogs", "For people who feed community dogs and foster rescues.")}</h3><p>{t("evening.a-little-support-for-the-people", "A little support for the people who keep showing up. Join our pilot interest list to hear about Karma when it opens.")}</p><ul className={styles.types}>{[["Feeder", "You feed street dogs."], ["Foster", "You foster rescues."], ["Guardian", "You do both."]].map(([title, note]) => <li key={title}><b>{t(`evening.type-${title.toLowerCase()}-title`, title)}</b><small>{t(`evening.type-${title.toLowerCase()}-note`, note)}</small></li>)}</ul><p className={styles.karmaLine}>{xmas && `${t("christmas.karma-line", "Christmas is for every paw.")} `}{t("evening.every-bowl-makes-a-difference", "Every bowl makes a difference.")}</p></div>
             <KarmaForm />
           </div>
           <div className={styles.programs}>
