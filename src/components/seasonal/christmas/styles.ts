@@ -159,9 +159,7 @@ export const CSS = `
 .kzx-cardFlake { position: absolute; z-index: -2; opacity: .8; }
 .kzx-clip { position: absolute; inset: 0; z-index: 2; overflow: hidden; border-radius: inherit; }
 .kzx-round { border-radius: inherit; }
-.kzx-cornerRibbon { position: absolute; top: 26px; right: -54px; width: 210px; padding: 8px 0; transform: rotate(38deg); background: var(--orange, #ff7b00); color: var(--navy, #00025a);
-  font: 800 12px/1 var(--font-body, sans-serif); letter-spacing: .14em; text-transform: uppercase; text-align: center; box-shadow: 0 6px 14px -8px rgba(0, 2, 90, .5); }
-.kzx-cornerRibbon::before { content: ""; position: absolute; inset: 3px 0; border-block: 1.5px dashed rgba(255, 253, 248, .85); }
+.kzx-cardHolly { position: absolute; top: 0; right: 0; width: clamp(96px, 11vw, 160px); }
 .kzx-cardGifts { position: absolute; z-index: 1; left: 4.5%; bottom: 6%; display: flex; align-items: flex-end; gap: 4px; }
 .kzx-cardGift { width: clamp(40px, 4.2vw, 62px); }
 .kzx-cardCane { width: 18px; transform: rotate(10deg); }
@@ -196,12 +194,20 @@ export const CSS = `
 .kzx-stickerPet { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
 .kzx-stickerScarf { position: absolute; left: 33%; top: 30%; width: 34%; }
 
+/* ------------------------------------------------------------ greenery + lights */
+.kzx-festoon { position: absolute; left: 0; right: 0; height: 34px; z-index: 2; background: url(/seasonal/christmas/garland-tile.svg) repeat-x 0 0 / 120px 33px; }
+.kzx-festoonLights { top: 12px; }
+.kzx-seam { top: -16px; }
+.kzx-holly { position: absolute; z-index: 3; top: -12px; width: clamp(110px, 11vw, 170px); }
+.kzx-hollyR { right: 0; }
+.kzx-hollyL { left: 0; transform: scaleX(-1); }
+.kzx-hollyBelowLights { top: calc(clamp(12px, 2vw, 30px) + 4px); }
+@media (max-width: 1279px) { .kzx-hollyWide { display: none; } }
+
 /* ------------------------------------------------------------ celebrate */
 .kzx-starPattern { position: absolute; inset: 0; z-index: -1;
   background: radial-gradient(circle, rgba(255, 253, 248, .55) 1.6px, transparent 2.2px) 0 0 / 34px 34px, radial-gradient(circle, rgba(0, 2, 90, .14) 2px, transparent 2.6px) 17px 17px / 34px 34px;
   -webkit-mask: linear-gradient(90deg, transparent 40%, #000); mask: linear-gradient(90deg, transparent 40%, #000); }
-.kzx-festiveGarland { position: absolute; left: 0; right: 0; top: 0; height: 34px; z-index: 2; background: url(/seasonal/christmas/garland-tile.svg) repeat-x 0 -6px / 120px 33px; }
-.kzx-festiveLights { top: 10px; }
 .kzx-festiveTree { position: absolute; z-index: 1; right: 2.5%; bottom: 0; width: clamp(110px, 11vw, 170px); height: auto; }
 .kzx-festiveGifts { position: absolute; z-index: 1; right: calc(2.5% + clamp(92px, 9.5vw, 150px)); bottom: 6px; }
 .kzx-festiveStack { width: clamp(90px, 8vw, 128px); }
@@ -264,7 +270,8 @@ export const CSS = `
 @media (max-width: 767px) {
   /* card titles sit beside the icon at the top on phones: the gift moves to the free bottom-right corner */
   .kzx-ticketGift { top: auto; bottom: 14px; right: 14px; }
-  .kzx-cornerRibbon { top: 18px; right: -60px; width: 190px; font-size: 10px; padding: 6px 0; }
+  .kzx-cardHolly { width: 92px; }
+  .kzx-holly { width: 72px; }
   .kzx-cardOrnament { display: none; }
   .kzx-offersStack { width: 62px; right: 5%; }
   .kzx-offersBell { display: none; }

@@ -56,10 +56,11 @@ export default function ChristmasHome() {
       <HeaderDecor lights={features.headerLights} hat={features.logoHat} swags={features.streamers} twinkle={twinkle} />
       <HeroDecor flakes={flakes} tree={features.tree && device.showHeroTree} gifts={features.giftBoxes} accessories={features.petAccessories} greeting={features.seasonalContent} />
       {features.santaSleigh && level.santa && !reduced && <SantaFlight {...campaign.santa} scale={device.santaScale} />}
-      <PetCardsDecor gifts={features.giftBoxes} ribbons={features.streamers || features.seasonalContent} />
+      <PetCardsDecor gifts={features.giftBoxes} holly={features.streamers || features.seasonalContent} />
       {features.offersDecor && <OffersDecor gifts={features.giftBoxes} />}
       {features.journeyDecor && <JourneyDecor twinkle={twinkle} lights={features.headerLights} />}
-      <CelebrateDecor tree={features.tree && !mobile} gifts={features.giftBoxes} garland={features.streamers} hats={features.petAccessories} snow={features.snowfall} mobile={mobile} />
+      {features.journeyDecor && <GreeneryDecor twinkle={twinkle} lights={features.headerLights} />}
+      <CelebrateDecor tree={features.tree && !mobile} gifts={features.giftBoxes} hats={features.petAccessories} snow={features.snowfall} mobile={mobile} />
       <NightDecor lights={features.journeyDecor} hats={features.petAccessories} gifts={features.giftBoxes} twinkle={twinkle} corner={features.journeyDecor} />
       {features.footerDecor && <FooterDecor twinkle={twinkle} gifts={features.giftBoxes} />}
     </DomWatch>
@@ -317,14 +318,13 @@ function RigPiece({ pet, piece }: { pet: "dog" | "cat"; piece: Piece }) {
 
 /* ---------------------------------------------------------------- shop by pet */
 
-function PetCardsDecor({ gifts, ribbons }: { gifts: boolean; ribbons: boolean }) {
-  const t = useHomeCopy()
+function PetCardsDecor({ gifts, holly }: { gifts: boolean; holly: boolean }) {
   return (
     <AnchorAll target="#pets .pet-card" className={`${s.fill} ${s.round}`} render={(_, i) => <>
       <span className={s.cardPattern} />
       <Art name="snowflake-sky" className={s.cardFlake} style={{ top: "14%", left: i ? "52%" : "48%", width: 22 }} />
       <Art name="snowflake-sky" className={s.cardFlake} style={{ top: "70%", left: i ? "40%" : "44%", width: 14 }} />
-      {ribbons && <span className={s.clip}><span className={s.cornerRibbon}>{t("christmas.pet-ribbon", "Santa Paws")}</span></span>}
+      {holly && <span className={s.clip}><Art name="holly-corner" className={s.cardHolly} /></span>}
       {gifts && <span className={s.cardGifts}><Art name={i ? "gift-paw" : "gift-paw-orange"} className={s.cardGift} /><Art name="candy-cane" className={s.cardCane} /></span>}
       <Art name={i ? "ornament-fish" : "ornament-bone"} className={`${s.swing} ${s.cardOrnament}`} />
     </>} />
@@ -389,6 +389,38 @@ function JourneyDecor({ twinkle, lights }: { twinkle: boolean; lights: boolean }
   </>
 }
 
+/* ---------------------------------------------------------------- greenery + lights across the homepage */
+
+/** A pine garland with a string of lights along it. */
+function Festoon({ className, twinkle, lights }: { className?: string; twinkle: boolean; lights: boolean }) {
+  return <span className={`${s.festoon} ${className ?? ""}`}>{lights && <LightString className={s.festoonLights} twinkle={twinkle} />}</span>
+}
+/** The holly-and-bauble swag, in a top corner (the artwork is drawn for the top-right; "left" mirrors it). */
+const Holly = ({ side, className }: { side: "left" | "right"; className?: string }) =>
+  <Art name="holly-corner" className={`${s.holly} ${side === "left" ? s.hollyL : s.hollyR} ${className ?? ""}`} />
+
+/**
+ * More green and more light. A pine garland strung with bulbs hangs on the seam between sections (like the
+ * footer's), so it never sits on a heading: above shop-by-pet, the breakfast, lunch and celebrate chapters and
+ * the help section. Holly swags go in the top corners that are free at every width; the left-hand ones only on
+ * wide screens, where the gutter is clear of the chapter's time marker.
+ */
+function GreeneryDecor({ twinkle, lights }: { twinkle: boolean; lights: boolean }) {
+  const rel = { position: "relative" } as const
+  const seam = (holly?: "left" | "right" | "wide-left") => <>
+    <Festoon className={s.seam} twinkle={twinkle} lights={lights} />
+    {holly && <Holly side={holly === "right" ? "right" : "left"} className={holly === "wide-left" ? s.hollyWide : undefined} />}
+  </>
+  return <>
+    <Anchor target="#pets" className={s.fill} targetStyle={rel}>{seam("right")}</Anchor>
+    <Anchor target="#morning" className={s.fill}>{seam()}</Anchor>
+    <Anchor target="#lunch" className={s.fill}>{seam("wide-left")}</Anchor>
+    <Anchor target="#sunset" className={s.fill}><Holly side="left" className={`${s.hollyWide} ${s.hollyBelowLights}`} /></Anchor>
+    <Anchor target="#dusk" className={s.fill} targetStyle={rel}>{seam("wide-left")}</Anchor>
+    <Anchor target="#care" className={s.fill} targetStyle={rel}>{seam("right")}</Anchor>
+  </>
+}
+
 /* ---------------------------------------------------------------- celebrate (Diwali → Christmas) */
 
 /** "Make it snow": DayChapters dispatches kz:make-it-snow from its button. */
@@ -403,11 +435,10 @@ function SnowBurst({ mobile }: { mobile: boolean }) {
   return burst ? <span key={burst} className={s.snowBurst}><Snowfall count={mobile ? 26 : 44} seed={burst + 11} /></span> : null
 }
 
-function CelebrateDecor({ tree, gifts, garland, hats, snow, mobile }: { tree: boolean; gifts: boolean; garland: boolean; hats: boolean; snow: boolean; mobile: boolean }) {
+function CelebrateDecor({ tree, gifts, hats, snow, mobile }: { tree: boolean; gifts: boolean; hats: boolean; snow: boolean; mobile: boolean }) {
   return <>
     <Anchor target="#dusk .festive" className={s.fill} targetStyle={{ position: "relative", isolation: "isolate" }}>
       <span className={s.starPattern} />
-      {garland && <span className={s.festiveGarland}><LightString className={s.festiveLights} dark /></span>}
       {tree && <ChristmasTree className={s.festiveTree} />}
       {gifts && <span className={s.festiveGifts}><Art name="gift-stack" className={s.festiveStack} /></span>}
       {snow && <SnowBurst mobile={mobile} />}
